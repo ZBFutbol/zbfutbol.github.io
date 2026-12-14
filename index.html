@@ -1913,24 +1913,38 @@ function drawJornada(){const cs=k=>esc(CATS[k].short.replace(" FFCV",""));
 const NORM=()=>[
  ["win",L("Victoria","Victòria"),3],["draw",L("Empate","Empat"),1],["away",L("Victoria fuera de casa (extra)","Victòria fora de casa (extra)"),1],
  ["gf",L("Cada gol marcado","Cada gol marcat"),1],["gc",L("Cada gol encajado","Cada gol encaixat"),-1],["cs",L("Portería a cero","Porteria a zero"),2],
- ["big",L("Victoria por 3 goles o más","Victòria per 3 gols o més"),1],["come",L("Remontada (gana o empata tras ir perdiendo)","Remuntada (guanya o empata després d’anar perdent)"),2],
- ["late",L("Gol del 85' en adelante que da puntos","Gol del 85' endavant que dona punts"),1],["upset",L("Gana a un equipo 5 o más puestos por encima","Guanya a un equip 5 o més llocs per damunt"),3],
- ["upsetd",L("Empata con un equipo 5 o más puestos por encima","Empata amb un equip 5 o més llocs per damunt"),1],["multi",L("Un jugador marca 2 goles o más","Un jugador marca 2 gols o més"),1],
+ ["big",L("Victoria por 3 goles o más","Victòria per 3 gols o més"),1],["bigl",L("Derrota por 3 goles o más","Derrota per 3 gols o més"),-1],
+ ["first",L("Marcar el primer gol del partido","Marcar el primer gol del partit"),1],["early",L("Gol antes del minuto 10","Gol abans del minut 10"),1],
+ ["come",L("Remontada (gana o empata tras ir perdiendo)","Remuntada (guanya o empata després d’anar perdent)"),2],["blown",L("Pierde después de ir ganando","Perd després d’anar guanyant"),-2],
+ ["late",L("Gol del 85' en adelante que da puntos","Gol del 85' endavant que dona punts"),1],["latec",L("Encaja del 85' en adelante y pierde puntos","Encaixa del 85' endavant i perd punts"),-1],
+ ["upset",L("Gana a un equipo 5 o más puestos por encima","Guanya a un equip 5 o més llocs per damunt"),3],["upsetd",L("Empata con un equipo 5 o más puestos por encima","Empata amb un equip 5 o més llocs per damunt"),1],
+ ["multi",L("Un jugador marca 2 goles","Un jugador marca 2 gols"),1],["hat",L("Un jugador marca 3 goles o más","Un jugador marca 3 gols o més"),3],
+ ["spread",L("Marcan 3 jugadores diferentes o más","Marquen 3 jugadors diferents o més"),1],["sub",L("Cada gol de un suplente","Cada gol d’un suplent"),1],
+ ["ten",L("Puntúa jugando con uno menos","Puntua jugant amb un menys"),2],["og",L("Cada gol en propia puerta","Cada gol en pròpia porta"),-1],
  ["fair",L("Ninguna amarilla","Cap groga"),2],["fair2",L("Una o dos amarillas","Una o dues grogues"),1],["many",L("Cinco amarillas o más","Cinc grogues o més"),-1],["red",L("Cada expulsión","Cada expulsió"),-2]];
 const NV=()=>Object.fromEntries(NORM().map(x=>[x[0],x[2]]));
 const ZBC={};
 function zbMatch(k,j,m,id){const q=[k,j.n,m.h,m.a,id].join("|");if(q in ZBC)return ZBC[q];
   const A=actaOf(k,j.n,m);if(!played(m)||!A)return ZBC[q]=null;
   const sd=m.h===id?0:1,gf=sd?m.as:m.hs,gc=sd?m.hs:m.as,riv=sd?m.h:m.a,V=NV(),it=[];const add=(key,n=1)=>{if(n)it.push([key,V[key]*n,n])};
-  if(gf>gc){add("win");if(sd)add("away");if(gf-gc>=3)add("big")}else if(gf===gc)add("draw");
+  if(gf>gc){add("win");if(sd)add("away");if(gf-gc>=3)add("big")}else if(gf===gc)add("draw");else if(gc-gf>=3)add("bigl");
   add("gf",gf);add("gc",gc);if(!gc)add("cs");
-  const gl=A.ev.filter(e=>"gpo".includes(e[2])&&e[2].length===1).sort((a,b)=>a[0]-b[0]);let me=0,ot=0,low=0;
-  gl.forEach(e=>{const mine=(e[2]==="o")?e[1]!==sd:e[1]===sd;mine?me++:ot++;low=Math.min(low,me-ot)});
-  if(low<0&&gf>=gc)add("come");
-  const last=gl.filter(e=>((e[2]==="o")?e[1]!==sd:e[1]===sd)).pop();if(last&&last[0]>=85&&gf>=gc&&gf-gc<=1)add("late");
+  /* en el acta, un gol (g, p u o) cuenta para el lado e[1]; "o" es un gol en propia puerta del rival de e[1] */
+  const gl=A.ev.filter(e=>e[2]==="g"||e[2]==="p"||e[2]==="o").sort((a,b)=>a[0]-b[0]);let me=0,ot=0,low=0,high=0;
+  gl.forEach(e=>{e[1]===sd?me++:ot++;low=Math.min(low,me-ot);high=Math.max(high,me-ot)});
+  if(gl.length&&gl[0][1]===sd)add("first");
+  if(gl.some(e=>e[1]===sd&&e[0]<10))add("early");
+  if(low<0&&gf>=gc)add("come");if(high>0&&gf<gc)add("blown");
+  const last=gl.filter(e=>e[1]===sd).pop();if(last&&last[0]>=85&&gf>=gc&&gf-gc<=1)add("late");
+  const lastc=gl.filter(e=>e[1]!==sd).pop();if(lastc&&lastc[0]>=85&&gf<=gc&&gc-gf<=1)add("latec");
   const T=tableJ(k,j.n-1),pos=x=>T.findIndex(r=>r.id===x)+1;if(T[0]&&T[0].pj){const d=pos(id)-pos(riv);if(d>=5){if(gf>gc)add("upset");else if(gf===gc)add("upsetd")}}
-  const c={};A.ev.forEach(e=>{if(e[1]===sd&&(e[2]==="g"||e[2]==="p"))c[e[3]]=(c[e[3]]||0)+1});add("multi",Object.values(c).filter(n=>n>=2).length);
+  const c={};gl.forEach(e=>{if(e[1]===sd&&e[2]!=="o")c[e[3]]=(c[e[3]]||0)+1});const cn=Object.values(c);
+  add("multi",cn.filter(n=>n===2).length);add("hat",cn.filter(n=>n>=3).length);if(cn.length>=3)add("spread");
+  const lu=(sd?A.V:A.L)||[],starter=new Set(lu.filter(x=>x[2]&1).map(x=>String(x[0])));
+  if(lu.length)add("sub",gl.filter(e=>e[1]===sd&&e[2]!=="o"&&e[3]&&!starter.has(String(e[3]))).length);
+  add("og",gl.filter(e=>e[2]==="o"&&e[1]!==sd).length);
   const y=A.ev.filter(e=>e[1]===sd&&(e[2]==="y"||e[2]==="y2")).length,r=A.ev.filter(e=>e[1]===sd&&(e[2]==="r"||e[2]==="y2")).length;
+  if(r&&gf>=gc)add("ten");
   if(y===0)add("fair");else if(y<=2)add("fair2");else if(y>=5)add("many");add("red",r);
   const pts=it.reduce((a,x)=>a+x[1],0);return ZBC[q]={k,j:j.n,i:j.m.indexOf(m),m,id,pts,it}}
 /* todos los partidos jugados de un equipo con sus puntos ZB */
