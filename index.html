@@ -1920,7 +1920,7 @@ const NORM=()=>[
  ["upset",L("Gana a un equipo 5 o más puestos por encima","Guanya a un equip 5 o més llocs per damunt"),3],["upsetd",L("Empata con un equipo 5 o más puestos por encima","Empata amb un equip 5 o més llocs per damunt"),1],
  ["multi",L("Un jugador marca 2 goles","Un jugador marca 2 gols"),1],["hat",L("Un jugador marca 3 goles o más","Un jugador marca 3 gols o més"),3],
  ["spread",L("Marcan 3 jugadores diferentes o más","Marquen 3 jugadors diferents o més"),1],["sub",L("Cada gol de un suplente","Cada gol d’un suplent"),1],
- ["ten",L("Puntúa jugando con uno menos","Puntua jugant amb un menys"),2],["og",L("Cada gol en propia puerta","Cada gol en pròpia porta"),-1],
+ ["og",L("Cada gol en propia puerta","Cada gol en pròpia porta"),-1],
  ["fair",L("Ninguna amarilla","Cap groga"),2],["fair2",L("Una o dos amarillas","Una o dues grogues"),1],["many",L("Cinco amarillas o más","Cinc grogues o més"),-1],["red",L("Cada expulsión","Cada expulsió"),-2]];
 const NV=()=>Object.fromEntries(NORM().map(x=>[x[0],x[2]]));
 const ZBC={};
@@ -1944,7 +1944,6 @@ function zbMatch(k,j,m,id){const q=[k,j.n,m.h,m.a,id].join("|");if(q in ZBC)retu
   if(lu.length)add("sub",gl.filter(e=>e[1]===sd&&e[2]!=="o"&&e[3]&&!starter.has(String(e[3]))).length);
   add("og",gl.filter(e=>e[2]==="o"&&e[1]!==sd).length);
   const y=A.ev.filter(e=>e[1]===sd&&(e[2]==="y"||e[2]==="y2")).length,r=A.ev.filter(e=>e[1]===sd&&(e[2]==="r"||e[2]==="y2")).length;
-  if(r&&gf>=gc)add("ten");
   if(y===0)add("fair");else if(y<=2)add("fair2");else if(y>=5)add("many");add("red",r);
   const pts=it.reduce((a,x)=>a+x[1],0);return ZBC[q]={k,j:j.n,i:j.m.indexOf(m),m,id,pts,it}}
 /* todos los partidos jugados de un equipo con sus puntos ZB */
