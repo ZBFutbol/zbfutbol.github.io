@@ -91,4 +91,11 @@ def main():
         print('sense PIL: no es baixen escuts')
 
 if __name__ == '__main__':
-    main()
+    import traceback
+    os.makedirs(OUT, exist_ok=True)
+    try:
+        main(); msg = 'ok'
+    except Exception:
+        msg = traceback.format_exc()
+    open(f'{OUT}/scrape_log.txt', 'w').write(time.strftime('%Y-%m-%d %H:%M:%S UTC\n', time.gmtime()) + msg)
+    print(msg)
