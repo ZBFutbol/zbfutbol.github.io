@@ -7,7 +7,7 @@ import { scoreTeamMatch } from './lib/scoring.js';
 import { DEFAULT_CONFIG } from './lib/config.js';
 
 const S = DEFAULT_CONFIG.scoring;
-const root = new URL('../data/game/', import.meta.url);
+const root = process.env.ZBGAME_DIR ? new URL('file://' + process.env.ZBGAME_DIR.replace(/\/?$/, '/')) : new URL('../data/game/', import.meta.url);
 const input = JSON.parse(fs.readFileSync(new URL('matches.json', root)));
 const today = process.argv[2] || new Date().toISOString().slice(0, 10);
 

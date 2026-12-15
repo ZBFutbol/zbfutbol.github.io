@@ -1,9 +1,10 @@
 // Prova completa del motor amb una base de dades en memòria i els 48 equips actuals.
 import fs from 'node:fs';
+import { loadGameData } from './data.js';
 import assert from 'node:assert/strict';
 import { memoryDb } from './db.js';
 import { Game, MODES } from './game.js';
-const data = JSON.parse(fs.readFileSync(new URL('../../data/game/game.json', import.meta.url)));
+const data = loadGameData();
 MODES.tercera.cats.tercera = { squad: 3, lineup: 2 }; // amb 16 equips, plantilles xicotetes per a provar
 const db = memoryDb();
 const at = (iso) => new Date(iso);
