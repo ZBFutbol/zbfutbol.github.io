@@ -1,0 +1,100 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // nombre de usuario unico: un documento por nombre normalizado
+    match /aliases/{key} {
+      allow read: if true;
+      allow create: if request.auth != null
+        && key.matches('^[a-z0-9]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid'])
+        && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/porra/$(request.auth.uid)).data.key == key;
+      allow update, delete: if false;
+    }
+    // equipo de cada jugador: todos lo ven, solo su dueno lo cambia
+    match /porra/{uid} {
+      allow read: if true;
+      allow create: if request.auth != null && request.auth.uid == uid && valid() && mercatObert()
+        && getAfter(/databases/$(database)/documents/aliases/$(request.resource.data.key)).data.uid == uid;
+      allow update: if request.auth != null && request.auth.uid == uid && valid() && mercatObert()
+        && request.resource.data.alias == resource.data.alias
+        && request.resource.data.key == resource.data.key;
+      allow delete: if false;
+      // mercat tancat de divendres 19:00 a diumenge 23:59, hora de Madrid (horari d'estiu aproximat per mesos)
+      function mercatObert() {
+        let m = request.time.month();
+        let t = request.time + duration.value((m >= 4 && m <= 10) ? 2 : 1, 'h');
+        let d = t.dayOfWeek();
+        return !((d == 5 && t.hours() >= 19) || d == 6 || d == 7);
+      }
+      function valid() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['alias', 'key', 'fav', 'picks'])
+          && d.alias is string && d.alias.size() >= 3 && d.alias.size() <= 20
+          && d.key is string && d.fav is string && d.fav.size() <= 40
+          && d.picks is map && d.picks.keys().hasOnly(['primera', 'segona', 'tercera']);
+      }
+    }
+  
+    // ---------- Fantasy ZB: el servidor (GitHub Actions) escriu; els usuaris només fan peticions ----------
+    function signedIn() { return request.auth != null; }
+    function member(L) { return signedIn() && request.auth.uid in get(/databases/$(database)/documents/g_leagues/$(L)).data.members; }
+    match /g_state/{d} { allow read: if true; allow write: if false; }
+    match /g_teams/{d} { allow read: if true; allow write: if false; }
+    // Usuari del fantasy: es crea des de la web; el nom (normalitzat) és únic i no es pot canviar.
+    match /g_aliases/{key} {
+      allow read: if true;
+      allow create: if signedIn() && key.matches('^[a-z0-9]{3,20}$')
+        && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/g_profiles/$(request.auth.uid)).data.key == key;
+      allow update, delete: if false;
+    }
+    match /g_profiles/{u} {
+      allow read: if true;
+      allow create: if signedIn() && u == request.auth.uid
+        && request.resource.data.keys().hasOnly(['alias', 'key', 'zone', 'fav', 'created'])
+        && request.resource.data.alias is string && request.resource.data.alias.size() >= 3 && request.resource.data.alias.size() <= 20
+        && request.resource.data.zone in ['castello', 'valencia', 'alacant'] && request.resource.data.fav is string && request.resource.data.fav.size() <= 40
+        && getAfter(/databases/$(database)/documents/g_aliases/$(request.resource.data.key)).data.uid == u;
+      allow update: if signedIn() && u == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fav'])
+        && request.resource.data.fav is string && request.resource.data.fav.size() <= 40;
+      allow delete: if false;
+    }
+    match /g_requests/{id} {
+      allow read: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.type in ['profile', 'create', 'join', 'sell', 'clause', 'shield', 'offerAccept', 'offerReject']
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'status', 'at', 'alias', 'zone', 'fav', 'mode', 'name', 'code', 'league', 'team', 'to', 'offer']);
+      allow update, delete: if false;
+    }
+    match /g_leagues/{L} {
+      allow read: if true;
+      allow write: if false;
+      match /members/{u} { allow read: if true; allow write: if false; }
+      match /listings/{x} { allow read: if true; allow write: if false; }
+      match /ledger/{x} { allow read: if member(L); allow write: if false; }
+      match /bids/{b} {
+        allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
+        allow create, update: if member(L) && request.resource.data.uid == request.auth.uid
+          && b == request.auth.uid + '_' + request.resource.data.listing
+          && request.resource.data.amount is number && request.resource.data.amount > 0
+          && request.resource.data.keys().hasOnly(['uid', 'listing', 'amount', 'at']);
+      }
+      match /lineups/{u} {
+        allow read: if signedIn() && request.auth.uid == u;
+        allow write: if member(L) && request.auth.uid == u
+          && request.resource.data.keys().hasOnly(['teams', 'at']) && request.resource.data.teams is list && request.resource.data.teams.size() <= 13;
+      }
+      match /offers/{o} {
+        allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
+        allow create: if member(L) && request.resource.data.from == request.auth.uid && request.resource.data.status == 'open'
+          && request.resource.data.amount is number && request.resource.data.amount > 0
+          && request.resource.data.keys().hasOnly(['team', 'from', 'to', 'amount', 'status', 'at']);
+        allow update: if signedIn() && resource.data.from == request.auth.uid && resource.data.status == 'open'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status == 'cancel·lada';
+      }
+    }
+  }
+}
