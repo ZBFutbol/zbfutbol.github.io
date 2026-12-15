@@ -42,8 +42,8 @@ def main():
     os.makedirs(f'{OUT}/actas', exist_ok=True); os.makedirs(f'{OUT}/crests', exist_ok=True)
     temps = get('filtros/temporadas_fetch.php')
     tlist = temps.get('temporadas') or temps.get('data') or []
-    season = max(tlist, key=lambda t: int(t['codigo']))
-    comps = get('filtros/competiciones_fetch.php', temporada=season['codigo'])['competiciones']
+    season = max(tlist, key=lambda t: int(t['cod_temporada']))
+    comps = get('filtros/competiciones_fetch.php', temporada=season['cod_temporada'])['competiciones']
     out = {'season': season, 'updated': time.strftime('%Y-%m-%dT%H:%M:%SZ', time.gmtime()), 'groups': []}
     crest_url, todo = {}, []
     for cat, rx in CATS.items():
@@ -52,7 +52,7 @@ def main():
             n = int(re.sub(r'\D', '', g['nombre']))
             grp = {'cat': cat, 'n': n, 'code': g['codigo'], 'comp': comp['codigo'], 'teams': {}, 'rounds': []}
             for j in get('filtros/jornadas_fetch.php', cod_grupo=g['codigo'])['jornadas']:
-                d = get('partidos/resultados_por_grupo_jornada_data.php', cod_temporada=season['codigo'], cod_competicion=comp['codigo'], cod_grupo=g['codigo'], cod_jornada=j['codjornada'])
+                d = get('partidos/resultados_por_grupo_jornada_data.php', cod_temporada=season['cod_temporada'], cod_competicion=comp['codigo'], cod_grupo=g['codigo'], cod_jornada=j['codjornada'])
                 ms = []
                 for p in d.get('partidos', []):
                     for side in ('local', 'visitante'):
