@@ -1,0 +1,361 @@
+// Motor del fantasy ZB. Cada execució (GitHub Actions, cada 10 minuts) fa, per ordre:
+// peticions dels usuaris → tancament d'alineacions → càlcul de punts → mercat diari → demanda diària.
+// Totes les operacions són idempotents: si una execució falla, la següent ho reprén.
+import { withConfig } from '../lib/config.js';
+import { initialPrice, roundPriceUpdate, demandPriceUpdate, clauseOf, shieldCost, upkeep } from '../lib/pricing.js';
+
+export const CFG = withConfig({});
+export const MODES = {
+  tercera: { name: 'Tercera FFCV', cats: { tercera: { squad: 13, lineup: 11 } } },
+  ps: { name: 'Primera + Segona FFCV', cats: { primera: { squad: 5, lineup: 4 }, segona: { squad: 8, lineup: 7 } } },
+};
+const r1 = (x) => Math.round(x * 100) / 100;
+
+/** Data, hora i dia de la setmana a Madrid. */
+export function madrid(now) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/Madrid', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23', weekday: 'short' }).formatToParts(now).map((x) => [x.type, x.value]));
+  return { date: `${p.year}-${p.month}-${p.day}`, hour: +p.hour, dow: p.weekday };
+}
+const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const nextMarketClose = (now) => { const m = madrid(now); const day = m.hour >= CFG.market.openHour ? addDays(m.date, 1) : m.date; return `${day}T${String(CFG.market.openHour).padStart(2, '0')}:00`; };
+const madridIso = (now) => { const m = madrid(now); return `${m.date}T${String(m.hour).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}`; };
+
+/** Usuaris màxims per lliga amb els equips reals de cada categoria. */
+export function maxUsers(mode, counts) {
+  return Math.min(...Object.entries(MODES[mode].cats).map(([c, q]) => Math.floor((counts[c] || 0) * (1 - CFG.leagues.freeShare) / q.squad)));
+}
+
+const normAlias = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
+  .replace(/0/g, 'o').replace(/[1l]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's');
+
+function rngFrom(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
+
+export class Game {
+  constructor(db, data, now = new Date(), log = () => {}) {
+    this.db = db; this.data = data; this.now = now; this.log = log;
+    this.teams = data.teams; // id → {name, cat, group, zone, crest, hist:[[data, punts]]}
+    this.counts = {}; for (const t of Object.values(this.teams)) this.counts[t.cat] = (this.counts[t.cat] || 0) + 1;
+  }
+
+  async state() { return (await this.db.get('g_state/main')) || { market: '', demand: '', locked: null, scored: '' }; }
+  currentWeek() { const d = madrid(this.now).date; return (this.data.weeks || []).find((w) => w.from <= d && d <= w.to) || null; }
+  async marketOpen() {
+    const s = await this.state(); return !s.locked;
+  }
+
+  // ---------- preus ----------
+  async ensureTeams() {
+    const have = new Set((await this.db.list('g_teams')).map((t) => t.id));
+    const today = madrid(this.now).date;
+    await this.db.batch(async (b) => {
+      for (const [id, t] of Object.entries(this.teams)) {
+        if (have.has(id)) continue;
+        // Comencem a mitja temporada: preu = 3 M × (meitat mitjana de la temporada + meitat dels últims 3 partits)
+        const pts = (t.hist || []).map((x) => x[1]);
+        const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 5.4);
+        const exp = pts.length ? 0.5 * avg(pts) + 0.5 * avg(pts.slice(-3)) : 5.4;
+        const price = initialPrice(exp, CFG.pricing);
+        await b.set(`g_teams/${id}`, { price, hist: [[today, price]], net: 0, cat: t.cat });
+      }
+    });
+  }
+  async prices() { const m = {}; for (const t of await this.db.list('g_teams')) m[t.id] = t; return m; }
+
+  // ---------- peticions ----------
+  async processRequests() {
+    const reqs = (await this.db.list('g_requests', (r) => r.status === 'pending')).sort((a, b) => (a.at || '').localeCompare(b.at || ''));
+    for (const r of reqs) {
+      let res;
+      try { res = await this.handle(r); } catch (e) { res = { ok: false, msg: String(e.message || e) }; }
+      await this.db.set(`g_requests/${r.id}`, { status: res.ok ? 'done' : 'error', msg: res.msg || '', doneAt: this.now.toISOString() }, true);
+      this.log('petició', r.type, r.uid, res.ok ? 'ok' : res.msg);
+    }
+  }
+
+  async handle(r) {
+    const fail = (msg) => ({ ok: false, msg });
+    const prof = await this.db.get(`g_profiles/${r.uid}`);
+    if (r.type === 'profile') {
+      const alias = String(r.alias || '').trim().slice(0, 20), key = normAlias(alias);
+      if (prof) return fail('El nom d’usuari ja està triat i no es pot canviar.');
+      if (key.length < 3) return fail('El nom necessita almenys 3 lletres o números.');
+      if (await this.db.get(`g_aliases/${key}`)) return fail('Eixe nom, o un de quasi igual, ja el té una altra persona.');
+      if (!['castello', 'valencia', 'alacant'].includes(r.zone)) return fail('Tria una zona.');
+      await this.db.batch(async (b) => {
+        await b.set(`g_aliases/${key}`, { uid: r.uid });
+        await b.set(`g_profiles/${r.uid}`, { alias, key, zone: r.zone, fav: this.teams[r.fav] ? r.fav : '', created: this.now.toISOString() });
+      });
+      return { ok: true, msg: 'Usuari creat.' };
+    }
+    if (!prof) return fail('Primer has de crear el teu usuari.');
+
+    if (r.type === 'create') {
+      if (!MODES[r.mode]) return fail('Mode desconegut.');
+      const name = String(r.name || '').trim().slice(0, 30); if (name.length < 3) return fail('Posa un nom a la lliga.');
+      const R = rngFrom(r.id + this.now.toISOString()); let code;
+      do { code = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(R() * 32)]).join(''); } while ((await this.db.list('g_leagues', (l) => l.code === code)).length);
+      const id = await this.db.add('g_leagues', { name, mode: r.mode, code, owner: r.uid, max: maxUsers(r.mode, this.counts), members: [], created: this.now.toISOString() });
+      await this.join(id, r.uid, prof);
+      return { ok: true, msg: `Lliga creada. Codi: ${code}`, league: id };
+    }
+    if (r.type === 'join') {
+      const code = String(r.code || '').trim().toUpperCase();
+      const [L] = await this.db.list('g_leagues', (l) => l.code === code);
+      if (!L) return fail('No hi ha cap lliga amb eixe codi.');
+      if (L.members.includes(r.uid)) return fail('Ja estàs en esta lliga.');
+      if (L.members.length >= L.max) return fail(`La lliga està plena (${L.max} usuaris).`);
+      await this.join(L.id, r.uid, prof);
+      return { ok: true, msg: `Has entrat a ${L.name}.`, league: L.id };
+    }
+
+    const L = await this.db.get(`g_leagues/${r.league}`);
+    if (!L || !L.members.includes(r.uid)) return fail('No estàs en esta lliga.');
+    const me = await this.db.get(`g_leagues/${r.league}/members/${r.uid}`);
+    const P = await this.prices();
+    if (!(await this.marketOpen())) return fail('El mercat està tancat fins que es calculen els punts de la jornada.');
+
+    if (r.type === 'sell') {
+      if (!me.squad[r.team]) return fail('Este equip no és teu.');
+      const got = r1(P[r.team].price * CFG.economy.sellToMachineRate);
+      delete me.squad[r.team];
+      me.cash = r1(me.cash + got);
+      await this.db.batch(async (b) => {
+        await b.set(`g_leagues/${r.league}/members/${r.uid}`, me);
+        await b.add(`g_leagues/${r.league}/ledger`, { uid: r.uid, type: 'venda', team: r.team, amount: got, at: this.now.toISOString() });
+        await b.set(`g_teams/${r.team}`, { net: (P[r.team].net || 0) - 1 }, true);
+      });
+      return { ok: true, msg: `Venut per ${got} M.` };
+    }
+    if (r.type === 'clause') {
+      const ownerUid = await this.ownerOf(r.league, r.team);
+      if (!ownerUid || ownerUid === r.uid) return fail('Este equip no és d’un altre usuari.');
+      const other = await this.db.get(`g_leagues/${r.league}/members/${ownerUid}`);
+      const own = other.squad[r.team];
+      if (own.prot && own.prot > this.now.toISOString()) return fail('Este equip està protegit després d’una clàusula recent.');
+      const week = this.currentWeek()?.id || madrid(this.now).date;
+      if ((me.clauses?.[week] || 0) >= CFG.economy.clausesPerRound) return fail('Ja has pagat una clàusula esta jornada.');
+      const cl = clauseOf(P[r.team].price, own.shield || 0, CFG.economy);
+      if (me.cash < cl) return fail(`No tens prou diners: la clàusula és de ${cl} M.`);
+      if (!this.slotFree(L.mode, me, r.team)) return fail('No tens lloc a la plantilla per a esta categoria. Ven un equip abans.');
+      delete other.squad[r.team];
+      other.cash = r1(other.cash + cl); me.cash = r1(me.cash - cl);
+      me.squad[r.team] = { at: this.now.toISOString(), via: 'clàusula', paid: cl, prot: new Date(this.now.getTime() + CFG.economy.clauseProtectionDays * 864e5).toISOString() };
+      me.clauses = { ...(me.clauses || {}), [week]: (me.clauses?.[week] || 0) + 1 };
+      await this.db.batch(async (b) => {
+        await b.set(`g_leagues/${r.league}/members/${r.uid}`, me);
+        await b.set(`g_leagues/${r.league}/members/${ownerUid}`, other);
+        await b.add(`g_leagues/${r.league}/ledger`, { uid: r.uid, type: 'clàusula pagada', team: r.team, amount: -cl, other: ownerUid, at: this.now.toISOString() });
+        await b.add(`g_leagues/${r.league}/ledger`, { uid: ownerUid, type: 'clàusula cobrada', team: r.team, amount: cl, other: r.uid, at: this.now.toISOString() });
+      });
+      return { ok: true, msg: `Clàusula pagada: ${cl} M.` };
+    }
+    if (r.type === 'shield') {
+      const own = me.squad[r.team]; if (!own) return fail('Este equip no és teu.');
+      const cur = clauseOf(P[r.team].price, own.shield || 0, CFG.economy), to = r1(+r.to);
+      if (!(to > cur)) return fail(`La clàusula nova ha de ser més alta que l’actual (${cur} M).`);
+      const cost = shieldCost(cur, to, CFG.economy); if (me.cash < cost) return fail(`Blindar costa ${cost} M i no tens prou diners.`);
+      own.shield = to; me.cash = r1(me.cash - cost);
+      await this.db.batch(async (b) => {
+        await b.set(`g_leagues/${r.league}/members/${r.uid}`, me);
+        await b.add(`g_leagues/${r.league}/ledger`, { uid: r.uid, type: 'blindatge', team: r.team, amount: -cost, at: this.now.toISOString() });
+      });
+      return { ok: true, msg: `Clàusula pujada a ${to} M per ${cost} M.` };
+    }
+    if (r.type === 'offerAccept' || r.type === 'offerReject') {
+      const O = await this.db.get(`g_leagues/${r.league}/offers/${r.offer}`);
+      if (!O || O.status !== 'open' || O.to !== r.uid) return fail('Esta oferta ja no està oberta.');
+      if (r.type === 'offerReject') { await this.db.set(`g_leagues/${r.league}/offers/${r.offer}`, { status: 'rebutjada' }, true); return { ok: true, msg: 'Oferta rebutjada.' }; }
+      if (!me.squad[O.team]) return fail('Este equip ja no és teu.');
+      const buyer = await this.db.get(`g_leagues/${r.league}/members/${O.from}`);
+      const amount = r1(+O.amount);
+      if (!(amount > 0) || buyer.cash < amount) return fail('Qui fa l’oferta no té prou diners.');
+      if (!this.slotFree(L.mode, buyer, O.team)) return fail('Qui fa l’oferta no té lloc a la plantilla.');
+      const own = me.squad[O.team]; delete me.squad[O.team];
+      buyer.squad[O.team] = { at: this.now.toISOString(), via: 'oferta', paid: amount, shield: own.shield || 0 };
+      me.cash = r1(me.cash + amount); buyer.cash = r1(buyer.cash - amount);
+      await this.db.batch(async (b) => {
+        await b.set(`g_leagues/${r.league}/members/${r.uid}`, me);
+        await b.set(`g_leagues/${r.league}/members/${O.from}`, buyer);
+        await b.set(`g_leagues/${r.league}/offers/${r.offer}`, { status: 'acceptada' }, true);
+        await b.add(`g_leagues/${r.league}/ledger`, { uid: O.from, type: 'oferta pagada', team: O.team, amount: -amount, other: r.uid, at: this.now.toISOString() });
+        await b.add(`g_leagues/${r.league}/ledger`, { uid: r.uid, type: 'oferta cobrada', team: O.team, amount, other: O.from, at: this.now.toISOString() });
+      });
+      return { ok: true, msg: `Equip venut per ${amount} M.` };
+    }
+    return fail('Petició desconeguda.');
+  }
+
+  async ownerOf(league, team) {
+    for (const m of await this.db.list(`g_leagues/${league}/members`)) if (m.squad?.[team]) return m.id;
+    return null;
+  }
+  slotFree(mode, member, team) {
+    const cat = this.teams[team]?.cat, q = MODES[mode].cats[cat]; if (!q) return false;
+    return Object.keys(member.squad).filter((id) => this.teams[id]?.cat === cat).length < q.squad;
+  }
+
+  /** Entrada a una lliga: plantilla aleatòria d'uns 200 M amb la barreja de categories del mode, i 50 M. */
+  async join(leagueId, uid, prof) {
+    const L = await this.db.get(`g_leagues/${leagueId}`), P = await this.prices();
+    const taken = new Set(); for (const m of await this.db.list(`g_leagues/${leagueId}/members`)) Object.keys(m.squad).forEach((t) => taken.add(t));
+    const R = rngFrom(leagueId + uid), q = MODES[L.mode].cats, target = CFG.economy.startSquadValue;
+    let best = null;
+    for (let i = 0; i < 600; i++) {
+      const pick = [];
+      for (const [cat, c] of Object.entries(q)) {
+        const free = Object.keys(this.teams).filter((id) => this.teams[id].cat === cat && !taken.has(id));
+        const s = new Set(); while (s.size < Math.min(c.squad, free.length)) s.add(free[Math.floor(R() * free.length)]);
+        pick.push(...s);
+      }
+      const v = pick.reduce((a, id) => a + P[id].price, 0);
+      if (!best || Math.abs(v - target) < Math.abs(best.v - target)) best = { pick, v };
+    }
+    const squad = Object.fromEntries(best.pick.map((id) => [id, { at: this.now.toISOString(), via: 'inicial', paid: P[id].price }]));
+    await this.db.batch(async (b) => {
+      await b.set(`g_leagues/${leagueId}/members/${uid}`, { uid, alias: prof.alias, zone: prof.zone, fav: prof.fav, cash: CFG.economy.startCash, squad, pts: 0, rounds: {}, locked: {}, clauses: {}, joined: this.now.toISOString() });
+      await b.set(`g_leagues/${leagueId}`, { members: [...L.members, uid] }, true);
+      await b.add(`g_leagues/${leagueId}/ledger`, { uid, type: 'inici', amount: CFG.economy.startCash, at: this.now.toISOString() });
+    });
+  }
+
+  // ---------- mercat diari ----------
+  async runMarket() {
+    const s = await this.state(), m = madrid(this.now);
+    if (s.locked) return; // mercat bloquejat fins que es calculen els punts
+    const nowIso = madridIso(this.now);
+    const leagues = await this.db.list('g_leagues');
+    const P = await this.prices();
+    // 1) tancar les subhastes vençudes
+    for (const L of leagues) {
+      for (const li of await this.db.list(`g_leagues/${L.id}/listings`, (x) => x.status === 'open' && x.closes <= nowIso)) await this.resolve(L, li, P);
+    }
+    // 2) mercat nou cada dia a partir de les 9:00
+    if (m.hour < CFG.market.openHour || s.market === m.date) return;
+    for (const L of leagues) {
+      const taken = new Set(); for (const mm of await this.db.list(`g_leagues/${L.id}/members`)) Object.keys(mm.squad).forEach((t) => taken.add(t));
+      const open = new Set((await this.db.list(`g_leagues/${L.id}/listings`, (x) => x.status === 'open')).map((x) => x.team));
+      const cats = Object.keys(MODES[L.mode].cats);
+      const free = Object.keys(this.teams).filter((id) => cats.includes(this.teams[id].cat) && !taken.has(id) && !open.has(id));
+      const R = rngFrom(L.id + m.date), [lo, hi] = CFG.market.dailyListings, n = lo + Math.floor(R() * (hi - lo + 1));
+      const pick = new Set(); while (pick.size < Math.min(n, free.length)) pick.add(free[Math.floor(R() * free.length)]);
+      await this.db.batch(async (b) => {
+        for (const t of pick) await b.set(`g_leagues/${L.id}/listings/${m.date}_${t}`, { team: t, min: P[t].price, opens: nowIso, closes: nextMarketClose(this.now), status: 'open' });
+      });
+    }
+    await this.db.set('g_state/main', { market: m.date }, true);
+  }
+
+  async resolve(L, li, P) {
+    const bids = (await this.db.list(`g_leagues/${L.id}/bids`, (b) => b.listing === li.id)).sort((a, b) => b.amount - a.amount || (a.at || '').localeCompare(b.at || ''));
+    let winner = null;
+    for (const bd of bids) {
+      if (!(bd.amount >= li.min)) continue;
+      const mem = await this.db.get(`g_leagues/${L.id}/members/${bd.uid}`);
+      if (!mem || mem.cash < bd.amount || !this.slotFree(L.mode, mem, li.team) || (await this.ownerOf(L.id, li.team))) continue;
+      winner = { bd, mem }; break;
+    }
+    await this.db.batch(async (b) => {
+      if (winner) {
+        const { bd, mem } = winner;
+        mem.squad[li.team] = { at: this.now.toISOString(), via: 'mercat', paid: bd.amount };
+        mem.cash = r1(mem.cash - bd.amount);
+        await b.set(`g_leagues/${L.id}/members/${bd.uid}`, mem);
+        await b.add(`g_leagues/${L.id}/ledger`, { uid: bd.uid, type: 'compra al mercat', team: li.team, amount: -bd.amount, at: this.now.toISOString() });
+        await b.set(`g_teams/${li.team}`, { net: (P[li.team].net || 0) + 1 }, true);
+        P[li.team].net = (P[li.team].net || 0) + 1;
+      }
+      await b.set(`g_leagues/${L.id}/listings/${li.id}`, { status: winner ? 'venut' : 'desert', winner: winner?.bd.uid || null, price: winner?.bd.amount || null, bids: bids.length }, true);
+      for (const bd of bids) await b.del(`g_leagues/${L.id}/bids/${bd.id}`);
+    });
+  }
+
+  // ---------- jornada: tancament i punts ----------
+  async lockRound() {
+    const s = await this.state(), w = this.currentWeek();
+    if (!w || s.locked || s.scored >= w.id || this.now.toISOString() < w.lock) return;
+    const P = await this.prices();
+    for (const L of await this.db.list('g_leagues')) {
+      for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
+        const lu = await this.db.get(`g_leagues/${L.id}/lineups/${mem.id}`);
+        const owned = Object.keys(mem.squad);
+        let teams = [];
+        for (const [cat, q] of Object.entries(MODES[L.mode].cats)) {
+          const mine = owned.filter((t) => this.teams[t]?.cat === cat);
+          const chosen = (lu?.teams || []).filter((t) => mine.includes(t)).slice(0, q.lineup);
+          const prev = (mem.lastLineup || []).filter((t) => mine.includes(t) && !chosen.includes(t));
+          const rest = mine.filter((t) => !chosen.includes(t) && !prev.includes(t)).sort((a, b) => P[b].price - P[a].price);
+          teams.push(...[...chosen, ...prev, ...rest].slice(0, q.lineup)); // es completa amb l'última alineació i després pels més cars
+        }
+        mem.locked = { ...(mem.locked || {}), [w.id]: { teams, negative: mem.cash < 0 } };
+        mem.lastLineup = teams;
+        await this.db.set(`g_leagues/${L.id}/members/${mem.id}`, mem);
+      }
+    }
+    await this.db.set('g_state/main', { locked: w.id }, true);
+    this.log('alineacions tancades', w.id);
+  }
+
+  async scoreRound() {
+    const s = await this.state(); if (!s.locked) return;
+    const w = (this.data.weeks || []).find((x) => x.id === s.locked);
+    if (!w || !w.done) return;
+    const P = await this.prices();
+    for (const L of await this.db.list('g_leagues')) {
+      for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
+        const lk = mem.locked?.[w.id]; if (!lk || mem.rounds?.[w.id] !== undefined) continue;
+        const pts = lk.negative ? 0 : lk.teams.reduce((a, t) => a + (w.pts[t] || 0), 0);
+        const income = r1(Math.max(0, pts) * CFG.economy.incomePerPoint);
+        const value = Object.keys(mem.squad).reduce((a, t) => a + (P[t]?.price || 0), 0);
+        const cost = upkeep(value, CFG.economy);
+        mem.rounds = { ...(mem.rounds || {}), [w.id]: pts };
+        mem.pts = (mem.pts || 0) + pts;
+        mem.cash = r1(mem.cash + income - cost);
+        await this.db.batch(async (b) => {
+          await b.set(`g_leagues/${L.id}/members/${mem.id}`, mem);
+          await b.add(`g_leagues/${L.id}/ledger`, { uid: mem.id, type: 'punts', amount: income, pts, week: w.id, at: this.now.toISOString() });
+          if (cost) await b.add(`g_leagues/${L.id}/ledger`, { uid: mem.id, type: 'manteniment', amount: -cost, week: w.id, at: this.now.toISOString() });
+        });
+      }
+    }
+    // Preus de jornada amb tots els partits jugats fins al final d'esta setmana
+    const today = madrid(this.now).date;
+    await this.db.batch(async (b) => {
+      for (const [id, t] of Object.entries(this.teams)) {
+        if (!P[id]) continue;
+        const played = (t.hist || []).filter((x) => x[0] <= w.to).map((x) => x[1]);
+        if (!played.length || !(w.pts[id] !== undefined)) continue;
+        const up = roundPriceUpdate(P[id].price, played, CFG.pricing);
+        await b.set(`g_teams/${id}`, { price: up.price, hist: [...(P[id].hist || []), [today, up.price]].slice(-120) }, true);
+      }
+    });
+    await this.db.set('g_state/main', { locked: null, scored: w.id }, true);
+    this.log('punts calculats', w.id);
+  }
+
+  // ---------- demanda diària ----------
+  async demandDaily() {
+    const s = await this.state(), m = madrid(this.now);
+    if (s.demand === m.date || m.hour < 1) return;
+    const leagues = await this.db.list('g_leagues');
+    const active = {}; for (const L of leagues) for (const c of Object.keys(MODES[L.mode].cats)) active[c] = (active[c] || 0) + 1;
+    const P = await this.prices();
+    await this.db.batch(async (b) => {
+      for (const [id, t] of Object.entries(P)) {
+        if (!t.net) continue;
+        const up = demandPriceUpdate(t.price, t.net, active[t.cat] || 0, CFG.pricing);
+        await b.set(`g_teams/${id}`, { price: up.price, net: 0, hist: [...(t.hist || []), [m.date, up.price]].slice(-120) }, true);
+      }
+    });
+    await this.db.set('g_state/main', { demand: m.date }, true);
+  }
+
+  async run() {
+    await this.ensureTeams();
+    await this.processRequests();
+    await this.lockRound();
+    await this.scoreRound();
+    await this.runMarket();
+    await this.demandDaily();
+    await this.db.set('g_state/main', { lastRun: this.now.toISOString() }, true);
+  }
+}

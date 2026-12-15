@@ -1,0 +1,23 @@
+name: Joc ZB
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+  push:
+    paths: ['game/**', 'data/game/game.json']
+permissions:
+  contents: read
+concurrency: { group: joc, cancel-in-progress: false }
+jobs:
+  motor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - run: npm install --omit=dev --no-audit --no-fund
+        working-directory: game
+      - run: node game/server/run.js
+        env:
+          FIREBASE_SA: ${{ secrets.FIREBASE_SA }}

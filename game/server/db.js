@@ -1,0 +1,41 @@
+// Accés a dades: Firestore real (firebase-admin) o memòria (per a proves). Mateixa interfície.
+// Camins amb barres: 'g_leagues/L1/members/uid'.
+
+export function memoryDb(seed = {}) {
+  const store = new Map(Object.entries(seed).map(([k, v]) => [k, structuredClone(v)]));
+  let auto = 0;
+  const parent = (p) => p.split('/').slice(0, -1).join('/');
+  return {
+    store,
+    async get(path) { const v = store.get(path); return v ? structuredClone(v) : null; },
+    async set(path, data, merge = false) { store.set(path, merge ? { ...(store.get(path) || {}), ...structuredClone(data) } : structuredClone(data)); },
+    async add(col, data) { const id = `a${String(++auto).padStart(6, '0')}`; store.set(`${col}/${id}`, structuredClone(data)); return id; },
+    async del(path) { store.delete(path); },
+    async list(col, filter = () => true) {
+      const out = [];
+      for (const [k, v] of store) if (parent(k) === col && filter(v)) out.push({ id: k.split('/').pop(), ...structuredClone(v) });
+      return out.sort((a, b) => a.id.localeCompare(b.id));
+    },
+    async batch(fn) { await fn(this); },
+  };
+}
+
+export async function firestoreDb() {
+  const { initializeApp, cert } = await import('firebase-admin/app');
+  const { getFirestore } = await import('firebase-admin/firestore');
+  initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) });
+  const fs = getFirestore();
+  const wrap = (w) => ({
+    async get(path) { const s = await fs.doc(path).get(); return s.exists ? s.data() : null; },
+    async set(path, data, merge = false) { w ? w.set(fs.doc(path), data, { merge }) : await fs.doc(path).set(data, { merge }); },
+    async add(col, data) { const ref = fs.collection(col).doc(); w ? w.set(ref, data) : await ref.set(data); return ref.id; },
+    async del(path) { w ? w.delete(fs.doc(path)) : await fs.doc(path).delete(); },
+    async list(col, filter = () => true) { const s = await fs.collection(col).get(); return s.docs.map((d) => ({ id: d.id, ...d.data() })).filter(filter); },
+  });
+  const base = wrap(null);
+  return {
+    ...base,
+    // Escriptures agrupades: es fan totes o cap (fins a 500 per lot).
+    async batch(fn) { const w = fs.batch(); await fn({ ...wrap(w), get: base.get, list: base.list }); await w.commit(); },
+  };
+}

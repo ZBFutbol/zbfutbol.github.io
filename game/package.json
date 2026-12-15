@@ -1,0 +1,7 @@
+{
+  "name": "zb-joc",
+  "private": true,
+  "type": "module",
+  "dependencies": { "firebase-admin": "^12.7.0" },
+  "scripts": { "test": "node server/test.js" }
+}
