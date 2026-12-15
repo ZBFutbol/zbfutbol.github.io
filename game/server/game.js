@@ -45,30 +45,42 @@ export class Game {
 
   // ---------- preus ----------
   async ensureTeams() {
-    const have = new Set((await this.db.list('g_teams')).map((t) => t.id));
+    const P = await this.prices();
     const today = madrid(this.now).date;
-    await this.db.batch(async (b) => {
+    {
       for (const [id, t] of Object.entries(this.teams)) {
-        if (have.has(id)) continue;
+        if (P[id]) continue;
         // Comencem a mitja temporada: preu = 3 M × (meitat mitjana de la temporada + meitat dels últims 3 partits)
         const pts = (t.hist || []).map((x) => x[1]);
         const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 5.4);
         const exp = pts.length ? 0.5 * avg(pts) + 0.5 * avg(pts.slice(-3)) : 5.4;
         const price = initialPrice(exp, CFG.pricing);
-        await b.set(`g_teams/${id}`, { price, hist: [[today, price]], net: 0, cat: t.cat });
+        P[id] = { price, hist: [[today, price]], net: 0, cat: t.cat }; this.pricesDirty = true;
       }
-    });
+    }
   }
-  async prices() { const m = {}; for (const t of await this.db.list('g_teams')) m[t.id] = t; return m; }
+  // Tots els preus en un sol document (g_state/prices): una lectura per execució.
+  async prices() {
+    if (!this._P) { const d = await this.db.get('g_state/prices'); this._P = d?.teams || {}; }
+    return this._P;
+  }
+  setPrice(id, patch) { Object.assign(this._P[id], patch); this.pricesDirty = true; }
+  async savePrices() {
+    if (!this.pricesDirty) return;
+    for (const t of Object.values(this._P)) t.hist = (t.hist || []).slice(-40);
+    await this.db.set('g_state/prices', { teams: this._P, at: this.now.toISOString() });
+    this.pricesDirty = false;
+  }
 
   // ---------- peticions ----------
   async processRequests() {
-    const reqs = (await this.db.list('g_requests', (r) => r.status === 'pending')).sort((a, b) => (a.at || '').localeCompare(b.at || ''));
+    const reqs = (await this.db.list('g_requests', () => true, ['status', '==', 'pending'])).sort((a, b) => (a.at || '').localeCompare(b.at || ''));
     for (const r of reqs) {
       let res;
       try { res = await this.handle(r); } catch (e) { res = { ok: false, msg: String(e.message || e) }; }
       await this.db.set(`g_requests/${r.id}`, { status: res.ok ? 'done' : 'error', msg: res.msg || '', doneAt: this.now.toISOString() }, true);
       this.log('petició', r.type, r.uid, res.ok ? 'ok' : res.msg);
+      if (res.ok) this.dirty = true;
     }
   }
 
@@ -122,7 +134,7 @@ export class Game {
       await this.db.batch(async (b) => {
         await b.set(`g_leagues/${r.league}/members/${r.uid}`, me);
         await b.add(`g_leagues/${r.league}/ledger`, { uid: r.uid, type: 'venda', team: r.team, amount: got, at: this.now.toISOString() });
-        await b.set(`g_teams/${r.team}`, { net: (P[r.team].net || 0) - 1 }, true);
+        this.setPrice(r.team, { net: (P[r.team].net || 0) - 1 });
       });
       return { ok: true, msg: `Venut per ${got} M.` };
     }
@@ -222,18 +234,18 @@ export class Game {
   async runMarket() {
     const s = await this.state(), m = madrid(this.now);
     if (s.locked) return; // mercat bloquejat fins que es calculen els punts
+    // Una vegada al dia, a partir de les 9:00: es tanquen les subhastes vençudes i ix el mercat nou.
+    if (m.hour < CFG.market.openHour || s.market === m.date) return;
     const nowIso = madridIso(this.now);
     const leagues = await this.db.list('g_leagues');
     const P = await this.prices();
-    // 1) tancar les subhastes vençudes
     for (const L of leagues) {
-      for (const li of await this.db.list(`g_leagues/${L.id}/listings`, (x) => x.status === 'open' && x.closes <= nowIso)) await this.resolve(L, li, P);
+      for (const li of await this.db.list(`g_leagues/${L.id}/listings`, (x) => x.closes <= nowIso, ['status', '==', 'open'])) await this.resolve(L, li, P);
     }
-    // 2) mercat nou cada dia a partir de les 9:00
-    if (m.hour < CFG.market.openHour || s.market === m.date) return;
+    this.dirty = true;
     for (const L of leagues) {
       const taken = new Set(); for (const mm of await this.db.list(`g_leagues/${L.id}/members`)) Object.keys(mm.squad).forEach((t) => taken.add(t));
-      const open = new Set((await this.db.list(`g_leagues/${L.id}/listings`, (x) => x.status === 'open')).map((x) => x.team));
+      const open = new Set((await this.db.list(`g_leagues/${L.id}/listings`, () => true, ['status', '==', 'open'])).map((x) => x.team));
       const cats = Object.keys(MODES[L.mode].cats);
       const free = Object.keys(this.teams).filter((id) => cats.includes(this.teams[id].cat) && !taken.has(id) && !open.has(id));
       const R = rngFrom(L.id + m.date), [lo, hi] = CFG.market.dailyListings, n = lo + Math.floor(R() * (hi - lo + 1));
@@ -246,7 +258,7 @@ export class Game {
   }
 
   async resolve(L, li, P) {
-    const bids = (await this.db.list(`g_leagues/${L.id}/bids`, (b) => b.listing === li.id)).sort((a, b) => b.amount - a.amount || (a.at || '').localeCompare(b.at || ''));
+    const bids = (await this.db.list(`g_leagues/${L.id}/bids`, () => true, ['listing', '==', li.id])).sort((a, b) => b.amount - a.amount || (a.at || '').localeCompare(b.at || ''));
     let winner = null;
     for (const bd of bids) {
       if (!(bd.amount >= li.min)) continue;
@@ -261,8 +273,7 @@ export class Game {
         mem.cash = r1(mem.cash - bd.amount);
         await b.set(`g_leagues/${L.id}/members/${bd.uid}`, mem);
         await b.add(`g_leagues/${L.id}/ledger`, { uid: bd.uid, type: 'compra al mercat', team: li.team, amount: -bd.amount, at: this.now.toISOString() });
-        await b.set(`g_teams/${li.team}`, { net: (P[li.team].net || 0) + 1 }, true);
-        P[li.team].net = (P[li.team].net || 0) + 1;
+        this.setPrice(li.team, { net: (P[li.team].net || 0) + 1 });
       }
       await b.set(`g_leagues/${L.id}/listings/${li.id}`, { status: winner ? 'venut' : 'desert', winner: winner?.bd.uid || null, price: winner?.bd.amount || null, bids: bids.length }, true);
       for (const bd of bids) await b.del(`g_leagues/${L.id}/bids/${bd.id}`);
@@ -319,15 +330,14 @@ export class Game {
     }
     // Preus de jornada amb tots els partits jugats fins al final d'esta setmana
     const today = madrid(this.now).date;
-    await this.db.batch(async (b) => {
-      for (const [id, t] of Object.entries(this.teams)) {
-        if (!P[id]) continue;
-        const played = (t.hist || []).filter((x) => x[0] <= w.to).map((x) => x[1]);
-        if (!played.length || !(w.pts[id] !== undefined)) continue;
-        const up = roundPriceUpdate(P[id].price, played, CFG.pricing);
-        await b.set(`g_teams/${id}`, { price: up.price, hist: [...(P[id].hist || []), [today, up.price]].slice(-120) }, true);
-      }
-    });
+    for (const [id, t] of Object.entries(this.teams)) {
+      if (!P[id]) continue;
+      const played = (t.hist || []).filter((x) => x[0] <= w.to).map((x) => x[1]);
+      if (!played.length || w.pts[id] === undefined) continue;
+      const up = roundPriceUpdate(P[id].price, played, CFG.pricing);
+      this.setPrice(id, { price: up.price, hist: [...(P[id].hist || []), [today, up.price]] });
+    }
+    this.dirty = true;
     await this.db.set('g_state/main', { locked: null, scored: w.id }, true);
     this.log('punts calculats', w.id);
   }
@@ -339,14 +349,29 @@ export class Game {
     const leagues = await this.db.list('g_leagues');
     const active = {}; for (const L of leagues) for (const c of Object.keys(MODES[L.mode].cats)) active[c] = (active[c] || 0) + 1;
     const P = await this.prices();
-    await this.db.batch(async (b) => {
-      for (const [id, t] of Object.entries(P)) {
-        if (!t.net) continue;
-        const up = demandPriceUpdate(t.price, t.net, active[t.cat] || 0, CFG.pricing);
-        await b.set(`g_teams/${id}`, { price: up.price, net: 0, hist: [...(t.hist || []), [m.date, up.price]].slice(-120) }, true);
-      }
-    });
+    for (const [id, t] of Object.entries(P)) {
+      if (!t.net) continue;
+      const up = demandPriceUpdate(t.price, t.net, active[t.cat] || 0, CFG.pricing);
+      this.setPrice(id, { price: up.price, net: 0, hist: [...(t.hist || []), [m.date, up.price]] });
+    }
     await this.db.set('g_state/main', { demand: m.date }, true);
+  }
+
+  /** Resums en un sol document perquè la web llegisca poc: preus de tots els equips i classificacions generals. */
+  async summaries() {
+    if (!this.dirty) return;
+    const rank = {};
+    const owned = {};
+    for (const L of await this.db.list('g_leagues')) {
+      for (const m of await this.db.list(`g_leagues/${L.id}/members`)) {
+        (rank[L.mode] = rank[L.mode] || []).push({ uid: m.id, alias: m.alias, zone: m.zone, fav: m.fav, pts: m.pts || 0, rounds: m.rounds || {}, league: L.name });
+        for (const t of Object.keys(m.squad)) owned[t] = (owned[t] || 0) + 1;
+      }
+    }
+    const leagues = await this.db.list('g_leagues');
+    const nL = {}; for (const L of leagues) for (const c of Object.keys(MODES[L.mode].cats)) nL[c] = (nL[c] || 0) + 1;
+    const own = Object.fromEntries(Object.entries(owned).map(([t, n]) => [t, Math.round(n / (nL[this.teams[t]?.cat] || 1) * 100)]));
+    await this.db.set('g_state/rank', { modes: rank, own, at: this.now.toISOString() });
   }
 
   async run() {
@@ -356,6 +381,7 @@ export class Game {
     await this.scoreRound();
     await this.runMarket();
     await this.demandDaily();
-    await this.db.set('g_state/main', { lastRun: this.now.toISOString() }, true);
+    await this.summaries();
+    await this.savePrices();
   }
 }

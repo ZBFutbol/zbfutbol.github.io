@@ -11,9 +11,9 @@ export function memoryDb(seed = {}) {
     async set(path, data, merge = false) { store.set(path, merge ? { ...(store.get(path) || {}), ...structuredClone(data) } : structuredClone(data)); },
     async add(col, data) { const id = `a${String(++auto).padStart(6, '0')}`; store.set(`${col}/${id}`, structuredClone(data)); return id; },
     async del(path) { store.delete(path); },
-    async list(col, filter = () => true) {
+    async list(col, filter = () => true, where = null) {
       const out = [];
-      for (const [k, v] of store) if (parent(k) === col && filter(v)) out.push({ id: k.split('/').pop(), ...structuredClone(v) });
+      for (const [k, v] of store) if (parent(k) === col && filter(v) && (!where || v[where[0]] === where[2])) out.push({ id: k.split('/').pop(), ...structuredClone(v) });
       return out.sort((a, b) => a.id.localeCompare(b.id));
     },
     async batch(fn) { await fn(this); },
@@ -30,7 +30,7 @@ export async function firestoreDb() {
     async set(path, data, merge = false) { w ? w.set(fs.doc(path), data, { merge }) : await fs.doc(path).set(data, { merge }); },
     async add(col, data) { const ref = fs.collection(col).doc(); w ? w.set(ref, data) : await ref.set(data); return ref.id; },
     async del(path) { w ? w.delete(fs.doc(path)) : await fs.doc(path).delete(); },
-    async list(col, filter = () => true) { const s = await fs.collection(col).get(); return s.docs.map((d) => ({ id: d.id, ...d.data() })).filter(filter); },
+    async list(col, filter = () => true, where = null) { const q = where ? fs.collection(col).where(...where) : fs.collection(col); const s = await q.get(); return s.docs.map((d) => ({ id: d.id, ...d.data() })).filter(filter); },
   });
   const base = wrap(null);
   return {

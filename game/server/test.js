@@ -13,7 +13,7 @@ const req = (id, r) => db.set(`g_requests/${id}`, { status: 'pending', at: Strin
 const last = (id) => db.get(`g_requests/${id}`);
 
 await run('2026-12-07T07:00:00Z');
-assert.equal((await db.list('g_teams')).length, 48);
+assert.equal(Object.keys((await db.get('g_state/prices')).teams).length, 48);
 await req('r1', { uid: 'u1', type: 'profile', alias: 'Pepet', zone: 'castello', fav: 'albocasser' });
 await req('r2', { uid: 'u2', type: 'profile', alias: 'pépet_', zone: 'valencia' });
 await req('r3', { uid: 'u2', type: 'profile', alias: 'Clara', zone: 'valencia' });
@@ -49,7 +49,7 @@ const res = await db.get(`g_leagues/${L.id}/listings/${t.id}`);
 console.log('subhasta', res.status, res.winner, res.price);
 assert.equal(res.winner, 'u1');
 // clàusula: u3 clausula un equip de u2
-const prices = Object.fromEntries((await db.list('g_teams')).map((x) => [x.id, x.price]));
+const prices = Object.fromEntries(Object.entries((await db.get('g_state/prices')).teams).map(([k, x]) => [k, x.price]));
 const target = Object.keys((await mem('u2')).squad).sort((a, b) => prices[a] - prices[b])[0];
 console.log('clàusula objectiu', target, prices[target] * 2.5);
 await db.set(`g_leagues/${L.id}/members/u3`, { cash: 100 }, true); await db.add(`g_leagues/${L.id}/ledger`, { uid: 'u3', type: 'prova', amount: 50 }); // en la prova, la plantilla és de 3 equips i tots cars
@@ -62,7 +62,7 @@ assert.ok((await mem('u3')).squad[target]);
 // blindatge i oferta
 const mine = Object.keys((await mem('u1')).squad)[0];
 await req('r12', { uid: 'u1', type: 'shield', league: L.id, team: mine, to: 9999 });
-await req('r13', { uid: 'u1', type: 'shield', league: L.id, team: mine, to: (await db.get(`g_teams/${mine}`)).price * 2.5 + 4 });
+await req('r13', { uid: 'u1', type: 'shield', league: L.id, team: mine, to: (await db.get('g_state/prices')).teams[mine].price * 2.5 + 4 });
 await db.set(`g_leagues/${L.id}/offers/o1`, { team: mine, from: 'u2', to: 'u1', amount: 5, status: 'open' });
 await req('r14', { uid: 'u2', type: 'sell', league: L.id, team: Object.keys((await mem('u2')).squad)[0] });
 await req('r15', { uid: 'u1', type: 'offerAccept', league: L.id, offer: 'o1' });
