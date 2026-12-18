@@ -85,7 +85,7 @@ service cloud.firestore {
       match /lineups/{u} {
         allow read: if signedIn() && request.auth.uid == u;
         allow write: if member(L) && request.auth.uid == u
-          && request.resource.data.keys().hasOnly(['teams', 'at']) && request.resource.data.teams is list && request.resource.data.teams.size() <= 13;
+          && request.resource.data.keys().hasOnly(['teams', 'pos', 'at']) && request.resource.data.teams is list && request.resource.data.teams.size() <= 13;
       }
       match /offers/{o} {
         allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);

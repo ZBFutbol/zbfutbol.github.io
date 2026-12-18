@@ -4,7 +4,7 @@ import { loadGameData } from './data.js';
 import assert from 'node:assert/strict';
 import { memoryDb } from './db.js';
 import { Game, MODES } from './game.js';
-const data = loadGameData();
+const data = process.env.ZBGAME ? JSON.parse(fs.readFileSync(process.env.ZBGAME)) : loadGameData();
 MODES.tercera.cats.tercera = { squad: 3, lineup: 2 }; // amb 16 equips, plantilles xicotetes per a provar
 const db = memoryDb();
 const at = (iso) => new Date(iso);
@@ -14,7 +14,7 @@ const req = (id, r) => db.set(`g_requests/${id}`, { status: 'pending', at: Strin
 const last = (id) => db.get(`g_requests/${id}`);
 
 await run('2026-12-07T07:00:00Z');
-assert.equal(Object.keys((await db.get('g_state/prices')).teams).length, 48);
+assert.equal(Object.keys((await db.get('g_state/prices')).teams).length, Object.keys(data.teams).length);
 await req('r1', { uid: 'u1', type: 'profile', alias: 'Pepet', zone: 'castello', fav: 'albocasser' });
 await req('r2', { uid: 'u2', type: 'profile', alias: 'pépet_', zone: 'valencia' });
 await req('r3', { uid: 'u2', type: 'profile', alias: 'Clara', zone: 'valencia' });

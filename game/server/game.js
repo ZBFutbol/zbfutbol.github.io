@@ -10,6 +10,21 @@ export const MODES = {
   ps: { name: 'Primera + Segona FFCV', cats: { primera: { squad: 5, lineup: 4 }, segona: { squad: 8, lineup: 7 } } },
 };
 const r1 = (x) => Math.round(x * 100) / 100;
+// Puntuació v2: els punts poden ser negatius. Per a preus i ingressos se sumen SHIFT punts per equip i partit,
+// de manera que un equip mitjà valga uns 17 M i una alineació mitjana cobre uns 6 M per jornada.
+export const SHIFT = 6;
+export const FORMATION = { por: [1, 1], def: [3, 5], med: [3, 5], del: [1, 3] };
+export function validFormation(pos, teams) {
+  const n = { por: 0, def: 0, med: 0, del: 0 };
+  for (const t of teams) { if (!n.hasOwnProperty(pos?.[t])) return false; n[pos[t]]++; }
+  return Object.entries(FORMATION).every(([k, [a, b]]) => n[k] >= a && n[k] <= b);
+}
+/** Posicions per defecte (1-4-4-2): els més cars davant, el més barat a la porteria. */
+export function defaultPositions(teams, price) {
+  const s = [...teams].sort((a, b) => (price[b] || 0) - (price[a] || 0)), pos = {};
+  s.forEach((t, i) => { pos[t] = i < 2 ? 'del' : i < 6 ? 'med' : i < s.length - 1 ? 'def' : 'por'; });
+  return pos;
+}
 
 /** Data, hora i dia de la setmana a Madrid. */
 export function madrid(now) {
@@ -52,23 +67,23 @@ export class Game {
         if (P[id]) continue;
         // Comencem a mitja temporada: preu = 3 M × (meitat mitjana de la temporada + meitat dels últims 3 partits)
         const pts = (t.hist || []).map((x) => x[1]);
-        const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 5.4);
-        const exp = pts.length ? 0.5 * avg(pts) + 0.5 * avg(pts.slice(-3)) : 5.4;
-        const price = initialPrice(exp, CFG.pricing);
+        const avg = (a) => (a.length ? a.reduce((s, x) => s + x, 0) / a.length : 0);
+        const exp = pts.length ? 0.5 * avg(pts) + 0.5 * avg(pts.slice(-3)) : 0;
+        const price = initialPrice(exp + SHIFT, CFG.pricing);
         P[id] = { price, hist: [[today, price]], net: 0, cat: t.cat }; this.pricesDirty = true;
       }
     }
   }
   // Tots els preus en un sol document (g_state/prices): una lectura per execució.
   async prices() {
-    if (!this._P) { const d = await this.db.get('g_state/prices'); this._P = d?.teams || {}; }
+    if (!this._P) { const d = await this.db.get('g_state/prices'); this._P = d?.v === 2 ? d.teams || {} : {}; } // v2: preus refets amb la puntuació nova
     return this._P;
   }
   setPrice(id, patch) { Object.assign(this._P[id], patch); this.pricesDirty = true; }
   async savePrices() {
     if (!this.pricesDirty) return;
     for (const t of Object.values(this._P)) t.hist = (t.hist || []).slice(-40);
-    await this.db.set('g_state/prices', { teams: this._P, at: this.now.toISOString() });
+    await this.db.set('g_state/prices', { v: 2, teams: this._P, at: this.now.toISOString() });
     this.pricesDirty = false;
   }
 
@@ -297,8 +312,12 @@ export class Game {
           const rest = mine.filter((t) => !chosen.includes(t) && !prev.includes(t)).sort((a, b) => P[b].price - P[a].price);
           teams.push(...[...chosen, ...prev, ...rest].slice(0, q.lineup)); // es completa amb l'última alineació i després pels més cars
         }
-        mem.locked = { ...(mem.locked || {}), [w.id]: { teams, negative: mem.cash < 0 } };
-        mem.lastLineup = teams;
+        const pr = Object.fromEntries(teams.map((t) => [t, P[t]?.price || 0]));
+        let pos = lu?.pos && validFormation(lu.pos, teams) ? Object.fromEntries(teams.map((t) => [t, lu.pos[t]])) : null;
+        if (!pos && mem.lastPos && validFormation(mem.lastPos, teams)) pos = Object.fromEntries(teams.map((t) => [t, mem.lastPos[t]]));
+        if (!pos) pos = defaultPositions(teams, pr);
+        mem.locked = { ...(mem.locked || {}), [w.id]: { teams, pos, negative: mem.cash < 0 } };
+        mem.lastLineup = teams; mem.lastPos = pos;
         await this.db.set(`g_leagues/${L.id}/members/${mem.id}`, mem);
       }
     }
@@ -314,8 +333,10 @@ export class Game {
     for (const L of await this.db.list('g_leagues')) {
       for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
         const lk = mem.locked?.[w.id]; if (!lk || mem.rounds?.[w.id] !== undefined) continue;
-        const pts = lk.negative ? 0 : lk.teams.reduce((a, t) => a + (w.pts[t] || 0), 0);
-        const income = r1(Math.max(0, pts) * CFG.economy.incomePerPoint);
+        const tp = (t) => { const x = w.pts[t]; if (x === undefined) return null; return typeof x === 'number' ? x : x[lk.pos?.[t] || 'med'] ?? x.base; };
+        const played = lk.teams.filter((t) => tp(t) !== null);
+        const pts = lk.negative ? 0 : played.reduce((a, t) => a + tp(t), 0);
+        const income = lk.negative ? 0 : r1(Math.max(0, pts + SHIFT * played.length) * CFG.economy.incomePerPoint);
         const value = Object.keys(mem.squad).reduce((a, t) => a + (P[t]?.price || 0), 0);
         const cost = upkeep(value, CFG.economy);
         mem.rounds = { ...(mem.rounds || {}), [w.id]: pts };
@@ -334,7 +355,7 @@ export class Game {
       if (!P[id]) continue;
       const played = (t.hist || []).filter((x) => x[0] <= w.to).map((x) => x[1]);
       if (!played.length || w.pts[id] === undefined) continue;
-      const up = roundPriceUpdate(P[id].price, played, CFG.pricing);
+      const up = roundPriceUpdate(P[id].price, played.map((x) => x + SHIFT), CFG.pricing);
       this.setPrice(id, { price: up.price, hist: [...(P[id].hist || []), [today, up.price]] });
     }
     this.dirty = true;

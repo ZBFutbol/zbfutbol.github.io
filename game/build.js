@@ -3,7 +3,7 @@
 //   st: played | pending | postponed | noShowH | noShowA ;  ch/ca: {y, y2, r} grogues, dobles grogues i roges directes
 // Eixida: data/game/game.json {teams:{id:{...,hist:[[data,punts]]}}, weeks:[{id,from,to,lock,done,pts:{id:punts}}]}
 import fs from 'node:fs';
-import { scoreTeamMatch } from './lib/scoring.js';
+import { scoreTeamMatch, scoreTeamMatchV2 } from './lib/scoring.js';
 import { DEFAULT_CONFIG } from './lib/config.js';
 
 const S = DEFAULT_CONFIG.scoring;
@@ -37,16 +37,19 @@ for (const [g, ms] of Object.entries(byGroup)) {
     if (wk !== curDate) { curDate = wk; snapshot = order(); } // classificació abans de la jornada (setmana)
     const early = Math.min(tab[m.h].pj, tab[m.a].pj) < S.surprise.seedRankUntilRound; // sense rànquing inicial: posició neutra
     const rank = (id) => (early ? 1 : snapshot.indexOf(id) + 1);
+    // Puntuació v2: punts per línia; el top 5 es mira quan els dos equips ja han jugat almenys 3 partits
+    const top = (id) => (Math.min(tab[m.h].pj, tab[m.a].pj) >= 3 ? snapshot.indexOf(id) + 1 : 99);
     let ph, pa;
-    if (m.st === 'noShowH') { ph = scoreTeamMatch({ status: 'noShow' }, S).total; pa = scoreTeamMatch({ status: 'opponentNoShow', home: false }, S).total; }
-    else if (m.st === 'noShowA') { pa = scoreTeamMatch({ status: 'noShow' }, S).total; ph = scoreTeamMatch({ status: 'opponentNoShow', home: true }, S).total; }
-    else {
-      const side = (home) => scoreTeamMatch({ status: 'played', home, goalsFor: home ? m.hs : m.as, goalsAgainst: home ? m.as : m.hs,
-        yellows: (home ? m.ch : m.ca)?.y || 0, secondYellows: (home ? m.ch : m.ca)?.y2 || 0, straightReds: (home ? m.ch : m.ca)?.r || 0,
-        rank: rank(home ? m.h : m.a), oppRank: rank(home ? m.a : m.h) }, S).total;
+    if (m.st === 'noShowH' || m.st === 'noShowA') {
+      const bad = { base: -10, por: -10, def: -10, med: -10, del: -10 }, good = { base: 3, por: 3, def: 3, med: 3, del: 3 };
+      [ph, pa] = m.st === 'noShowH' ? [bad, good] : [good, bad];
+    } else {
+      const side = (home) => { const c = (home ? m.ch : m.ca) || {}; return scoreTeamMatchV2({ status: 'played', home, goalsFor: home ? m.hs : m.as, goalsAgainst: home ? m.as : m.hs,
+        yellows: c.y || 0, reds: (c.r || 0) + (c.y2 || 0), oppRank: top(home ? m.a : m.h), concededFrom85: home ? m.lh : m.la }); };
       ph = side(true); pa = side(false);
     }
-    teams[m.h].hist.push([m.d, ph]); teams[m.a].hist.push([m.d, pa]);
+    const avg = (x) => Math.round(((x.por + x.def + x.med + x.del) / 4) * 10) / 10; // per a preus i forma
+    teams[m.h].hist.push([m.d, avg(ph)]); teams[m.a].hist.push([m.d, avg(pa)]);
     ptsByMatch.push({ d: m.d, h: m.h, a: m.a, ph, pa });
     const hs = m.st === 'noShowA' ? 3 : m.st === 'noShowH' ? 0 : m.hs, as = m.st === 'noShowH' ? 3 : m.st === 'noShowA' ? 0 : m.as;
     for (const [id, f, c] of [[m.h, hs, as], [m.a, as, hs]]) { tab[id].gf += f; tab[id].gd += f - c; tab[id].pj++; tab[id].p += f > c ? 3 : f === c ? 1 : 0; }
@@ -62,7 +65,8 @@ for (const m of input.matches) {
   if ([5, 6, 0].includes(dow)) { const u = madridToUtc(m.d, m.t || '12:00'); if (!w.lock || u < w.lock) w.lock = u; }
   if (m.st === 'pending' && m.d <= plus(id, 6)) w.pending++;
 }
-for (const x of ptsByMatch) { const w = weeks[monday(x.d)]; w.pts[x.h] = (w.pts[x.h] || 0) + x.ph; w.pts[x.a] = (w.pts[x.a] || 0) + x.pa; }
+const addP = (o, x) => { const r = o || { base: 0, por: 0, def: 0, med: 0, del: 0 }; for (const k of Object.keys(r)) r[k] += x[k]; return r; };
+for (const x of ptsByMatch) { const w = weeks[monday(x.d)]; w.pts[x.h] = addP(w.pts[x.h], x.ph); w.pts[x.a] = addP(w.pts[x.a], x.pa); }
 const out = Object.values(weeks).sort((a, b) => a.id.localeCompare(b.id)).map((w) => ({
   id: w.id, from: w.from, to: w.to, lock: w.lock || madridToUtc(plus(w.id, 5), '15:00'),
   // Es dona per tancada quan no queda cap partit pendent o ja és dimarts de la setmana següent

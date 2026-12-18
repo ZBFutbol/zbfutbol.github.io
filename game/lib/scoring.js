@@ -76,3 +76,38 @@ export function rankForRound(round, teamId, { table, seed }, cfg = DEFAULT_CONFI
   if (i < 0) throw new Error(`Equip sense posició: ${teamId}`);
   return i + 1;
 }
+
+/* ---------- Puntuació v2 (ZB): base + extra segons la línia on s'alinea ---------- */
+export const V2 = Object.freeze({
+  win: [3, 4], draw: [1, 2],                 // [casa, fora]
+  lossSmall: -1, lossBig: -3, lossBigFrom: 3, // perdre per 1-2: −1; per 3 o més: −3
+  goalFor: 1, goalAgainst: -1,
+  top: 5, topWin: 3, topDraw: 1, topLoss1: 1, // contra els 5 primers
+  noCards: 2, perTwoYellows: -1, red: -3,
+  gk: { cleanSheet: 4, concede2: -2 },
+  df: { cleanSheet: 3, lateHold: 1, lateFrom: 85, concede2: -2 },
+  md: { noCards: 5, fewYellows: 2, fewMax: 2, control: 1, bad: -3, badYellows: 3 },
+  fw: { winBy2: 3, score3: 4, lowScoring: -2, lowMax: 1 },
+});
+export const POSITIONS = ['por', 'def', 'med', 'del'];
+
+/**
+ * @param {Object} m  {status, home, goalsFor, goalsAgainst, yellows, reds, oppRank, concededFrom85}
+ *   reds = roges directes + dobles grogues; concededFrom85 = true/false o null si no hi ha acta
+ * @returns {{base:number, por:number, def:number, med:number, del:number}} punts totals per a cada línia
+ */
+export function scoreTeamMatchV2(m, c = V2) {
+  if (m.status === 'postponed') return { base: 0, por: 0, def: 0, med: 0, del: 0 };
+  const gf = m.goalsFor, ga = m.goalsAgainst, diff = gf - ga, y = m.yellows || 0, r = m.reds || 0, hi = m.home ? 0 : 1;
+  let base = 0;
+  if (diff > 0) base += c.win[hi]; else if (diff === 0) base += c.draw[hi]; else base += -diff >= c.lossBigFrom ? c.lossBig : c.lossSmall;
+  base += gf * c.goalFor + ga * c.goalAgainst;
+  if (m.oppRank && m.oppRank <= c.top) base += diff > 0 ? c.topWin : diff === 0 ? c.topDraw : diff === -1 ? c.topLoss1 : 0;
+  base += (y === 0 && r === 0 ? c.noCards : 0) + Math.floor(y / 2) * c.perTwoYellows + r * c.red;
+  const por = (ga === 0 ? c.gk.cleanSheet : 0) + (ga >= 2 ? c.gk.concede2 : 0);
+  const def = (ga === 0 ? c.df.cleanSheet : 0) + (m.concededFrom85 === false ? c.df.lateHold : 0) + (ga >= 2 ? c.df.concede2 : 0);
+  const med = (y === 0 && r === 0 ? c.md.noCards : r === 0 && y <= c.md.fewMax ? c.md.fewYellows : 0)
+    + (diff >= 0 && ga <= 1 ? c.md.control : 0) + (y >= c.md.badYellows || r > 0 ? c.md.bad : 0);
+  const del = (diff >= 2 ? c.fw.winBy2 : 0) + (gf >= 3 ? c.fw.score3 : 0) + (gf <= c.fw.lowMax ? c.fw.lowScoring : 0);
+  return { base, por: base + por, def: base + def, med: base + med, del: base + del };
+}
