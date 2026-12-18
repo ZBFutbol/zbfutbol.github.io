@@ -8,3 +8,4 @@ const data = loadGameData();
 const db = await firestoreDb();
 await new Game(db, data, new Date(), (...a) => console.log(...a)).run();
 console.log('fet', new Date().toISOString());
+// 2026-12-18
