@@ -21,8 +21,17 @@ User-agent: Applebot-Extended
 Disallow: /
 User-agent: meta-externalagent
 Disallow: /
+# Google i Bing poden llegir la web sencera per a mostrar-la als buscadors
+User-agent: Googlebot
+Disallow: /game/
+Disallow: /firebase/
+User-agent: Bingbot
+Disallow: /game/
+Disallow: /firebase/
 User-agent: *
 Disallow: /d/
 Disallow: /data/
 Disallow: /game/
 Disallow: /firebase/
+
+Sitemap: https://zbfutbol.github.io/sitemap.xml
