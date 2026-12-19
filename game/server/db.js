@@ -25,7 +25,7 @@ export async function firestoreDb() {
   const { initializeApp, cert } = await import('firebase-admin/app');
   const { getFirestore } = await import('firebase-admin/firestore');
   const { getApps } = await import('firebase-admin/app');
-  if (!getApps().length) initializeApp(process.env.FIREBASE_SA ? { credential: cert(JSON.parse(process.env.FIREBASE_SA)) } : {});
+  if (!getApps().some((x) => x.name === '[DEFAULT]')) initializeApp(process.env.FIREBASE_SA ? { credential: cert(JSON.parse(process.env.FIREBASE_SA)) } : {});
   const fs = getFirestore();
   const wrap = (w) => ({
     async get(path) { const s = await fs.doc(path).get(); return s.exists ? s.data() : null; },
