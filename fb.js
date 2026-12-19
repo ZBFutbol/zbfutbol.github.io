@@ -18,6 +18,7 @@ window.ZBFB={
   col:(path,cb,w,err)=>onSnapshot(w?query(collection(fs,path),where(...w)):collection(fs,path),s=>cb(s.docs.map(d=>({id:d.id,...d.data()}))),err||(()=>cb([]))),
   add:(path,data)=>addDoc(collection(fs,path),data).then(r=>r.id),
   set:(path,data)=>setDoc(doc(fs,path),data),
+  profile:async(uid,data)=>{const b=writeBatch(fs);b.set(doc(fs,"g_profiles",uid),data);b.set(doc(fs,"g_aliases",data.key),{uid});await b.commit()},
   patch:(path,data)=>updateDoc(doc(fs,path),data),
   del:(path)=>deleteDoc(doc(fs,path)),
 };
