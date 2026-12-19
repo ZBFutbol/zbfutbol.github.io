@@ -2,7 +2,7 @@
 // peticions dels usuaris → tancament d'alineacions → càlcul de punts → mercat diari → demanda diària.
 // Totes les operacions són idempotents: si una execució falla, la següent ho reprén.
 import { withConfig } from '../lib/config.js';
-import { initialPrice, roundPriceUpdate, demandPriceUpdate, clauseOf, shieldCost, upkeep } from '../lib/pricing.js';
+import { initialPrice, roundPriceUpdate, demandPriceUpdate, clauseOf, shieldCost } from '../lib/pricing.js';
 
 export const CFG = withConfig({});
 export const MODES = {
@@ -90,6 +90,7 @@ export class Game {
   // ---------- peticions ----------
   /** Una sola petició, nada més arribar (Cloud Function). */
   async processOne(id) {
+    await this.resetLeagues('v3');
     const r = await this.db.claim(`g_requests/${id}`); if (!r) return;
     let res;
     try { res = await this.handle(r); } catch (e) { res = { ok: false, msg: String(e.message || e) }; }
@@ -170,16 +171,24 @@ export class Game {
     if (!(await this.marketOpen())) return fail('El mercat està tancat fins que es calculen els punts de la jornada.');
 
     if (r.type === 'sell') {
-      if (!me.squad[r.team]) return fail('Este equip no és teu.');
-      const got = r1(P[r.team].price * CFG.economy.sellToMachineRate);
+      // Venda a la lliga: es posa en venda ('on'), es retira ('off') o s'accepta l'oferta del dia ('accept').
+      const own = me.squad[r.team]; if (!own) return fail('Este equip no és teu.');
+      if (r.to === 'on' || r.to === 'off') {
+        if (r.to === 'on') own.sale = { since: this.now.toISOString(), offer: this.leagueOffer(r.league, r.team, P), day: madrid(this.now).date };
+        else delete own.sale;
+        await this.db.set(`g_leagues/${r.league}/members/${r.uid}`, me);
+        return { ok: true, msg: r.to === 'on' ? `En venda. La lliga t’ofereix ${own.sale.offer} M.` : 'Ja no està en venda.' };
+      }
+      if (!own.sale?.offer) return fail('Primer has de posar l’equip en venda.');
+      const got = r1(own.sale.offer);
       delete me.squad[r.team];
       me.cash = r1(me.cash + got);
       await this.db.batch(async (b) => {
         await b.set(`g_leagues/${r.league}/members/${r.uid}`, me);
-        await b.add(`g_leagues/${r.league}/ledger`, { uid: r.uid, type: 'venda', team: r.team, amount: got, at: this.now.toISOString() });
+        await b.add(`g_leagues/${r.league}/ledger`, { uid: r.uid, type: 'venda a la lliga', team: r.team, amount: got, at: this.now.toISOString() });
         this.setPrice(r.team, { net: (P[r.team].net || 0) - 1 });
       });
-      return { ok: true, msg: `Venut per ${got} M.` };
+      return { ok: true, msg: `Venut a la lliga per ${got} M.` };
     }
     if (r.type === 'clause') {
       const ownerUid = await this.ownerOf(r.league, r.team);
@@ -244,6 +253,11 @@ export class Game {
     for (const m of await this.db.list(`g_leagues/${league}/members`)) if (m.squad?.[team]) return m.id;
     return null;
   }
+  /** Oferta diària de la lliga per un equip en venda: entre −10 % i +10 % del valor, fixa per a cada dia. */
+  leagueOffer(league, team, P) {
+    const R = rngFrom(league + team + madrid(this.now).date), q = CFG.economy.leagueOfferRange;
+    return r1(P[team].price * (1 - q + 2 * q * R()));
+  }
   slotFree(mode, member, team) {
     const cat = this.teams[team]?.cat, q = MODES[mode].cats[cat]; if (!q) return false;
     return Object.keys(member.squad).filter((id) => this.teams[id]?.cat === cat).length < q.squad;
@@ -258,7 +272,7 @@ export class Game {
     for (let i = 0; i < 600; i++) {
       const pick = [];
       for (const [cat, c] of Object.entries(q)) {
-        const free = Object.keys(this.teams).filter((id) => this.teams[id].cat === cat && !taken.has(id));
+        const free = Object.keys(this.teams).filter((id) => this.teams[id].cat === cat && !this.teams[id].retired && !taken.has(id));
         const s = new Set(); while (s.size < Math.min(c.squad, free.length)) s.add(free[Math.floor(R() * free.length)]);
         pick.push(...s);
       }
@@ -290,12 +304,18 @@ export class Game {
       const taken = new Set(); for (const mm of await this.db.list(`g_leagues/${L.id}/members`)) Object.keys(mm.squad).forEach((t) => taken.add(t));
       const open = new Set((await this.db.list(`g_leagues/${L.id}/listings`, () => true, ['status', '==', 'open'])).map((x) => x.team));
       const cats = Object.keys(MODES[L.mode].cats);
-      const free = Object.keys(this.teams).filter((id) => cats.includes(this.teams[id].cat) && !taken.has(id) && !open.has(id));
+      const free = Object.keys(this.teams).filter((id) => cats.includes(this.teams[id].cat) && !this.teams[id].retired && !taken.has(id) && !open.has(id));
       const R = rngFrom(L.id + m.date), [lo, hi] = CFG.market.dailyListings, n = lo + Math.floor(R() * (hi - lo + 1));
       const pick = new Set(); while (pick.size < Math.min(n, free.length)) pick.add(free[Math.floor(R() * free.length)]);
       await this.db.batch(async (b) => {
         for (const t of pick) await b.set(`g_leagues/${L.id}/listings/${m.date}_${t}`, { team: t, min: P[t].price, opens: nowIso, closes: nextMarketClose(this.now), status: 'open' });
       });
+    }
+    // Ofertes noves de la lliga per als equips en venda
+    for (const L of leagues) for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
+      let ch = false;
+      for (const [t, own] of Object.entries(mem.squad)) if (own.sale && own.sale.day !== m.date && P[t]) { own.sale = { ...own.sale, offer: this.leagueOffer(L.id, t, P), day: m.date }; ch = true; }
+      if (ch) await this.db.set(`g_leagues/${L.id}/members/${mem.id}`, mem);
     }
     await this.db.set('g_state/main', { market: m.date }, true);
   }
@@ -344,7 +364,9 @@ export class Game {
         let pos = lu?.pos && validFormation(lu.pos, teams) ? Object.fromEntries(teams.map((t) => [t, lu.pos[t]])) : null;
         if (!pos && mem.lastPos && validFormation(mem.lastPos, teams)) pos = Object.fromEntries(teams.map((t) => [t, mem.lastPos[t]]));
         if (!pos) pos = defaultPositions(teams, pr);
-        mem.locked = { ...(mem.locked || {}), [w.id]: { teams, pos, negative: mem.cash < 0 } };
+        const cap = lu?.cap && teams.includes(lu.cap) ? lu.cap : null;
+        // Per a puntuar i cobrar cal tindre saldo 0 o positiu i una alineació guardada al tancament (dv 19:00)
+        mem.locked = { ...(mem.locked || {}), [w.id]: { teams, pos, cap, negative: mem.cash < 0, noLineup: !lu } };
         mem.lastLineup = teams; mem.lastPos = pos;
         await this.db.set(`g_leagues/${L.id}/members/${mem.id}`, mem);
       }
@@ -361,19 +383,14 @@ export class Game {
     for (const L of await this.db.list('g_leagues')) {
       for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
         const lk = mem.locked?.[w.id]; if (!lk || mem.rounds?.[w.id] !== undefined) continue;
-        const tp = (t) => { const x = w.pts[t]; if (x === undefined) return null; return typeof x === 'number' ? x : x[lk.pos?.[t] || 'med'] ?? x.base; };
-        const played = lk.teams.filter((t) => tp(t) !== null);
-        const pts = lk.negative ? 0 : played.reduce((a, t) => a + tp(t), 0);
-        const income = lk.negative ? 0 : r1(Math.max(0, pts + SHIFT * played.length) * CFG.economy.incomePerPoint);
-        const value = Object.keys(mem.squad).reduce((a, t) => a + (P[t]?.price || 0), 0);
-        const cost = upkeep(value, CFG.economy);
+        const pts = this.lineupPoints(w, lk), pay = this.payFor(lk, pts);
         mem.rounds = { ...(mem.rounds || {}), [w.id]: pts };
+        mem.paid = { ...(mem.paid || {}), [w.id]: pay };
         mem.pts = (mem.pts || 0) + pts;
-        mem.cash = r1(mem.cash + income - cost);
+        mem.cash = r1(mem.cash + pay);
         await this.db.batch(async (b) => {
           await b.set(`g_leagues/${L.id}/members/${mem.id}`, mem);
-          await b.add(`g_leagues/${L.id}/ledger`, { uid: mem.id, type: 'punts', amount: income, pts, week: w.id, at: this.now.toISOString() });
-          if (cost) await b.add(`g_leagues/${L.id}/ledger`, { uid: mem.id, type: 'manteniment', amount: -cost, week: w.id, at: this.now.toISOString() });
+          await b.add(`g_leagues/${L.id}/ledger`, { uid: mem.id, type: 'prima', amount: pay, pts, week: w.id, why: lk.negative ? 'saldo negatiu al tancament' : lk.noLineup ? 'sense alineació guardada' : '', at: this.now.toISOString() });
         });
       }
     }
@@ -389,6 +406,74 @@ export class Game {
     this.dirty = true;
     await this.db.set('g_state/main', { locked: null, scored: w.id }, true);
     this.log('punts calculats', w.id);
+  }
+
+  /** Punts d'una alineació tancada: punts de línia, capità ×2 (si juga) i bonus de bloc. Sense saldo o sense alineació: 0. */
+  lineupPoints(w, lk) {
+    if (lk.negative || lk.noLineup) return 0;
+    const E = CFG.economy, val = (t) => { const x = w.pts[t]; if (!x || x.pend) return 0; return typeof x === 'number' ? x : x[lk.pos?.[t] || 'med'] ?? x.base; };
+    let pts = lk.teams.reduce((a, t) => a + val(t), 0);
+    const plays = (t) => !!w.pts[t] && !w.pts[t].pend;
+    if (lk.cap && plays(lk.cap)) pts += val(lk.cap) * (E.captainMultiplier - 1);
+    // Bonus de bloc: 5 equips en una línia i almenys 4 complixen l'objectiu, o 3 davanters i els 3 marquen
+    const line = (k) => lk.teams.filter((t) => lk.pos?.[t] === k), ob = (t, f) => plays(t) && w.pts[t].ob?.[f];
+    for (const [k, f] of [['def', 'd'], ['med', 'm'], ['del', 'f']]) { const ts = line(k); if (ts.length === 5 && ts.filter((t) => ob(t, f)).length >= 4) { pts += E.blockBonus; break; } }
+    const dl = line('del'); if (dl.length === 3 && dl.every((t) => ob(t, 's'))) pts += E.blockBonus;
+    return Math.round(pts * 10) / 10;
+  }
+  payFor(lk, pts) { return lk.negative || lk.noLineup ? 0 : r1(Math.max(0, pts) * CFG.economy.incomePerPoint); }
+
+  /** Quan canvien les dades (actes tardanes o corregides): es tornen a calcular les jornades ja pagades i s'ingressa o descompta la diferència. */
+  async adjustRounds() {
+    const s = await this.state(); if (!this.data.built || s.adjBuilt === this.data.built) return;
+    const weeks = Object.fromEntries((this.data.weeks || []).map((w) => [w.id, w]));
+    for (const L of await this.db.list('g_leagues')) {
+      for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
+        let ch = false; const notes = [];
+        for (const [wid, old] of Object.entries(mem.rounds || {})) {
+          const w = weeks[wid], lk = mem.locked?.[wid]; if (!w || !lk) continue;
+          const pts = this.lineupPoints(w, lk); if (pts === old) continue;
+          const pay = this.payFor(lk, pts), diff = r1(pay - (mem.paid?.[wid] ?? this.payFor(lk, old)));
+          mem.rounds[wid] = pts; mem.pts = Math.round(((mem.pts || 0) + pts - old) * 10) / 10;
+          mem.paid = { ...(mem.paid || {}), [wid]: pay }; mem.cash = r1(mem.cash + diff); ch = true;
+          notes.push({ uid: mem.id, type: 'ajust d’acta', amount: diff, pts: Math.round((pts - old) * 10) / 10, week: wid, at: this.now.toISOString() });
+        }
+        if (ch) await this.db.batch(async (b) => { await b.set(`g_leagues/${L.id}/members/${mem.id}`, mem); for (const n of notes) await b.add(`g_leagues/${L.id}/ledger`, n); });
+      }
+    }
+    this.dirty = true;
+    await this.db.set('g_state/main', { adjBuilt: this.data.built }, true);
+  }
+
+  /** Equips retirats de la competició: ixen del joc i es reemborsa el valor a qui el tinga. */
+  async retiredTeams() {
+    const s = await this.state(); if (!this.data.built || s.retBuilt === this.data.built) return;
+    const ret = Object.keys(this.teams).filter((id) => this.teams[id].retired); const P = await this.prices();
+    if (ret.length) for (const L of await this.db.list('g_leagues')) {
+      for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
+        const mine = ret.filter((t) => mem.squad[t]); if (!mine.length) continue;
+        let sum = 0; for (const t of mine) { sum += P[t]?.price || 0; delete mem.squad[t]; }
+        mem.cash = r1(mem.cash + sum);
+        await this.db.batch(async (b) => { await b.set(`g_leagues/${L.id}/members/${mem.id}`, mem);
+          for (const t of mine) await b.add(`g_leagues/${L.id}/ledger`, { uid: mem.id, type: 'equip retirat: reemborsament', team: t, amount: r1(P[t]?.price || 0), at: this.now.toISOString() }); });
+      }
+      for (const li of await this.db.list(`g_leagues/${L.id}/listings`, (x) => ret.includes(x.team), ['status', '==', 'open'])) await this.db.set(`g_leagues/${L.id}/listings/${li.id}`, { status: 'retirat' }, true);
+    }
+    await this.db.set('g_state/main', { retBuilt: this.data.built }, true);
+  }
+
+  /** Reinici de totes les lligues (es mantenen els usuaris). Una sola vegada per versió de normes. */
+  async resetLeagues(ver) {
+    const s = await this.state(); if (s.reset === ver) return;
+    for (const L of await this.db.list('g_leagues')) {
+      for (const sub of ['members', 'listings', 'bids', 'lineups', 'offers', 'ledger']) for (const x of await this.db.list(`g_leagues/${L.id}/${sub}`)) await this.db.del(`g_leagues/${L.id}/${sub}/${x.id}`);
+      await this.db.del(`g_leagues/${L.id}`);
+    }
+    this.dirty = true;
+    // La jornada en curs ja tancada no compta per a les lligues noves
+    const w = this.currentWeek(), skip = w && this.now.toISOString() >= w.lock ? w.id : (s.scored || '');
+    await this.db.set('g_state/main', { reset: ver, locked: null, scored: skip }, true);
+    this.log('lligues reiniciades', ver);
   }
 
   // ---------- demanda diària ----------
@@ -425,9 +510,12 @@ export class Game {
 
   async run() {
     await this.ensureTeams();
+    await this.resetLeagues('v3');
+    await this.retiredTeams();
     await this.processRequests();
     await this.lockRound();
     await this.scoreRound();
+    await this.adjustRounds();
     await this.runMarket();
     await this.demandDaily();
     await this.summaries();

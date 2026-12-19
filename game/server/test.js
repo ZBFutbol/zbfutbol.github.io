@@ -42,7 +42,8 @@ await db.set(`g_leagues/${L.id}/bids/u2_${t.id}`, { uid: 'u2', listing: t.id, am
 await run('2026-12-07T12:00:00Z');
 assert.equal((await db.get(`g_leagues/${L.id}/listings/${t.id}`)).status, 'open');
 // u2 té la plantilla plena (3): la seua puja no val; guanya u1? també plena → desert. Fem que u1 vena primer.
-await req('r8', { uid: 'u1', type: 'sell', league: L.id, team: Object.keys(m1.squad)[0] });
+await req('r8a', { uid: 'u1', type: 'sell', to: 'on', league: L.id, team: Object.keys(m1.squad)[0] });
+await req('r8', { uid: 'u1', type: 'sell', to: 'accept', league: L.id, team: Object.keys(m1.squad)[0] });
 await run('2026-12-07T13:00:00Z');
 assert.equal((await last('r8')).status, 'done');
 await run('2026-12-08T08:05:00Z'); // tanca la subhasta d'ahir i obri la d'avui
@@ -54,7 +55,8 @@ const prices = Object.fromEntries(Object.entries((await db.get('g_state/prices')
 const target = Object.keys((await mem('u2')).squad).sort((a, b) => prices[a] - prices[b])[0];
 console.log('clàusula objectiu', target, prices[target] * 2.5);
 await db.set(`g_leagues/${L.id}/members/u3`, { cash: 100 }, true); await db.add(`g_leagues/${L.id}/ledger`, { uid: 'u3', type: 'prova', amount: 50 }); // en la prova, la plantilla és de 3 equips i tots cars
-await req('r9', { uid: 'u3', type: 'sell', league: L.id, team: Object.keys((await mem('u3')).squad)[0] });
+await req('r9a', { uid: 'u3', type: 'sell', to: 'on', league: L.id, team: Object.keys((await mem('u3')).squad)[0] });
+await req('r9', { uid: 'u3', type: 'sell', to: 'accept', league: L.id, team: Object.keys((await mem('u3')).squad)[0] });
 await req('r10', { uid: 'u3', type: 'clause', league: L.id, team: target });
 await req('r11', { uid: 'u2', type: 'clause', league: L.id, team: target });
 await run('2026-12-08T09:00:00Z');
@@ -65,12 +67,13 @@ const mine = Object.keys((await mem('u1')).squad)[0];
 await req('r12', { uid: 'u1', type: 'shield', league: L.id, team: mine, to: 9999 });
 await req('r13', { uid: 'u1', type: 'shield', league: L.id, team: mine, to: (await db.get('g_state/prices')).teams[mine].price * 2.5 + 4 });
 await db.set(`g_leagues/${L.id}/offers/o1`, { team: mine, from: 'u2', to: 'u1', amount: 5, status: 'open' });
-await req('r14', { uid: 'u2', type: 'sell', league: L.id, team: Object.keys((await mem('u2')).squad)[0] });
+await req('r14a', { uid: 'u2', type: 'sell', to: 'on', league: L.id, team: Object.keys((await mem('u2')).squad)[0] });
+await req('r14', { uid: 'u2', type: 'sell', to: 'accept', league: L.id, team: Object.keys((await mem('u2')).squad)[0] });
 await req('r15', { uid: 'u1', type: 'offerAccept', league: L.id, offer: 'o1' });
 await run('2026-12-08T09:10:00Z');
 console.log('r12', (await last('r12')).msg, '| r13', (await last('r13')).msg, '| r15', (await last('r15')).msg);
 // jornada: tancament dissabte i punts quan la setmana està tancada
-await db.set(`g_leagues/${L.id}/lineups/u1`, { teams: Object.keys((await mem('u1')).squad) });
+{ const tm = Object.keys((await mem('u1')).squad); await db.set(`g_leagues/${L.id}/lineups/u1`, { teams: tm, cap: tm[0] }); }
 const wk = data.weeks.find((w) => w.id === '2026-12-07');
 console.log('setmana', wk.id, 'tancament', wk.lock, 'tancada', wk.done);
 wk.done = false;
@@ -88,4 +91,13 @@ const led = await db.list(`g_leagues/${L.id}/ledger`);
 const sum = {}; for (const x of led) sum[x.uid] = Math.round(((sum[x.uid] || 0) + x.amount) * 100) / 100;
 for (const u of ['u1', 'u2', 'u3']) assert.equal(sum[u], (await mem(u)).cash, 'el llibre de moviments quadra amb l’efectiu');
 console.log('llibre de moviments quadra:', sum);
+// acta tardana: canvien els punts d'un equip alineat i es paga la diferència
+const lk1 = (await mem('u1')).locked['2026-12-07'], t1 = lk1.teams[0], before = (await mem('u1')).pts;
+wk.pts[t1] = { ...wk.pts[t1], base: wk.pts[t1].base + 3, por: wk.pts[t1].por + 3, def: wk.pts[t1].def + 3, med: wk.pts[t1].med + 3, del: wk.pts[t1].del + 3 };
+data.built = 'v-test-2';
+await run('2026-12-15T10:00:00Z');
+const after = (await mem('u1')).pts; console.log('ajust acta: punts', before, '→', after, '(capità:', lk1.cap === t1, ')');
+assert.ok(after > before);
+const led2 = await db.list(`g_leagues/${L.id}/ledger`); const sum2 = {}; for (const x of led2) sum2[x.uid] = Math.round(((sum2[x.uid] || 0) + x.amount) * 100) / 100;
+for (const u of ['u1', 'u2', 'u3']) assert.equal(sum2[u], (await mem(u)).cash, 'quadra després de l’ajust');
 console.log('TOT OK');

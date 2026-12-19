@@ -36,13 +36,15 @@ export const DEFAULT_CONFIG = Object.freeze({
     startSquadValue: 200,
     startCash: 50,
     incomePerPoint: 0.1,              // 100.000 € per punt
-    clauseMultiplier: 2.5,
+    clauseMultiplier: 2,
     clauseProtectionDays: 7,          // no es pot tornar a clausular durant 7 dies
     clausesPerRound: 1,               // màxim de clàusules per usuari i jornada
     shieldCostRate: 0.5,              // proposta: pagar 0,5 M per cada 1 M que puja la clàusula
-    sellToMachineRate: 0.95,          // venda a la màquina al 95 %
+    leagueOfferRange: 0.10,           // venda a la lliga: oferta diària entre −10 % i +10 % del valor
+    captainMultiplier: 2,             // el capità puntua el doble
+    blockBonus: 5,                    // bonus de bloc
     minHoldDays: 0,                   // proposta: dies mínims abans de vendre a la màquina
-    upkeepRate: 0.015,                // manteniment per jornada: 1,5 % del valor de la plantilla
+    upkeepRate: 0,                    // sense manteniment
   },
   market: {
     dailyListings: [8, 10],

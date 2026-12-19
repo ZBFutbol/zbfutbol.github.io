@@ -48,6 +48,11 @@ for (const [g, ms] of Object.entries(byGroup)) {
         yellows: c.y || 0, reds: (c.r || 0) + (c.y2 || 0), oppRank: top(home ? m.a : m.h), concededFrom85: home ? m.lh : m.la }); };
       ph = side(true); pa = side(false);
     }
+    // Detall per a la fitxa de l'equip i objectius de línia (bonus de bloc)
+    const det = (home) => { const c = (home ? m.ch : m.ca) || {}, gf = home ? m.hs : m.as, ga = home ? m.as : m.hs;
+      return { o: home ? m.a : m.h, h: home ? 1 : 0, gf, ga, t5: top(home ? m.a : m.h) <= 5 ? 1 : 0, y: c.y || 0, r: (c.r || 0) + (c.y2 || 0), l: (home ? m.lh : m.la) === false ? 1 : 0, ns: m.st === 'noShowH' ? (home ? 1 : 0) : m.st === 'noShowA' ? (home ? 0 : 1) : 0, pa: m.pa ? 1 : 0 }; };
+    const obj = (d) => ({ p: d.ga === 0 ? 1 : 0, d: d.ga === 0 ? 1 : 0, m: d.y === 0 && d.r === 0 ? 1 : 0, f: d.gf - d.ga >= 2 || d.gf >= 3 ? 1 : 0, s: d.gf > 0 ? 1 : 0 });
+    ph.det = det(true); pa.det = det(false); ph.ob = obj(ph.det); pa.ob = obj(pa.det);
     const avg = (x) => Math.round(((x.por + x.def + x.med + x.del) / 4) * 10) / 10; // per a preus i forma
     teams[m.h].hist.push([m.d, avg(ph)]); teams[m.a].hist.push([m.d, avg(pa)]);
     ptsByMatch.push({ d: m.d, h: m.h, a: m.a, ph, pa });
@@ -65,10 +70,14 @@ for (const m of input.matches) {
   if ([5, 6, 0].includes(dow)) { const u = madridToUtc(m.d, m.t || '12:00'); if (!w.lock || u < w.lock) w.lock = u; }
   if (m.st === 'pending' && m.d <= plus(id, 6)) w.pending++;
 }
-const addP = (o, x) => { const r = o || { base: 0, por: 0, def: 0, med: 0, del: 0 }; for (const k of Object.keys(r)) r[k] += x[k]; return r; };
+// Punts per setmana. Partit jugat sense acta: «pendent d'acta», compta 0 fins que arriba (després s'ajusta la diferència).
+const addP = (o, x) => { const r = o || { base: 0, por: 0, def: 0, med: 0, del: 0, det: [], ob: { p: 1, d: 1, m: 1, f: 1, s: 1 } };
+  if (x.det?.pa) { r.pend = 1; r.det.push(x.det); return r; }
+  for (const k of ['base', 'por', 'def', 'med', 'del']) r[k] += x[k];
+  if (x.det) r.det.push(x.det); if (x.ob) for (const k of Object.keys(r.ob)) r.ob[k] = r.ob[k] && x.ob[k]; return r; };
 for (const x of ptsByMatch) { const w = weeks[monday(x.d)]; w.pts[x.h] = addP(w.pts[x.h], x.ph); w.pts[x.a] = addP(w.pts[x.a], x.pa); }
 const out = Object.values(weeks).sort((a, b) => a.id.localeCompare(b.id)).map((w) => ({
-  id: w.id, from: w.from, to: w.to, lock: w.lock || madridToUtc(plus(w.id, 5), '15:00'),
+  id: w.id, from: w.from, to: w.to, lock: madridToUtc(plus(w.id, 4), '19:00'), // tancament: divendres a les 19:00
   // Es dona per tancada quan no queda cap partit pendent o ja és dimarts de la setmana següent
   done: w.to < today && (w.pending === 0 || plus(w.to, 2) <= today), pts: w.pts,
 }));
