@@ -125,6 +125,23 @@ export class Game {
       await this.join(id, r.uid, prof);
       return { ok: true, msg: `Lliga creada. Codi: ${code}`, league: id };
     }
+    if (r.type === 'join' && String(r.code || '') === '*') {
+      // Lliga a l'atzar: una lliga pública de la zona de l'usuari, del mode triat, amb places. Si no n'hi ha, se'n crea una.
+      const mode = MODES[r.mode] ? r.mode : 'tercera';
+      const pub = await this.db.list('g_leagues', (l) => l.pub === true && l.zone === prof.zone && l.mode === mode);
+      if (pub.some((l) => l.members.includes(r.uid))) return fail('Ja estàs en una lliga pública d’este mode a la teua zona.');
+      let L = pub.filter((l) => l.members.length < l.max).sort((a, b) => b.members.length - a.members.length || a.created.localeCompare(b.created))[0];
+      if (!L) {
+        const ZN = { castello: 'Castelló', valencia: 'València', alacant: 'Alacant' }, n = pub.length + 1;
+        const R = rngFrom(r.id + this.now.toISOString()); let code;
+        do { code = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(R() * 32)]).join(''); } while ((await this.db.list('g_leagues', (l) => l.code === code)).length);
+        const name = `Lliga ${ZN[prof.zone]} ${mode === 'ps' ? 'P+S' : 'Tercera'} ${n}`;
+        const id = await this.db.add('g_leagues', { name, mode, code, owner: 'zb', pub: true, zone: prof.zone, max: Math.min(10, maxUsers(mode, this.counts)), members: [], created: this.now.toISOString() });
+        L = { id, name, members: [] };
+      }
+      await this.join(L.id, r.uid, prof);
+      return { ok: true, msg: `T’hem posat a ${L.name}.`, league: L.id };
+    }
     if (r.type === 'join') {
       const code = String(r.code || '').trim().toUpperCase();
       const [L] = await this.db.list('g_leagues', (l) => l.code === code);
