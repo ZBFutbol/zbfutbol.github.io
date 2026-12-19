@@ -17,13 +17,15 @@ export function memoryDb(seed = {}) {
       return out.sort((a, b) => a.id.localeCompare(b.id));
     },
     async batch(fn) { await fn(this); },
+    async claim(path) { const v = store.get(path); if (!v || v.status !== 'pending') return null; v.status = 'working'; return { id: path.split('/').pop(), ...structuredClone(v) }; },
   };
 }
 
 export async function firestoreDb() {
   const { initializeApp, cert } = await import('firebase-admin/app');
   const { getFirestore } = await import('firebase-admin/firestore');
-  initializeApp({ credential: cert(JSON.parse(process.env.FIREBASE_SA)) });
+  const { getApps } = await import('firebase-admin/app');
+  if (!getApps().length) initializeApp(process.env.FIREBASE_SA ? { credential: cert(JSON.parse(process.env.FIREBASE_SA)) } : {});
   const fs = getFirestore();
   const wrap = (w) => ({
     async get(path) { const s = await fs.doc(path).get(); return s.exists ? s.data() : null; },
@@ -35,6 +37,8 @@ export async function firestoreDb() {
   const base = wrap(null);
   return {
     ...base,
+    // Reserva una petició (pending -> working) perquè no la processen dos alhora.
+    async claim(path) { return fs.runTransaction(async (t) => { const r = fs.doc(path), s = await t.get(r); if (!s.exists || s.data().status !== 'pending') return null; t.update(r, { status: 'working' }); return { id: s.id, ...s.data() }; }); },
     // Escriptures agrupades: es fan totes o cap (fins a 500 per lot).
     async batch(fn) { const w = fs.batch(); await fn({ ...wrap(w), get: base.get, list: base.list }); await w.commit(); },
   };

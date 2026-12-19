@@ -88,8 +88,19 @@ export class Game {
   }
 
   // ---------- peticions ----------
+  /** Una sola petició, nada més arribar (Cloud Function). */
+  async processOne(id) {
+    const r = await this.db.claim(`g_requests/${id}`); if (!r) return;
+    let res;
+    try { res = await this.handle(r); } catch (e) { res = { ok: false, msg: String(e.message || e) }; }
+    await this.db.set(`g_requests/${id}`, { status: res.ok ? 'done' : 'error', msg: res.msg || '', doneAt: this.now.toISOString() }, true);
+    this.log('petició', r.type, r.uid, res.ok ? 'ok' : res.msg);
+    if (res.ok) { if (this.pricesDirty) await this.savePrices(); await this.summaries(); }
+  }
+
   async processRequests() {
-    const reqs = (await this.db.list('g_requests', () => true, ['status', '==', 'pending'])).sort((a, b) => (a.at || '').localeCompare(b.at || ''));
+    const stuck = (await this.db.list('g_requests', (r) => (r.at || '') < new Date(this.now - 5 * 60e3).toISOString(), ['status', '==', 'working']));
+    const reqs = [...(await this.db.list('g_requests', () => true, ['status', '==', 'pending'])), ...stuck].sort((a, b) => (a.at || '').localeCompare(b.at || ''));
     for (const r of reqs) {
       let res;
       try { res = await this.handle(r); } catch (e) { res = { ok: false, msg: String(e.message || e) }; }

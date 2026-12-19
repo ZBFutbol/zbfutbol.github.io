@@ -1,0 +1,30 @@
+name: Desplega funcions
+on:
+  push:
+    paths: ['game/**', 'functions/**', 'd/g.bin', 'firebase.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: { group: functions, cancel-in-progress: true }
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '22' }
+      - name: Prepara el codi
+        run: |
+          mkdir -p functions/game functions/d
+          cp -r game/server game/lib functions/game/
+          cp d/g.bin functions/d/
+          cd functions && npm install --omit=dev --no-audit --no-fund
+      - name: Credencials
+        run: printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+        env:
+          SA: ${{ secrets.FIREBASE_SA }}
+      - name: Desplega
+        run: npx -y firebase-tools@13 deploy --only functions --project zbfutbol --non-interactive --force
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
