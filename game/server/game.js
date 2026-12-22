@@ -74,6 +74,22 @@ export class Game {
         const price = initialPrice(exp + SHIFT, CFG.pricing);
         P[id] = { price, hist: [[today, price]], net: 0, cat: t.cat }; this.pricesDirty = true;
       }
+      // Valor històric: el joc va començar a mitja temporada, així que reconstruïm l'evolució del preu
+      // amb les mateixes regles (preu inicial després de 3 partits i canvi de jornada després de cada partit),
+      // ajustada perquè acabe en el preu actual.
+      for (const [id, t] of Object.entries(this.teams)) {
+        const cur = P[id]; if (!cur || cur.bf) continue;
+        const H = (t.hist || []).filter((x) => x[0] < (cur.hist?.[0]?.[0] || today)), pts = [], ser = [];
+        let p = null;
+        for (const [d, v] of H) {
+          pts.push(v);
+          if (pts.length === 3) { const avg = (a) => a.reduce((s, x) => s + x, 0) / a.length; p = initialPrice(0.5 * avg(pts) + 0.5 * avg(pts.slice(-3)) + SHIFT, CFG.pricing); }
+          else if (pts.length > 3) p = roundPriceUpdate(p, pts.map((x) => x + SHIFT), CFG.pricing).price;
+          if (p !== null) ser.push([d, p]);
+        }
+        if (ser.length) { const f = cur.price / ser[ser.length - 1][1] || 1; cur.hist = [...ser.map(([d, v]) => [d, Math.round(v * f * 10) / 10]), ...(cur.hist || [])]; }
+        cur.bf = 1; this.pricesDirty = true;
+      }
     }
   }
   // Tots els preus en un sol document (g_state/prices): una lectura per execució.
