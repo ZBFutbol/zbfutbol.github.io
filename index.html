@@ -1487,12 +1487,38 @@ header.top .lang{transform:none}header.top .lang button{transform:none}
 .zb2 i{width:36px;height:36px;border:0;background:#f2c94c;color:#071a33}
 .zb2:hover{background:#f2c94c;color:#071a33!important}.zb2:hover i{background:#071a33;color:#f2c94c}
 .zb1{font-size:15px!important;padding:16px 24px}
+
+/* ===== unificació: totes les capçaleres com la portada ===== */
+.chead,.mt,.chero,.pjh,.jhd{background:repeating-linear-gradient(115deg,#ffffff07 0 2px,transparent 2px 30px),radial-gradient(70% 120% at 100% 0%,#14c38e40 0,transparent 60%),radial-gradient(50% 80% at 0% 100%,#4fa3ff22 0,transparent 60%),linear-gradient(135deg,#0b2545 0%,#071a33 100%)!important;color:#fff!important;border-radius:22px!important;border:0!important;box-shadow:none}
+.chead{margin:14px 0 0!important;padding:34px clamp(22px,4vw,48px) 26px!important}
+.chead::before,.chead::after{display:none!important}
+.chead small,.chero .chi small,.jhd .pre2,.pjh small,.mt .meta{display:inline-flex!important;align-items:center;gap:10px;font:800 12px var(--hd)!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:#2ee3a0!important;background:none!important;padding:0!important}
+.chead small::before,.jhd .pre2::before{content:"";width:28px;height:2px;background:#2ee3a0}
+.chead h1,.jhd h1,.chero h1,.pjh h1{font:900 clamp(32px,4.6vw,58px)/1 var(--hd)!important;text-transform:uppercase!important;letter-spacing:-.02em!important;color:#fff!important;margin:10px 0 18px!important}
+.jhd p,.chero p{color:#c4d6ea!important}
+/* pestanyes dins de les capçaleres */
+.sgm{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sgm button,.mt .tabs button{min-height:40px!important;padding:0 16px!important;border-radius:6px!important;border:1.5px solid #ffffff40!important;background:transparent!important;color:#fff!important;font:800 12.5px var(--hd)!important;text-transform:uppercase;letter-spacing:.05em!important;box-shadow:none!important}
+.sgm button[aria-selected=true],.mt .tabs button[aria-selected=true]{background:#2ee3a0!important;border-color:#2ee3a0!important;color:#05231a!important}
+.sgm button:hover:not([aria-selected=true]),.mt .tabs button:hover:not([aria-selected=true]){border-color:#fff!important}
+.mt .tabs{gap:8px;padding:0 20px 20px!important;background:none!important}
+.gchips{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 14px}
+.gchips a{border-radius:6px!important;border:1.5px solid #ffffff33!important;background:transparent!important;color:#c4d6ea!important}
+.gchips a[aria-current]{background:#f2c94c!important;border-color:#f2c94c!important;color:#071a33!important}
+/* pestanyes del joc i altres segmentats en zona clara */
+.jlg button,.jtabs:not(.jmt) button{border-radius:6px!important}
+.jlg button[aria-pressed=true]{background:#0b2545!important;color:#fff!important;border-color:#0b2545!important}
+/* panells blancs uniformes */
+.pan.box{border-radius:18px!important;border:1px solid #e3eaf2!important;box-shadow:0 1px 2px rgba(11,37,69,.04)!important}
+.pan.box>h3:first-child{display:flex;align-items:center;gap:10px}
+.pan.box>h3:first-child::before{content:"";width:4px;height:1em;border-radius:2px;background:#14c38e}
+.mt .meta{display:flex!important;justify-content:center;width:100%;padding:20px 0 0!important}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=16d8cecb";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-28ff6e2044.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=198779e7";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-28ff6e2044.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
