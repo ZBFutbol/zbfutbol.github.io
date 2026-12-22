@@ -100,7 +100,7 @@ export class Game {
   setPrice(id, patch) { Object.assign(this._P[id], patch); this.pricesDirty = true; }
   async savePrices() {
     if (!this.pricesDirty) return;
-    for (const t of Object.values(this._P)) t.hist = (t.hist || []).slice(-40);
+    for (const t of Object.values(this._P)) t.hist = (t.hist || []).slice(-150);
     await this.db.set('g_state/prices', { v: 2, teams: this._P, at: this.now.toISOString() });
     this.pricesDirty = false;
   }
@@ -361,6 +361,7 @@ export class Game {
         await b.add(`g_leagues/${L.id}/ledger`, { uid: bd.uid, type: 'compra al mercat', team: li.team, amount: -bd.amount, at: this.now.toISOString() });
         this.setPrice(li.team, { net: (P[li.team].net || 0) + 1 });
       }
+      if (bids.length && P[li.team]) this.setPrice(li.team, { bidsN: (P[li.team].bidsN || 0) + bids.length });
       await b.set(`g_leagues/${L.id}/listings/${li.id}`, { status: winner ? 'venut' : 'desert', winner: winner?.bd.uid || null, price: winner?.bd.amount || null, bids: bids.length }, true);
       for (const bd of bids) await b.del(`g_leagues/${L.id}/bids/${bd.id}`);
     });
@@ -423,8 +424,7 @@ export class Game {
       if (!P[id]) continue;
       const played = (t.hist || []).filter((x) => x[0] <= w.to).map((x) => x[1]);
       if (!played.length || w.pts[id] === undefined) continue;
-      const up = roundPriceUpdate(P[id].price, played.map((x) => x + SHIFT), CFG.pricing);
-      this.setPrice(id, { price: up.price, hist: [...(P[id].hist || []), [today, up.price]] });
+      // el preu ja es mou cada dia (demandDaily) amb la forma i la demanda; ací no el tornem a moure
     }
     this.dirty = true;
     await this.db.set('g_state/main', { locked: null, scored: w.id }, true);
@@ -501,16 +501,28 @@ export class Game {
 
   // ---------- demanda diària ----------
   async demandDaily() {
+    // Cada dia, com als fantasy: el valor de cada equip es mou per la demanda (fitxatges nets i pujes
+    // rebudes al mercat) i pels punts dels últims partits comparats amb el que "justifica" el seu preu.
     const s = await this.state(), m = madrid(this.now);
     if (s.demand === m.date || m.hour < 1) return;
     const leagues = await this.db.list('g_leagues');
     const active = {}; for (const L of leagues) for (const c of Object.keys(MODES[L.mode].cats)) active[c] = (active[c] || 0) + 1;
-    const P = await this.prices();
+    const P = await this.prices(), pc = CFG.pricing;
     for (const [id, t] of Object.entries(P)) {
-      if (!t.net) continue;
-      const up = demandPriceUpdate(t.price, t.net, active[t.cat] || 0, CFG.pricing);
-      this.setPrice(id, { price: up.price, net: 0, hist: [...(t.hist || []), [m.date, up.price]] });
+      const team = this.teams[id];
+      // forma: punts dels últims partits jugats (fins avui) contra els punts implícits del preu
+      const pts = (team?.hist || []).filter((x) => x[0] <= m.date).map((x) => x[1] + SHIFT).slice(-pc.formWindow);
+      const avg = pts.length ? pts.reduce((a, x) => a + x, 0) / pts.length : null;
+      const formPct = avg === null ? 0 : Math.max(-0.015, Math.min(0.015, ((avg - t.price / pc.multiplier) * pc.adjustFactor / 7) / t.price));
+      // demanda: fitxatges nets + mitja unitat per cada puja rebuda, repartit entre les lligues actives
+      const n = active[t.cat] || 0, dem = (t.net || 0) + 0.5 * (t.bidsN || 0);
+      const demPct = n ? Math.max(-pc.demandMaxDaily, Math.min(pc.demandMaxDaily, (dem / n) * pc.demandSensitivity)) : 0;
+      const pct = Math.max(-0.03, Math.min(0.03, formPct + demPct));
+      const price = Math.max(0.5, Math.round(t.price * (1 + pct) * 10) / 10);
+      const hist = [...(t.hist || []).filter((x) => x[0] !== m.date), [m.date, price]];
+      this.setPrice(id, { price, net: 0, bidsN: 0, hist });
     }
+    this.dirty = true;
     await this.db.set('g_state/main', { demand: m.date }, true);
   }
 
