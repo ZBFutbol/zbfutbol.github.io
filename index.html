@@ -1409,12 +1409,29 @@ header.top .lang{background:#ffffff12!important;border-color:#ffffff22!important
 .mapc{background:#fff!important;border:1px solid #e3eaf2;box-shadow:0 1px 2px rgba(11,37,69,.04)}
 .mapc .mp{fill:#c9d9ea!important;stroke:#7e9bbb!important;stroke-width:1.2!important}.mapc .mp:hover{fill:#b8cde3!important}.mapc .mp.on{fill:#b3c9e1!important}
 .mapc .md circle:not(.hit){stroke:#fff!important;stroke-width:1.6!important;filter:drop-shadow(0 1px 2px rgba(11,37,69,.35))}
+
+/* capçalera flotant tipus trapezi (mateixos colors) */
+@media(min-width:900px){
+header.top{background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;pointer-events:none;filter:drop-shadow(0 10px 22px rgba(7,26,51,.35))}
+header.top::after{display:none}
+header.top .topin{pointer-events:auto;max-width:1120px;margin:0 auto;padding:0 56px;min-height:64px;position:relative;
+ background:linear-gradient(90deg,#071a33 0%,#0b2545 60%,#0d3b4f 100%);clip-path:polygon(0 0,100% 0,calc(100% - 34px) 100%,34px 100%)}
+header.top .topin::after{content:"";position:absolute;left:34px;right:34px;bottom:0;height:3px;background:linear-gradient(90deg,#14c38e,#4fa3ff,#f2c94c)}
+.nv{gap:0!important}
+.nv a{position:relative;border-radius:0!important;padding:10px 22px!important;background:transparent!important;box-shadow:none!important}
+.nv a+a::before{content:"";position:absolute;left:0;top:50%;width:1px;height:26px;transform:translateY(-50%) skewX(-18deg);background:#ffffff24}
+.nv a[aria-current]{color:#2ee3a0!important;background:transparent!important;box-shadow:none!important}
+.nv a[aria-current]::after{content:"";display:block!important;position:absolute;left:18px;right:18px;bottom:-12px;height:4px;background:#2ee3a0!important;transform:skewX(-18deg);border-radius:0}
+.nv a:hover{background:transparent!important;color:#fff!important}
+.nv a[href="#joc"]:not([aria-current]){box-shadow:none!important;color:#f2c94c!important}
+header.top .lang{transform:skewX(-12deg);border-radius:6px!important}header.top .lang button{transform:skewX(12deg)}
+}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=58736b12";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-828b92fa76.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=c8467987";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-828b92fa76.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
