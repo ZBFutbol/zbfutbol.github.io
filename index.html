@@ -1827,12 +1827,23 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
  .fz-rng{background:var(--paper)!important}.fz-rng button[aria-pressed=true]{background:var(--ice)!important;color:var(--ink)!important}
  .fz-chart4 .ln{stroke:#cfe0f2}.fz-chart4 .pt{fill:var(--ice);stroke:#cfe0f2}.fz-chart4 .vl{fill:#e6eef7}.fz-chart4 .bl{stroke:var(--rule)}
  .fz-bar em{color:var(--ink)!important}.fz-bar.on small{color:var(--ink)!important}.fz-bar.on .bw i{box-shadow:0 0 0 2px #fff!important}}
+
+/* moviments */
+.fz-mvl{list-style:none;margin:0;padding:0;border:1px solid #e3eaf2;border-radius:14px;overflow:hidden;background:#fff}
+.fz-mv{display:flex;align-items:center;gap:12px;padding:12px 14px}.fz-mv+.fz-mv{border-top:1px solid #eef2f6}
+.mvi{width:38px;height:38px;flex:none;border-radius:10px;display:grid;place-items:center;background:#f3f6fa}.mvi img,.mvi .cr{width:28px;height:28px;object-fit:contain}
+.mvi svg{width:18px;height:18px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.fz-mv.in .mvi svg{stroke:#0e9f73}.fz-mv.out .mvi svg{stroke:#d64535}
+.mvt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.mvt b{font:800 14px var(--hd);color:#0b2545}.mvt small{font-size:12px;color:#5a6b80;line-height:1.35}
+.fz-mv em{font:900 15px var(--hd);font-style:normal;white-space:nowrap;font-variant-numeric:tabular-nums;color:#0e9f73}.fz-mv.out em{color:#d64535}
+.fz-mv.rq em.st{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:13px;background:#eef3f8;color:#5a6b80}
+.fz-mv.rq.done em.st{background:#e6f8f1;color:#0e9f73}.fz-mv.rq.error em.st{background:#fdecea;color:#c4352d}.fz-mv.rq.error small{color:#c4352d}
+@media (prefers-color-scheme:dark){.fz-mvl{background:var(--ice);border-color:var(--rule)}.fz-mv+.fz-mv{border-color:var(--rule)}.mvi{background:#fff}.mvt b{color:var(--ink)}.mvt small{color:var(--mute)}.fz-mv.rq em.st{background:var(--paper)}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=0c838371";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-1ecf767486.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=b5dd866e";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-e37334d503.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
