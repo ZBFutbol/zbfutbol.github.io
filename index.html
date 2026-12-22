@@ -1861,12 +1861,50 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 .fz-pb.por{background:#d9a92c}.fz-pb.def{background:#4f86e0}.fz-pb.med{background:#24b386}.fz-pb.del{background:#e0685c}.fz-pb.off{background:#e3eaf2;color:#8a99ab;font-size:14px}
 .fz-pkl li.onp b{color:#0b2545}
 @media (prefers-color-scheme:dark){.fz-pkl li.onp button{background:color-mix(in srgb,#14c38e 16%,var(--ice))!important}.fz-pkl li.bn button{background:var(--ice)!important;border-color:var(--rule)!important}.fz-pkl li.onp b{color:var(--ink)}.fz-pb.off{background:var(--paper)}}
+
+/* gràfica de preu: liquid glass */
+.fz-pc{position:relative;overflow:hidden;isolation:isolate;max-width:560px;padding:16px 16px 14px!important;border-radius:24px!important;color:#0b2545!important;
+ background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.38))!important;border:1px solid rgba(255,255,255,.85)!important;
+ box-shadow:0 1px 0 rgba(255,255,255,.9) inset,0 -1px 0 rgba(11,37,69,.05) inset,0 18px 40px -18px rgba(11,37,69,.35),0 2px 6px rgba(11,37,69,.06)!important;
+ -webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6)}
+.fz-pc::before,.fz-pc::after{content:"";position:absolute;z-index:-1;border-radius:50%;filter:blur(38px);opacity:.55;pointer-events:none}
+.fz-pc::before{width:220px;height:220px;left:-60px;top:-90px;background:radial-gradient(circle,#7fd8ff,transparent 70%)}
+.fz-pc::after{width:260px;height:200px;right:-70px;bottom:-90px;background:radial-gradient(circle,#7ef0c2,transparent 70%)}
+.fz-pc:has(.neg)::after{background:radial-gradient(circle,#ffb0a8,transparent 70%)}
+.fz-pch b{font:900 26px var(--hd)!important;letter-spacing:-.02em}
+.fz-pch span{display:inline-block;padding:3px 9px;border-radius:999px;font:800 12.5px var(--hd)!important;background:rgba(20,195,142,.14);border:1px solid rgba(20,195,142,.25)}
+.fz-pch span.neg{background:rgba(255,91,110,.13);border-color:rgba(255,91,110,.28)}
+.fz-rng{background:rgba(255,255,255,.45)!important;border:1px solid rgba(255,255,255,.8);border-radius:999px!important;padding:3px!important;box-shadow:0 1px 2px rgba(11,37,69,.08) inset;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.fz-rng button{border-radius:999px!important;background:transparent!important;color:#41566f!important;font:800 11.5px var(--hd)!important;padding:5px 10px!important;border:0!important}
+.fz-rng button[aria-pressed=true]{background:rgba(255,255,255,.95)!important;color:#0b2545!important;box-shadow:0 2px 8px -2px rgba(11,37,69,.25),0 1px 0 #fff inset!important}
+.fz-gl{position:relative;margin:8px -4px 0;touch-action:pan-y}
+.fz-chart4{max-height:none!important;overflow:visible}
+.fz-chart4 .gr{stroke:rgba(11,37,69,.07);stroke-dasharray:2 5}
+.fz-chart4 .ln{fill:none!important;stroke-width:2.6!important;stroke-linecap:round;stroke-linejoin:round}
+.fz-chart4 .lg{fill:none;stroke-width:6;opacity:.35}
+.fz-chart4 .pj{stroke-width:2!important;stroke-dasharray:1 6!important;stroke-linecap:round;opacity:.7}
+.fz-chart4 .pp{fill:rgba(255,255,255,.9)!important;stroke-width:2}
+.fz-chart4 .nl{stroke:rgba(11,37,69,.15);stroke-dasharray:2 3}
+.fz-chart4 .now{stroke:#fff!important;stroke-width:2.5!important}
+.fz-chart4 .tp rect,.fz-chart4 .hr{fill:rgba(255,255,255,.88);stroke:rgba(255,255,255,1);filter:drop-shadow(0 4px 10px rgba(11,37,69,.18))}
+.fz-chart4 .tp text{font:800 11px var(--hd);fill:#0b2545}.fz-chart4 .tp{transition:opacity .15s}
+.fz-chart4 .hl{stroke:rgba(11,37,69,.25);stroke-width:1}.fz-chart4 .hc{stroke:#fff;stroke-width:2}
+.fz-chart4 .ht1{font:800 11.5px var(--hd);fill:#0b2545;text-anchor:middle}.fz-chart4 .ht2{font:600 9.5px var(--hd);fill:#6b7c90;text-anchor:middle}
+.fz-chart4 .xl{fill:#7d8ea3!important;font:700 9.5px var(--hd)!important}
+.fz-adv2{margin:10px 0 0!important;padding:8px 12px;border-radius:14px;background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.85)}
+@media (prefers-color-scheme:dark){
+ .fz-pc{background:linear-gradient(135deg,rgba(30,52,82,.75),rgba(14,28,48,.55))!important;border-color:rgba(255,255,255,.12)!important;color:#eef4fb!important;box-shadow:0 1px 0 rgba(255,255,255,.12) inset,0 18px 40px -18px rgba(0,0,0,.7)!important}
+ .fz-pc::before{opacity:.28}.fz-pc::after{opacity:.3}
+ .fz-rng{background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.12)}.fz-rng button{color:#aebfd2!important}.fz-rng button[aria-pressed=true]{background:rgba(255,255,255,.18)!important;color:#fff!important;box-shadow:0 1px 0 rgba(255,255,255,.2) inset!important}
+ .fz-chart4 .gr{stroke:rgba(255,255,255,.08)}.fz-chart4 .nl{stroke:rgba(255,255,255,.18)}.fz-chart4 .now{stroke:#0e1c30!important}
+ .fz-chart4 .tp rect,.fz-chart4 .hr{fill:rgba(20,38,62,.9);stroke:rgba(255,255,255,.18)}.fz-chart4 .tp text,.fz-chart4 .ht1{fill:#fff}.fz-chart4 .pp{fill:#0e1c30!important}
+ .fz-adv2{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1)}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=ceca357b";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-9e6ad39ee0.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=5791206f";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-9155434e67.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
