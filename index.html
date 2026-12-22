@@ -1404,12 +1404,29 @@ h1,h2,h3,h4,.pt h1,.box h3,.an h4,.chead h1,.chi h1,.pjh h1,.crn h2,.ash h2,.ahi
 .zic svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nv{align-items:center!important;align-self:center}
 .nv a{height:auto!important;min-height:0!important;line-height:1!important;display:inline-flex!important;align-items:center}
+
+/* targetes d'inici: liquid glass */
+.zcards{position:relative;isolation:isolate;padding:6px 0}
+.zcards::before{content:"";position:absolute;inset:-10px -4px;z-index:-1;border-radius:28px;filter:blur(36px);opacity:.55;
+ background:radial-gradient(40% 70% at 15% 50%,#4f8cff 0,transparent 70%),radial-gradient(40% 70% at 50% 50%,#f2c94c 0,transparent 70%),radial-gradient(40% 70% at 85% 50%,#2ee3a0 0,transparent 70%)}
+.zc{color:var(--ink)!important;background:linear-gradient(135deg,rgba(255,255,255,.72),rgba(255,255,255,.38))!important;
+ backdrop-filter:blur(22px) saturate(170%);-webkit-backdrop-filter:blur(22px) saturate(170%);
+ border:1px solid rgba(255,255,255,.75)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.25),0 10px 30px rgba(11,37,69,.12)!important}
+.zc::before{background:linear-gradient(160deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,0) 45%)!important}
+.zc::after{color:rgba(11,37,69,.12)!important}.zc:hover::after{color:rgba(11,37,69,.3)!important}
+.zc b{color:#0b2545!important}.zc>span:not(.zic){color:#41566f!important}
+.zc em{background:rgba(255,255,255,.6)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 2px 8px rgba(11,37,69,.08);color:#0b2545!important}
+.zc .zic{background:rgba(255,255,255,.55)!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.9),0 2px 8px rgba(11,37,69,.08)!important}
+.zc-jn .zic svg{stroke:#2f6fe0}.zc-an .zic svg{stroke:#b07d10}.zc-jg .zic svg{stroke:#0e9f73}
+.zc-jn{--zt:#4f8cff}.zc-an{--zt:#f2c94c}.zc-jg{--zt:#2ee3a0}
+.zc{background:linear-gradient(135deg,color-mix(in srgb,var(--zt) 14%,rgba(255,255,255,.7)),rgba(255,255,255,.4))!important}
+.zc:hover{transform:translateY(-2px);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 16px 36px rgba(11,37,69,.18)!important}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=5cbc366a";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-828b92fa76.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=a9442c2f";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-828b92fa76.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
