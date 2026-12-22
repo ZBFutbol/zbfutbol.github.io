@@ -349,7 +349,9 @@ export class Game {
     for (const bd of bids) {
       if (!(bd.amount >= li.min)) continue;
       const mem = await this.db.get(`g_leagues/${L.id}/members/${bd.uid}`);
-      if (!mem || mem.cash < bd.amount || !this.slotFree(L.mode, mem, li.team) || (await this.ownerOf(L.id, li.team))) continue;
+      // es pot quedar en negatiu com a molt el 20 % del valor de la plantilla (endeutament permés)
+      const sqVal = mem ? Object.keys(mem.squad || {}).reduce((a, t) => a + (P[t]?.price || 0), 0) : 0;
+      if (!mem || mem.cash - bd.amount < -0.2 * sqVal - 1e-9 || !this.slotFree(L.mode, mem, li.team) || (await this.ownerOf(L.id, li.team))) continue;
       winner = { bd, mem }; break;
     }
     await this.db.batch(async (b) => {
