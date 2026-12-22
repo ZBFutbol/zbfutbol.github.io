@@ -1340,12 +1340,48 @@ h1,h2,h3,h4,.pt h1,.box h3,.an h4,.chead h1,.chi h1,.pjh h1,.crn h2,.ash h2,.ahi
 .player .play{min-height:42px}
 @media(max-width:900px){.player{bottom:calc(56px + env(safe-area-inset-bottom));padding:8px 12px;gap:10px}.player .eq{display:none}.player .tile{width:38px;height:38px}.player .tx b{font-size:15px}.player .tx span{font-size:12px}}
 @media(max-width:900px){.player a.play{flex:none;min-height:40px;padding:0 14px 0 5px;gap:8px;font-size:14px;font-stretch:95%}.player a.play span{width:30px;height:30px;font-size:11px}.player a.play em{display:inline}}
+
+/* inici: presentació */
+.zhero{display:grid;gap:28px;grid-template-columns:minmax(0,1fr);align-items:center;margin:8px 0 18px;padding:clamp(24px,4vw,48px);border-radius:24px;color:#fff;position:relative;overflow:hidden;
+ background:radial-gradient(120% 140% at 100% 0%,#14c38e55 0,transparent 55%),linear-gradient(135deg,#0b2545 0%,#071a33 100%)}
+.zhero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,#ffffff08 0 2px,transparent 2px 28px);pointer-events:none}
+.zhero>*{position:relative}
+@media(min-width:900px){.zhero{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}}
+.zhero .pre{display:inline-block;font:800 12px var(--hd);letter-spacing:.06em;text-transform:uppercase;color:#7ff0c6;margin-bottom:10px}
+.zhero h1{font:900 clamp(30px,4.4vw,54px)/1.05 var(--hd);margin:0 0 14px;max-width:18ch}
+.zhero p{font-size:clamp(15px,1.4vw,17px);line-height:1.55;color:#cfe0f2;max-width:52ch;margin:0 0 20px}
+.zbt{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.zbt .abtn{margin:0!important;width:auto!important;display:inline-flex}.zb2{color:#fff;font:800 15px var(--hd);text-decoration:none;padding:12px 6px}.zb2:hover{color:#7ff0c6}
+.zst{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.zst div{background:#ffffff10;border:1px solid #ffffff1f;border-radius:14px;padding:14px 12px;display:flex;flex-direction:column;gap:2px}
+.zst b{font:900 clamp(22px,2.6vw,32px)/1 var(--hd);font-variant-numeric:tabular-nums}.zst span{font-size:12.5px;color:#b5c8dc}
+@media(max-width:520px){.zst{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.zcards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));margin:0 0 0}
+.zc{display:flex;flex-direction:column;gap:6px;padding:18px;border-radius:18px;border:1px solid var(--rule);background:var(--card,#fff);text-decoration:none;color:var(--ink);transition:transform .2s,box-shadow .2s}
+.zc:hover{transform:translateY(-2px);box-shadow:0 10px 26px #0b254522}
+.zc b{font:800 18px var(--hd)}.zc>span:not(.zic){font-size:14px;line-height:1.5;color:var(--mute)}.zc em{font:800 13px var(--hd);font-style:normal;color:#0e9f73;margin-top:auto}
+.zic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;margin-bottom:4px}
+.zc-jn .zic{background:#2563eb1a}.zc-jn .zic::before{content:"📰";font-size:22px}
+.zc-an .zic{background:#b8860b1f}.zc-an .zic::before{content:"📊";font-size:22px}
+.zc-jg .zic{background:#14c38e22}.zc-jg .zic::before{content:"⚽";font-size:22px}
+/* mapa més viu */
+.mapc{background:radial-gradient(90% 70% at 70% 20%,#14c38e2e 0,transparent 60%),linear-gradient(180deg,#0b2545,#071a33)!important;border-radius:20px;padding:14px 8px 14px!important;color:#fff}
+.mapc .mp{fill:#163a63!important;stroke:#5d8fc4!important;stroke-width:1!important}.mapc .mp:hover{fill:#1d4a7c!important}.mapc .mp.on{fill:#1f5288!important}.mapc .mp.dim{opacity:.4}
+.mapc .md circle:not(.hit){stroke:#071a33!important;stroke-width:1.4!important;filter:drop-shadow(0 0 3px #0008)}
+.mapc .md.c-primera circle:not(.hit){fill:#f2c94c}.mapc .md.c-segona circle:not(.hit){fill:#4fa3ff}.mapc .md.c-tercera circle:not(.hit){fill:#2ee3a0}
+.mapc .md text{fill:#071a33}.mapc .md text.tl{fill:#fff;stroke:#071a33}
+.mapc .md:hover circle:not(.hit),.mapc .md.on circle:not(.hit){fill:#fff!important}
+.mapc .md.lv circle:not(.hit){animation:mpulse 1.6s ease-in-out infinite}
+@keyframes mpulse{50%{stroke:#fff;stroke-width:3}}
+@media(prefers-reduced-motion:reduce){.mapc .md.lv circle:not(.hit){animation:none}}
+.mapc .mpb button{border-color:#ffffff33;color:#fff}.mapc .mpb button[aria-pressed=true]{color:#05231a}
+.mlg{display:flex;gap:14px;justify-content:center;font:700 12px var(--hd);margin-top:6px;color:#cfe0f2}.mlg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.mlg .c-primera i{background:#f2c94c}.mlg .c-segona i{background:#4fa3ff}.mlg .c-tercera i{background:#2ee3a0}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=a750b193";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-b973be3c74.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=7de692fc";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-cf0da80dcd.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
