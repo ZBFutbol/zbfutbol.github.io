@@ -1771,12 +1771,19 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 .fz-chart2 .g{stroke:#ffffff14;stroke-width:1}.fz-chart2 .yl,.fz-chart2 .xl{fill:#9fb8d3;font:600 9.5px var(--hd)}
 .fz-chart2 .ln{fill:none;stroke-width:2.2}.fz-chart2.up .ln{stroke:#2ee3a0}.fz-chart2.dn .ln{stroke:#ff6b5e}
 .fz-chart2.up .ar{fill:#2ee3a0;opacity:.22}.fz-chart2.dn .ar{fill:#ff6b5e;opacity:.28}.fz-chart2 .dt{fill:#fff}
+.fz-cashbar{position:fixed;left:50%;transform:translateX(-50%);width:min(720px,calc(100% - 24px));box-sizing:border-box;bottom:16px;z-index:45;display:flex;align-items:center;gap:12px;margin:0;padding:14px 20px;border-radius:14px;color:#05231a;
+ background:repeating-linear-gradient(115deg,#ffffff1a 0 2px,transparent 2px 26px),linear-gradient(135deg,#2ee3a0,#14c38e);box-shadow:0 10px 26px rgba(14,159,115,.35)}
+.fz-cbl{display:flex;flex-direction:column;font:900 20px/1 var(--hd);letter-spacing:-.02em}.fz-cbl small{font:800 10.5px var(--hd);letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-top:3px}
+.fz-cbp{margin-left:auto;font:700 12.5px var(--hd);background:#ffffff59;padding:5px 10px;border-radius:999px}
+.fz-cashbar b{margin-left:auto;font:900 24px var(--hd);font-variant-numeric:tabular-nums}.fz-cbp+b{margin-left:12px}
+@media(max-width:700px){.fz-cashbar{bottom:calc(68px + env(safe-area-inset-bottom));padding:12px 16px}.fz-cashbar b{font-size:20px}}
+.fz:has(.fz-cashbar){padding-bottom:96px!important}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=a10848d0";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-faea3a7392.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=78d3e411";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-515d6dfcdb.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
