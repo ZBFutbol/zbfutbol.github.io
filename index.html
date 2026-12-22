@@ -1778,12 +1778,36 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 .fz-cashbar b{margin-left:auto;font:900 24px var(--hd);font-variant-numeric:tabular-nums}.fz-cbp+b{margin-left:12px}
 @media(max-width:700px){.fz-cashbar{bottom:calc(68px + env(safe-area-inset-bottom));padding:12px 16px}.fz-cashbar b{font-size:20px}}
 .fz:has(.fz-cashbar){padding-bottom:96px!important}
+
+/* barres de punts per jornada */
+.fz-bars{display:flex;gap:6px;align-items:flex-end;overflow-x:auto;padding:12px 12px 8px;border-radius:14px;background:#0b2545;scrollbar-width:none}
+.fz-bar{flex:1 0 30px;max-width:46px;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;cursor:pointer;padding:0}
+.fz-bar em{font:800 13px var(--hd);font-style:normal;color:#fff}.fz-bar small{font:700 10px var(--hd);color:#9fb8d3}
+.fz-bar .bw{height:90px;width:100%;display:flex;align-items:flex-end}.fz-bar .bw i{display:block;width:100%;border-radius:5px 5px 2px 2px;background:#3cc79a}
+.fz-bar.hi .bw i{background:#2ee3a0}.fz-bar.mid .bw i{background:#e2b93b}.fz-bar.lo .bw i{background:#ff6b5e}.fz-bar.rest .bw i,.fz-bar.pend .bw i{background:#3a5272}
+.fz-bar.rest em,.fz-bar.pend em{font-size:10px;color:#9fb8d3}
+.fz-bar.on small{color:#fff}.fz-bar.on .bw i{box-shadow:0 0 0 2px #fff}
+/* targeta de preu */
+.fz-pc{border-radius:16px;background:#0b2545;color:#fff;padding:16px 14px 14px}
+.fz-pch{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.fz-pch b{font:900 26px var(--hd);margin-right:8px}.fz-pch span{font:800 15px var(--hd)}.fz-pch .up{color:#2ee3a0}.fz-pch .neg{color:#ff6b5e}.fz-pch small{display:block;color:#9fb8d3;font-size:12px;margin-top:2px}
+.fz-rng{display:flex;gap:2px;background:#ffffff12;border-radius:10px;padding:3px}.fz-rng button{border:0;background:none;color:#9fb8d3;font:800 12px var(--hd);padding:6px 10px;border-radius:8px;cursor:pointer}.fz-rng button[aria-pressed=true]{background:#ffffff1f;color:#fff}
+.fz-chart3{width:100%;height:auto;display:block}
+.fz-chart3 .g{stroke:#ffffff14}.fz-chart3 .yl,.fz-chart3 .xl{fill:#9fb8d3;font:600 10px var(--hd)}
+.fz-chart3 .ln{fill:none;stroke-width:2.4}.fz-chart3.up .ln{stroke:#2ee3a0}.fz-chart3.dn .ln{stroke:#ff6b5e}
+.fz-chart3.up .ar{fill:#2ee3a0;opacity:.2}.fz-chart3.dn .ar{fill:#ff6b5e;opacity:.25}
+.fz-chart3 .pj{stroke-dasharray:5 5;stroke-width:2.2}.fz-chart3.pu .pj{stroke:#2ee3a0}.fz-chart3.pd .pj{stroke:#ff6b5e}
+.fz-chart3 .dt{fill:#ff6b5e}.fz-chart3.up .dt{fill:#2ee3a0}.fz-chart3 .dp{fill:#0b2545;stroke-width:2}.fz-chart3.pu .dp{stroke:#2ee3a0}.fz-chart3.pd .dp{stroke:#ff6b5e}
+.fz-adv{margin-top:10px;padding:8px 12px;border-left:3px solid;display:flex;flex-direction:column;gap:3px}.fz-adv b{font:800 14px var(--hd)}.fz-adv small{color:#9fb8d3;font-size:12px}
+.fz-adv.dn{border-color:#ff6b5e}.fz-adv.up{border-color:#2ee3a0}.fz-adv.eq{border-color:#9fb8d3}
+.fz-bye{margin:10px 0;padding:10px 14px;border-radius:10px;background:#fff4e5;color:#7a4a00;font-weight:700;font-size:14px;border-left:3px solid #e2a23b}
+@media (prefers-color-scheme:dark){.fz-bye{background:#3a2a10;color:#f5c06b}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=b85293e7";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-b3a404c337.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=190dcf6d";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-737bb9b503.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
