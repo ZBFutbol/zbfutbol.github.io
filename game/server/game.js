@@ -10,6 +10,8 @@ export const MODES = {
   ps: { name: 'Primera + Segona FFCV', cats: { primera: { squad: 5, lineup: 4 }, segona: { squad: 8, lineup: 7 } } },
 };
 const r1 = (x) => Math.round(x * 100) / 100;
+const MAX_LEAGUES = 5;
+const seasonId = (d) => { const y = d.getUTCFullYear(), m = d.getUTCMonth() + 1; const a = m >= 7 ? y : y - 1; return `${a}-${String(a + 1).slice(2)}`; };
 // Puntuació v2: els punts poden ser negatius. Per a preus i ingressos se sumen SHIFT punts per equip i partit,
 // de manera que un equip mitjà valga uns 17 M i una alineació mitjana cobre uns 6 M per jornada.
 export const SHIFT = 6;
@@ -127,14 +129,19 @@ export class Game {
       return { ok: true, msg: 'Usuari creat.' };
     }
     if (!prof) return fail('Primer has de crear el teu usuari.');
+    const SEAS = seasonId(this.now);
+    const leagueQuota = async () => Math.max((prof.lg && prof.lg[SEAS]) || 0, (await this.db.list('g_leagues', (l) => (l.members || []).includes(r.uid) && (l.season || SEAS) === SEAS)).length);
+    const bumpQuota = async (n) => this.db.set(`g_profiles/${r.uid}`, { lg: { ...(prof.lg || {}), [SEAS]: n + 1 } }, true);
+    if (['create', 'join'].includes(r.type) && (await leagueQuota()) >= MAX_LEAGUES) return fail(`Ja has entrat en ${MAX_LEAGUES} lligues esta temporada, que és el màxim per usuari.`);
 
     if (r.type === 'create') {
       if (!MODES[r.mode]) return fail('Mode desconegut.');
       const name = String(r.name || '').trim().slice(0, 30); if (name.length < 3) return fail('Posa un nom a la lliga.');
       const R = rngFrom(r.id + this.now.toISOString()); let code;
       do { code = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(R() * 32)]).join(''); } while ((await this.db.list('g_leagues', (l) => l.code === code)).length);
-      const id = await this.db.add('g_leagues', { name, mode: r.mode, code, owner: r.uid, max: maxUsers(r.mode, this.counts), members: [], created: this.now.toISOString() });
-      await this.join(id, r.uid, prof);
+      const q = await leagueQuota();
+      const id = await this.db.add('g_leagues', { name, mode: r.mode, code, owner: r.uid, max: maxUsers(r.mode, this.counts), members: [], season: SEAS, created: this.now.toISOString() });
+      await this.join(id, r.uid, prof); await bumpQuota(q);
       return { ok: true, msg: `Lliga creada. Codi: ${code}`, league: id };
     }
     if (r.type === 'join' && String(r.code || '') === '*') {
@@ -148,10 +155,10 @@ export class Game {
         const R = rngFrom(r.id + this.now.toISOString()); let code;
         do { code = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(R() * 32)]).join(''); } while ((await this.db.list('g_leagues', (l) => l.code === code)).length);
         const name = `Lliga ${ZN[prof.zone]} ${mode === 'ps' ? 'P+S' : 'Tercera'} ${n}`;
-        const id = await this.db.add('g_leagues', { name, mode, code, owner: 'zb', pub: true, zone: prof.zone, max: Math.min(10, maxUsers(mode, this.counts)), members: [], created: this.now.toISOString() });
+        const id = await this.db.add('g_leagues', { name, mode, code, owner: 'zb', pub: true, zone: prof.zone, max: Math.min(10, maxUsers(mode, this.counts)), members: [], season: SEAS, created: this.now.toISOString() });
         L = { id, name, members: [] };
       }
-      await this.join(L.id, r.uid, prof);
+      { const q = await leagueQuota(); await this.join(L.id, r.uid, prof); await bumpQuota(q); }
       return { ok: true, msg: `T’hem posat a ${L.name}.`, league: L.id };
     }
     if (r.type === 'join') {
@@ -160,7 +167,7 @@ export class Game {
       if (!L) return fail('No hi ha cap lliga amb eixe codi.');
       if (L.members.includes(r.uid)) return fail('Ja estàs en esta lliga.');
       if (L.members.length >= L.max) return fail(`La lliga està plena (${L.max} usuaris).`);
-      await this.join(L.id, r.uid, prof);
+      { const q = await leagueQuota(); await this.join(L.id, r.uid, prof); await bumpQuota(q); }
       return { ok: true, msg: `Has entrat a ${L.name}.`, league: L.id };
     }
 
