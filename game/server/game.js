@@ -100,7 +100,7 @@ export class Game {
   setPrice(id, patch) { Object.assign(this._P[id], patch); this.pricesDirty = true; }
   async savePrices() {
     if (!this.pricesDirty) return;
-    for (const t of Object.values(this._P)) t.hist = (t.hist || []).slice(-150);
+    for (const t of Object.values(this._P)) t.hist = (t.hist || []).slice(-400);
     await this.db.set('g_state/prices', { v: 2, teams: this._P, at: this.now.toISOString() });
     this.pricesDirty = false;
   }
