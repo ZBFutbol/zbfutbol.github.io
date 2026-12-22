@@ -1741,12 +1741,28 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 .zt-l em{font:900 16px var(--hd);font-style:normal;color:#0e9f73;font-variant-numeric:tabular-nums}
 @media (prefers-color-scheme:dark){.zt-col{background:var(--ice)!important;border-color:var(--rule)!important}.zt-col h4,.zt-l li+li{border-color:var(--rule)!important;color:var(--ink)!important}.zt-l li:hover{background:var(--paper)!important}.zt-t small{color:var(--mute)!important}.zt-l em{color:#2ee3a0!important}}
 .zt-l em.neg{color:#d64535!important}
+
+/* les dues barres de navegació del joc amb el mateix botó */
+.fz .fzt{display:flex!important;gap:4px!important;padding:4px!important;background:#eef3f8!important;border:0!important;border-radius:12px!important;width:max-content;max-width:100%;overflow-x:auto;margin:4px 0 16px!important}
+.fz .fzt button{border:0!important;background:transparent!important;min-height:38px!important;padding:0 16px!important;border-radius:9px!important;font:700 13px var(--hd)!important;color:#41566f!important;box-shadow:none!important}
+.fz .fzt button[aria-pressed=true]{background:#fff!important;color:#0b2545!important;box-shadow:0 1px 3px rgba(11,37,69,.15)!important}
+.fz .fzt button[aria-pressed=true] .fzi,.fz-nav button[aria-selected=true] .fzi{color:#14c38e}
+@media(max-width:700px){
+ .fz-nav,.fz .fzt{display:grid!important;width:100%!important;gap:4px!important;padding:4px!important;grid-auto-flow:row!important;overflow:visible!important}
+ .fz-nav{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ .fz .fzt{grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ .fz-nav button,.fz .fzt button{flex-direction:column!important;justify-content:center;gap:3px!important;min-height:54px!important;padding:6px 2px!important;font-size:10px!important;border:0!important;border-radius:9px!important;background:transparent!important;color:#41566f!important}
+ .fz-nav button[aria-selected=true],.fz .fzt button[aria-pressed=true]{background:#fff!important;color:#0b2545!important;box-shadow:0 1px 3px rgba(11,37,69,.15)!important}
+ .fz-nav button span,.fz .fzt button span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ .fz-nav button .fzi,.fz .fzt button .fzi{width:20px;height:20px}
+}
+@media (prefers-color-scheme:dark){.fz .fzt,.fz-nav{background:var(--paper)!important}.fz .fzt button,.fz-nav button{color:var(--mute)!important}.fz .fzt button[aria-pressed=true],.fz-nav button[aria-selected=true]{background:var(--ice)!important;color:var(--ink)!important}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=b72beaaf";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-1ab0bf7cd8.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=a1f22d3f";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-1ab0bf7cd8.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
