@@ -1895,12 +1895,29 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
  .fz-chart5 .gr{stroke:rgba(255,255,255,.07)}.fz-chart5 .fut{fill:rgba(255,255,255,.03)}.fz-chart5 .pp{fill:var(--ice)}.fz-chart5 .now,.fz-chart5 .hc{stroke:var(--ice)}
  .fz-chart5 .hl{stroke:#fff}.fz-chart5 .hr{fill:#e6eef7}.fz-chart5 .ht1{fill:#0b2545}.fz-chart5 .ht2{fill:#5a6b80}
  .fz-st5,.fz-st5 div{border-color:var(--rule)}.fz-st5 dd{color:var(--ink)}}
+
+/* classificacions: tota la fila obri la plantilla */
+.jrank.fz-click li[data-fr],.jrank.fz-click li[data-gu]{cursor:pointer;transition:background .12s}
+.jrank.fz-click li[data-fr]:hover,.jrank.fz-click li[data-gu]:hover{background:#f3f7fb}
+.jrank.fz-click li.on{background:#eef6ff}
+.jrank.fz-click li:focus-visible{outline:2px solid #2563eb;outline-offset:-2px}
+.fz-chev{font-style:normal;font:700 20px var(--hd);color:#9fb1c5;margin-left:10px;transition:transform .15s}
+.jrank li.on .fz-chev{transform:rotate(90deg)}
+.jrank li.fz-sqx{display:block!important;padding:10px 14px 14px!important;background:#f7fafc;cursor:default}
+.fz-sqh{margin:0 0 8px;font:700 12px var(--hd);color:#5a6b80}
+.fz-sqg{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.jrank .fz-sqg li{display:block!important;padding:0!important;margin:0!important;border:0!important;background:none!important;min-height:0!important}
+.fz-sqg button{width:100%;display:flex;align-items:center;gap:8px;padding:7px 9px;border-radius:10px;background:#fff;border:1px solid #e3eaf2;cursor:pointer;text-align:left;font:inherit;color:#0b2545}
+.fz-sqg button:hover{border-color:#14c38e}
+.fz-sqg img,.fz-sqg .cr{width:26px;height:26px;object-fit:contain;flex:none}
+.fz-sqg span{display:flex;flex-direction:column;min-width:0}.fz-sqg b{font:700 12.5px var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fz-sqg small{font:600 11px var(--hd);color:#5a6b80}
+@media (prefers-color-scheme:dark){.jrank.fz-click li[data-fr]:hover,.jrank.fz-click li[data-gu]:hover,.jrank.fz-click li.on{background:rgba(255,255,255,.05)}.jrank li.fz-sqx{background:var(--paper)}.fz-sqg button{background:var(--ice);border-color:var(--rule);color:var(--ink)}.fz-sqg small,.fz-sqh{color:var(--mute)}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=c31d3678";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-a70beec9ee.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=e8f2148b";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-1cac4bd616.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>

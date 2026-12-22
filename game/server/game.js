@@ -535,7 +535,7 @@ export class Game {
     const owned = {};
     for (const L of await this.db.list('g_leagues')) {
       for (const m of await this.db.list(`g_leagues/${L.id}/members`)) {
-        (rank[L.mode] = rank[L.mode] || []).push({ uid: m.id, alias: m.alias, zone: m.zone, fav: m.fav, pts: m.pts || 0, rounds: m.rounds || {}, league: L.name });
+        (rank[L.mode] = rank[L.mode] || []).push({ uid: m.id, alias: m.alias, zone: m.zone, fav: m.fav, pts: m.pts || 0, rounds: m.rounds || {}, league: L.name, lid: L.id });
         for (const t of Object.keys(m.squad)) owned[t] = (owned[t] || 0) + 1;
       }
     }
