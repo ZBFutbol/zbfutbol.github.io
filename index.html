@@ -1853,12 +1853,20 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 .fz-day{font:800 12px var(--hd);letter-spacing:.08em;text-transform:uppercase;color:#5a6b80;margin:8px 0 0}
 @media (prefers-color-scheme:dark){.fz-fc,.fz-ac2{background:var(--ice);border-color:var(--rule)}.fct{color:var(--ink)}.fct .mm{color:var(--ink)}.fct .tn{color:#2ee3a0}.fct .al{color:#7fb0ff}.fcc{background:#fff}.fcm{box-shadow:0 0 0 2px var(--ice)}.fz-day{color:var(--mute)}}
 @media(max-width:700px){.fz .fzt{grid-template-columns:repeat(7,minmax(0,1fr))!important}.fz .fzt button{font-size:9px!important}}
+
+/* alineació: marcar els equips que ja estan al camp */
+.fz-pkl li.onp button{background:#e9faf3!important;border:1.5px solid #14c38e!important;border-style:solid!important}
+.fz-pkl li.bn button{background:#fff!important;border:1.5px dashed #c5d2df!important}
+.fz-pb{flex:none;min-width:34px;height:22px;padding:0 6px;border-radius:6px;display:grid;place-items:center;font:800 10.5px var(--hd);font-style:normal;color:#fff}
+.fz-pb.por{background:#d9a92c}.fz-pb.def{background:#4f86e0}.fz-pb.med{background:#24b386}.fz-pb.del{background:#e0685c}.fz-pb.off{background:#e3eaf2;color:#8a99ab;font-size:14px}
+.fz-pkl li.onp b{color:#0b2545}
+@media (prefers-color-scheme:dark){.fz-pkl li.onp button{background:color-mix(in srgb,#14c38e 16%,var(--ice))!important}.fz-pkl li.bn button{background:var(--ice)!important;border-color:var(--rule)!important}.fz-pkl li.onp b{color:var(--ink)}.fz-pb.off{background:var(--paper)}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=fd132734";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-2a19936578.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=ceca357b";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-9e6ad39ee0.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
