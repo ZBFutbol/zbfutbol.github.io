@@ -1435,12 +1435,12 @@ header.top .lang{transform:skewX(-12deg);border-radius:6px!important}header.top 
 .zft b{font:800 15px/1.2 var(--hd)}.zft small{font:700 12px var(--hd);color:#9fb8d3}
 .zfv{font:900 22px var(--hd);color:#2ee3a0}
 .zfd{text-align:center;color:#c4d6ea;font-size:14px}.zfb{text-align:center;font:800 13px var(--hd);text-transform:uppercase;letter-spacing:.06em;color:#2ee3a0}
-.zst{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:0 0 34px;border-radius:0 0 22px 22px;overflow:hidden;
+.zst{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:0 0 34px;border-radius:0 0 22px 22px;overflow:hidden;
  background:linear-gradient(90deg,#0d3b4f,#0b2545 50%,#071a33);border-top:1px solid #ffffff18}
 .zst div{padding:22px 14px;text-align:center;display:flex;flex-direction:column;gap:4px;position:relative}
 .zst div+div::before{content:"";position:absolute;left:0;top:22%;bottom:22%;width:1px;background:#ffffff22}
 .zst b{font:900 clamp(24px,3vw,40px)/1 var(--hd);color:#fff;font-variant-numeric:tabular-nums}.zst span{font:700 11px var(--hd);letter-spacing:.08em;text-transform:uppercase;color:#9fb8d3}
-@media(max-width:760px){.zst{grid-template-columns:repeat(3,minmax(0,1fr))}.zst div:nth-child(4)::before{display:none}}
+@media(max-width:760px){.zst{grid-template-columns:repeat(6,minmax(0,1fr))}.zst div{grid-column:span 2}.zst div:nth-child(n+4){grid-column:span 3}.zst div:nth-child(4)::before{display:none}}
 .zwhat{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);margin:0 0 10px}
 @media(min-width:960px){.zwhat{grid-template-columns:minmax(0,.8fr) minmax(0,2.2fr);align-items:stretch}}
 .zeb,.ash h2[data-eb]::before{display:flex;align-items:center;gap:10px;font:800 12px var(--hd)!important;letter-spacing:.12em!important;text-transform:uppercase!important;color:#0e9f73}
@@ -2020,6 +2020,6 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=0731a28d";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-73b4f4f279.bin").then(ad);Promise.all([pa,x("d/x-0f0ead899f.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=d51d2cba";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-5136f45b95.bin").then(ad);Promise.all([pa,x("d/x-0f0ead899f.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
