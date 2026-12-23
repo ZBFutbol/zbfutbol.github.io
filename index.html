@@ -1931,34 +1931,35 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 @media (prefers-color-scheme:dark){.fz-shut{background:var(--paper);color:var(--mute)}}
 
 /* fitxa d'equip: tira de jornades amb escuts, com al Fantasy */
-.fz-bars.fz-jst{display:flex!important;gap:0!important;overflow-x:auto;scrollbar-width:none;background:#0b1a2e!important;border:0!important;border-radius:14px;padding:0!important;height:auto!important;align-items:stretch!important}
+.fz-bars.fz-jst{display:flex!important;gap:0!important;overflow-x:auto;scrollbar-width:none;background:#fff!important;border:1px solid #e3eaf2!important;border-radius:14px;padding:0!important;height:auto!important;align-items:stretch!important}
 .fz-jst::-webkit-scrollbar{display:none}
-.fz-bars .fz-jc{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 0;background:none;border:0;color:#fff;font:inherit;cursor:pointer;position:relative}
-.fz-jc .jh{display:flex;align-items:center;gap:4px;font:800 12px var(--hd);color:#fff}
+.fz-bars .fz-jc{flex:0 0 74px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px 0;background:none;border:0;color:#0b2545;font:inherit;cursor:pointer;position:relative}
+.fz-jc .jh{display:flex;align-items:center;gap:4px;font:800 12px var(--hd);color:#5a6b80}
 .fz-jc .ha{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;opacity:.8}
 .fz-jc .jc{width:34px;height:34px;display:grid;place-items:center}.fz-jc .jc img,.fz-jc .jc .cr{width:32px;height:32px;object-fit:contain}
 .fz-jc .jz{color:#6b7c90;font:800 18px var(--hd)}
 .fz-jc b{font:900 24px/1 var(--hd);margin-top:2px}
-.fz-jc small{font:800 11px/1.25 var(--hd);color:#dfe7f1;text-align:center;text-transform:uppercase}
+.fz-jc small{font:800 11px/1.25 var(--hd);color:#5a6b80;text-align:center;text-transform:uppercase}
 .fz-jc .ul{display:block;width:84%;height:5px;border-radius:2px;margin-top:auto;margin-bottom:8px;background:transparent}
-.fz-jc.hi .ul{background:#0e9f4f}.fz-jc.ok .ul{background:#3fca6b}.fz-jc.zero .ul{background:#f2c21b}.fz-jc.lo .ul{background:#e0463a}.fz-jc.pend .ul{background:#5a6b80}
-.fz-jc.rest b,.fz-jc.pend b{font-size:17px;color:#9fb1c5}
+.fz-jc.hi .ul{background:#0e9f4f}.fz-jc.ok .ul{background:#3fca6b}.fz-jc.zero .ul{background:#f2c21b}.fz-jc.lo .ul{background:#e0463a}.fz-jc.pend .ul{background:#c5d2df}
+.fz-jc.rest b,.fz-jc.pend b{font-size:17px;color:#8a99ab}
 .fz-jc.fut{cursor:default;padding-bottom:10px}
-.fz-jc.on{background:#fff;color:#0b2545;border-radius:4px}.fz-jc.on .jh{color:#0b2545}
-.fz-jc:not(.fut):not(.on):hover{background:rgba(255,255,255,.06)}
+.fz-jc.on{background:#e9faf3;color:#0b2545;box-shadow:inset 0 3px 0 #14c38e}.fz-jc.on .jh{color:#0b2545}
+.fz-jc:not(.fut):not(.on):hover{background:#f3f7fb}
 .fz-jc:focus-visible{outline:2px solid #14c38e;outline-offset:-2px}
-.fz-sb{display:grid;grid-template-columns:34px auto 1fr auto 1fr auto 34px;align-items:center;gap:10px;margin:10px 0 4px;padding:12px 14px;border-radius:12px;background:#13243b;color:#fff}
+.fz-sb{display:grid;grid-template-columns:34px auto 1fr auto 1fr auto 34px;align-items:center;gap:10px;margin:10px 0 4px;padding:12px 14px;border-radius:12px;background:#fff;border:1px solid #e3eaf2;color:#0b2545}
 .fz-sb img,.fz-sb .cr{width:32px;height:32px;object-fit:contain}
 .fz-sb b{font:800 13px var(--hd);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
 .fz-sb em{font:900 26px var(--hd);font-style:normal;text-align:center}
-.fz-sb span{font:800 10.5px var(--hd);letter-spacing:.06em;color:#c5d2df;text-align:center}
+.fz-sb span{font:800 10.5px var(--hd);letter-spacing:.06em;color:#5a6b80;text-align:center}
 @media(max-width:480px){.fz-sb{grid-template-columns:32px 1fr auto 1fr 32px;gap:8px;padding:10px 12px}.fz-sb b{display:none}}
+@media (prefers-color-scheme:dark){.fz-bars.fz-jst{background:var(--ice)!important;border-color:var(--rule)!important}.fz-bars .fz-jc{color:var(--ink)}.fz-jc .jh,.fz-jc small{color:var(--mute)}.fz-jc.on{background:color-mix(in srgb,#14c38e 16%,var(--ice))}.fz-jc.on .jh{color:var(--ink)}.fz-jc:not(.fut):not(.on):hover{background:rgba(255,255,255,.04)}.fz-sb{background:var(--ice);border-color:var(--rule);color:var(--ink)}.fz-sb span{color:var(--mute)}.fz-jc .jc img,.fz-sb img{background:#fff;border-radius:50%}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=f1e3fb3b";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-2e4fd02075.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=f65c1646";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-2e4fd02075.bin").then(ad);Promise.all([pa,x("d/x-808315e05c.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
