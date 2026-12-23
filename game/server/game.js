@@ -330,8 +330,6 @@ export class Game {
       for (const li of await this.db.list(`g_leagues/${L.id}/listings`, (x) => x.closes <= nowIso, ['status', '==', 'open'])) await this.resolve(L, li, P);
     }
     this.dirty = true;
-    // Els valors canvien ara, amb les pujes del dia ja comptades, i el mercat nou ix amb el preu nou
-    await this.demandDaily();
     for (const L of leagues) {
       const taken = new Set(); for (const mm of await this.db.list(`g_leagues/${L.id}/members`)) Object.keys(mm.squad).forEach((t) => taken.add(t));
       const open = new Set((await this.db.list(`g_leagues/${L.id}/listings`, () => true, ['status', '==', 'open'])).map((x) => x.team));
@@ -516,7 +514,7 @@ export class Game {
     // Cada dia, com als fantasy: el valor de cada equip es mou per la demanda (fitxatges nets i pujes
     // rebudes al mercat) i pels punts dels últims partits comparats amb el que "justifica" el seu preu.
     const s = await this.state(), m = madrid(this.now);
-    if (s.demand === m.date || m.hour < CFG.market.openHour) return; // a les 9:00, just després de resoldre les subhastes
+    if (s.demand === m.date || (m.hour === 0 && this.now.getUTCMinutes() < 15)) return; // cada dia a les 00:15, com a LaLiga Fantasy
     const leagues = await this.db.list('g_leagues');
     const active = {}; for (const L of leagues) for (const c of Object.keys(MODES[L.mode].cats)) active[c] = (active[c] || 0) + 1;
     const P = await this.prices(), pc = CFG.pricing;

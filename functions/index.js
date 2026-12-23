@@ -16,5 +16,6 @@ export const peticio = onDocumentCreated({ document: 'g_requests/{id}', region: 
 const motor = async () => { data ||= loadGameData(); db ||= await firestoreDb(); await new Game(db, data, new Date(), (...a) => console.log(...a)).run(); };
 const opt = { timeZone: 'Europe/Madrid', region: 'europe-west1', memory: '1GiB', timeoutSeconds: 540, retryCount: 2 };
 export const mercat = onSchedule({ ...opt, schedule: '0 9 * * *' }, motor);
+export const valors = onSchedule({ ...opt, schedule: '15 0 * * *' }, motor);
 export const tancament = onSchedule({ ...opt, schedule: '0 19 * * 5' }, motor);
 // permisos de Scheduler i regles afegits 2026-12-23
