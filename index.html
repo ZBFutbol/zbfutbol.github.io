@@ -2007,12 +2007,16 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 .hfaq b{display:block;font:800 16px var(--hd)}.hfaq small{display:block;margin-top:3px;line-height:1.4;color:#5a6b80}.hfaq .ar{margin-left:auto;color:#14c38e;font:900 22px var(--hd)}
 .hfaq:hover{border-color:#14c38e}
 @media (prefers-color-scheme:dark){.hfaq{background:var(--ice);border-color:var(--rule);color:var(--ink)}.hfaq small{color:var(--mute)}}
+
+/* les bombolles de bloc s'obrin dins del flux: no es tallen al final d'una targeta */
+.fzhelp.blk .fzhb{position:static;width:auto;max-width:62ch;margin-top:10px;transform:none}
+.fzhelp.blk .fzhb::before{left:14px}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=c60b94b1";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-3eb4386236.bin").then(ad);Promise.all([pa,x("d/x-0f0ead899f.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=3e26c795";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-3eb4386236.bin").then(ad);Promise.all([pa,x("d/x-0f0ead899f.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
