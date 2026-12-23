@@ -200,7 +200,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 <header class="top"><div class="topin">
   <a class="lg" href="#inicio" aria-label="ZB, inici"><b class="zb"><svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0d3b29"/><path d="M9 11.5H24.5a4.25 4.25 0 0 1 0 8.5H17.6M9.5 28.5H25.5a4.25 4.25 0 0 0 0-8.5M25.5 11.5 9 28.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="32" cy="32" r="2.6" fill="#c9ec7a"/></svg><span class="zbt"><b>ZB</b><small>Anàlisi · futbol regional</small></span></b></a>
   <nav class="nv" id="nv" aria-label="Menú"></nav>
-  <div class="toptools"><div class="lang" data-lang></div></div>
+  <div class="toptools"><a class="hlpb" href="#ajuda" data-hlp aria-label="Preguntes freqüents"><span class="q">?</span><span class="t">Ajuda</span></a><div class="lang" data-lang></div></div>
 </div></header>
 <main class="mainw" id="main">
 
@@ -1996,12 +1996,23 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 .ctc .ic svg{width:22px;height:22px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .ctc b{display:block;font:800 16px var(--hd)}.ctc small{color:#c5d2df;font-size:13.5px}
 @media (prefers-color-scheme:dark){.faq h1,.faq h2,.faq summary{color:var(--ink)}.faq details{background:var(--ice);border-color:var(--rule)}.faq details>div{color:var(--ink)}.faq .lead{color:var(--mute)}}
+
+.toptools{display:flex;align-items:center;gap:10px}
+.hlpb{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 14px 0 6px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);color:#fff;text-decoration:none;font:800 14px var(--hd)}
+.hlpb .q{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:#14c38e;color:#fff;font:900 16px var(--hd)}
+.hlpb:hover{background:rgba(255,255,255,.14)}.hlpb:focus-visible{outline:2px solid #14c38e;outline-offset:2px}
+@media(max-width:520px){.hlpb{padding:0 5px;height:40px}.hlpb .t{display:none}}
+.hfaq{display:flex;align-items:center;gap:14px;margin:18px 0;padding:16px 18px;border-radius:16px;background:#fff;border:1px solid #e3eaf2;text-decoration:none;color:#0b2545}
+.hfaq .q{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:#e9faf3;color:#0e9f73;font:900 22px var(--hd);flex:none}
+.hfaq b{display:block;font:800 16px var(--hd)}.hfaq small{display:block;margin-top:3px;line-height:1.4;color:#5a6b80}.hfaq .ar{margin-left:auto;color:#14c38e;font:900 22px var(--hd)}
+.hfaq:hover{border-color:#14c38e}
+@media (prefers-color-scheme:dark){.hfaq{background:var(--ice);border-color:var(--rule);color:var(--ink)}.hfaq small{color:var(--mute)}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=12f46657";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-000f8df0a4.bin").then(ad);Promise.all([pa,x("d/x-0f0ead899f.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=c60b94b1";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-3eb4386236.bin").then(ad);Promise.all([pa,x("d/x-0f0ead899f.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
