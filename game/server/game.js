@@ -112,6 +112,9 @@ export class Game {
   async processOne(id) {
     await this.resetLeagues('v3');
     const r = await this.db.claim(`g_requests/${id}`); if (!r) return;
+    // Qualsevol petició fa també la feina pendent de l'hora: tancar subhastes vençudes i alineacions
+    try { await this.lockRound(); await this.runMarket(); } catch (e) { this.log('motor', String(e.message || e)); }
+    if (r.type === 'tick') { await this.db.set(`g_requests/${id}`, { status: 'done', msg: '', doneAt: this.now.toISOString() }, true); if (this.pricesDirty) await this.savePrices(); await this.summaries(); return; }
     let res;
     try { res = await this.handle(r); } catch (e) { res = { ok: false, msg: String(e.message || e) }; }
     await this.db.set(`g_requests/${id}`, { status: res.ok ? 'done' : 'error', msg: res.msg || '', doneAt: this.now.toISOString() }, true);
@@ -318,6 +321,8 @@ export class Game {
     if (s.locked) return; // mercat bloquejat fins que es calculen els punts
     // Una vegada al dia, a partir de les 9:00: es tanquen les subhastes vençudes i ix el mercat nou.
     if (m.hour < CFG.market.openHour || s.market === m.date) return;
+    // Només una execució per dia, encara que arriben alhora la Cloud Function i GitHub Actions
+    if (!(await this.db.once('g_state/marketlock', 'date', m.date))) return;
     const nowIso = madridIso(this.now);
     const leagues = await this.db.list('g_leagues');
     const P = await this.prices();

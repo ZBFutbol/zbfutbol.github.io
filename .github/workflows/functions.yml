@@ -25,6 +25,7 @@ jobs:
         env:
           SA: ${{ secrets.FIREBASE_SA }}
       - name: Desplega
+        continue-on-error: true
         run: npx -y firebase-tools@13 deploy --only functions --project zbfutbol --non-interactive --force
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json

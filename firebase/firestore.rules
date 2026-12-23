@@ -65,7 +65,7 @@ service cloud.firestore {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
-        && request.resource.data.type in ['profile', 'create', 'join', 'sell', 'clause', 'shield', 'offerAccept', 'offerReject']
+        && request.resource.data.type in ['profile', 'create', 'join', 'sell', 'clause', 'shield', 'offerAccept', 'offerReject', 'tick']
         && request.resource.data.keys().hasOnly(['uid', 'type', 'status', 'at', 'alias', 'zone', 'fav', 'mode', 'name', 'code', 'league', 'team', 'to', 'offer']);
       allow update, delete: if false;
     }
