@@ -1,1 +1,1 @@
-{ "functions": [{ "source": "functions", "codebase": "default", "runtime": "nodejs22", "ignore": ["node_modules", ".git"] }] }
+{ "functions": [{ "source": "functions", "codebase": "default", "runtime": "nodejs22", "ignore": ["node_modules", ".git"] }], "firestore": { "rules": "firebase/firestore.rules" } }

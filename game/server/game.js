@@ -35,6 +35,8 @@ export function madrid(now) {
 }
 const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
 const nextMarketClose = (now) => { const m = madrid(now); const day = m.hour >= CFG.market.openHour ? addDays(m.date, 1) : m.date; return `${day}T${String(CFG.market.openHour).padStart(2, '0')}:00`; };
+// Instant real (UTC) d'una hora local de Madrid 'AAAA-MM-DDTHH:MM'
+const madridToDate = (str) => { const g = new Date(str + ':00Z'); const off = new Date(g.toLocaleString('en-US', { timeZone: 'Europe/Madrid' })) - new Date(g.toLocaleString('en-US', { timeZone: 'UTC' })); return new Date(g.getTime() - off); };
 const madridIso = (now) => { const m = madrid(now); return `${m.date}T${String(m.hour).padStart(2, '0')}:${String(now.getUTCMinutes()).padStart(2, '0')}`; };
 
 /** Usuaris màxims per lliga amb els equips reals de cada categoria. */
@@ -331,7 +333,7 @@ export class Game {
       const R = rngFrom(L.id + m.date), [lo, hi] = CFG.market.dailyListings, n = lo + Math.floor(R() * (hi - lo + 1));
       const pick = new Set(); while (pick.size < Math.min(n, free.length)) pick.add(free[Math.floor(R() * free.length)]);
       await this.db.batch(async (b) => {
-        for (const t of pick) await b.set(`g_leagues/${L.id}/listings/${m.date}_${t}`, { team: t, min: P[t].price, opens: nowIso, closes: nextMarketClose(this.now), status: 'open' });
+        for (const t of pick) { const cl = nextMarketClose(this.now); await b.set(`g_leagues/${L.id}/listings/${m.date}_${t}`, { team: t, min: P[t].price, opens: nowIso, closes: cl, closesAt: madridToDate(cl), status: 'open' }); }
       });
     }
     // Ofertes noves de la lliga per als equips en venda
@@ -344,7 +346,8 @@ export class Game {
   }
 
   async resolve(L, li, P) {
-    const bids = (await this.db.list(`g_leagues/${L.id}/bids`, () => true, ['listing', '==', li.id])).sort((a, b) => b.amount - a.amount || (a.at || '').localeCompare(b.at || ''));
+    const lim = li.closes ? madridToDate(li.closes).toISOString() : null;
+    const bids = (await this.db.list(`g_leagues/${L.id}/bids`, () => true, ['listing', '==', li.id])).filter((x) => !lim || !x.at || x.at <= lim).sort((a, b) => b.amount - a.amount || (a.at || '').localeCompare(b.at || ''));
     let winner = null;
     for (const bd of bids) {
       if (!(bd.amount >= li.min)) continue;

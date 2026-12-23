@@ -73,6 +73,11 @@ service cloud.firestore {
       allow read: if true;
       allow write: if false;
       match /members/{u} { allow read: if true; allow write: if false; }
+      // Només es pot pujar mentre la subhasta està oberta i abans de l'hora de tancament
+      function bidOpen(L, li) {
+        let x = get(/databases/$(database)/documents/g_leagues/$(L)/listings/$(li)).data;
+        return x.status == 'open' && (!('closesAt' in x) || request.time < x.closesAt);
+      }
       match /listings/{x} { allow read: if true; allow write: if false; }
       match /ledger/{x} { allow read: if member(L); allow write: if false; }
       match /bids/{b} {
@@ -80,7 +85,8 @@ service cloud.firestore {
         allow create, update: if member(L) && request.resource.data.uid == request.auth.uid
           && b == request.auth.uid + '_' + request.resource.data.listing
           && request.resource.data.amount is number && request.resource.data.amount > 0
-          && request.resource.data.keys().hasOnly(['uid', 'listing', 'amount', 'at']);
+          && request.resource.data.keys().hasOnly(['uid', 'listing', 'amount', 'at'])
+          && bidOpen(L, request.resource.data.listing);
       }
       match /lineups/{u} {
         allow read: if signedIn() && request.auth.uid == u;

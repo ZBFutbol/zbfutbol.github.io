@@ -1,7 +1,8 @@
 // Peticions del joc al moment: cada document nou de g_requests es processa en arribar.
-// La resta (mercat diari, tancament i puntuació de jornada) continua a GitHub Actions cada 15 min.
+// A més, el motor sencer s'executa a l'hora exacta del mercat (9:00) i del tancament (dv 19:00); la resta continua a GitHub Actions.
 // Abans de desplegar, el workflow copia ací game/server, game/lib i d/g.bin.
 import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { loadGameData } from './game/server/data.js';
 import { firestoreDb } from './game/server/db.js';
 import { Game } from './game/server/game.js';
@@ -10,3 +11,8 @@ export const peticio = onDocumentCreated({ document: 'g_requests/{id}', region: 
   data ||= loadGameData(); db ||= await firestoreDb();
   await new Game(db, data, new Date(), (...a) => console.log(...a)).processOne(ev.params.id);
 });
+
+const motor = async () => { data ||= loadGameData(); db ||= await firestoreDb(); await new Game(db, data, new Date(), (...a) => console.log(...a)).run(); };
+const opt = { timeZone: 'Europe/Madrid', region: 'europe-west1', memory: '1GiB', timeoutSeconds: 540, retryCount: 2 };
+export const mercat = onSchedule({ ...opt, schedule: '0 9 * * *' }, motor);
+export const tancament = onSchedule({ ...opt, schedule: '0 19 * * 5' }, motor);

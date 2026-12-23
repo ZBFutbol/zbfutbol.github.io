@@ -1,7 +1,7 @@
 name: Desplega funcions
 on:
   push:
-    paths: ['game/**', 'functions/**', 'd/g.bin', 'firebase.json']
+    paths: ['game/**', 'functions/**', 'd/g.bin', 'firebase.json', 'firebase/**']
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,5 +26,10 @@ jobs:
           SA: ${{ secrets.FIREBASE_SA }}
       - name: Desplega
         run: npx -y firebase-tools@13 deploy --only functions --project zbfutbol --non-interactive --force
+        env:
+          GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
+      - name: Regles de Firestore
+        continue-on-error: true
+        run: npx -y firebase-tools@13 deploy --only firestore:rules --project zbfutbol --non-interactive --force
         env:
           GOOGLE_APPLICATION_CREDENTIALS: ${{ runner.temp }}/sa.json
