@@ -75,11 +75,16 @@ const addP = (o, x) => { const r = o || { base: 0, por: 0, def: 0, med: 0, del: 
   if (x.det?.pa) { r.pend = 1; r.det.push(x.det); return r; }
   for (const k of ['base', 'por', 'def', 'med', 'del']) r[k] += x[k];
   if (x.det) r.det.push(x.det); if (x.ob) for (const k of Object.keys(r.ob)) r.ob[k] = r.ob[k] && x.ob[k]; return r; };
-for (const x of ptsByMatch) { const w = weeks[monday(x.d)]; w.pts[x.h] = addP(w.pts[x.h], x.ph); w.pts[x.a] = addP(w.pts[x.a], x.pa); }
+// Les setmanes sense partits de divendres a diumenge (vacances, partits ajornats entre setmana) no tanquen el mercat:
+// els seus partits compten en la pròxima setmana amb partits de cap de setmana.
+const gameW = Object.keys(weeks).filter((id) => weeks[id].lock).sort();
+const target = (id) => gameW.find((g) => g >= id) || id;
+for (const id of Object.keys(weeks)) { const t = target(id); if (t !== id) { weeks[t].from = id < weeks[t].from ? id : weeks[t].from; weeks[t].pending += weeks[id].pending; delete weeks[id]; } }
+for (const x of ptsByMatch) { const w = weeks[target(monday(x.d))]; w.pts[x.h] = addP(w.pts[x.h], x.ph); w.pts[x.a] = addP(w.pts[x.a], x.pa); }
 const out = Object.values(weeks).sort((a, b) => a.id.localeCompare(b.id)).map((w) => ({
   id: w.id, from: w.from, to: w.to, lock: madridToUtc(plus(w.id, 4), '19:00'), // tancament: divendres a les 19:00
   // Es dona per tancada quan no queda cap partit pendent o ja és dimarts de la setmana següent
-  done: w.to < today && (w.pending === 0 || plus(w.to, 2) <= today), pts: w.pts,
+  done: w.to < today && (w.pending === 0 || plus(w.to, 2) <= today), pending: w.pending, pts: w.pts,
 }));
 fs.writeFileSync(new URL('game.json', root), JSON.stringify({ built: new Date().toISOString(), teams, weeks: out }));
 console.log('equips', Object.keys(teams).length, 'partits puntuats', ptsByMatch.length, 'setmanes', out.length, 'tancades', out.filter((w) => w.done).length);

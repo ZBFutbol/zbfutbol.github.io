@@ -416,7 +416,12 @@ export class Game {
   async scoreRound() {
     const s = await this.state(); if (!s.locked) return;
     const w = (this.data.weeks || []).find((x) => x.id === s.locked);
-    if (!w || !w.done) return;
+    // La setmana tancada ja no és una jornada (p. ex. setmana sense partits de cap de setmana): es torna a obrir el mercat sense puntuar
+    if (!w) { await this.db.set('g_state/main', { locked: null }, true); this.log('setmana sense jornada, mercat obert', s.locked); return; }
+    // Es pot donar per acabada encara que les dades siguen d'abans: diumenge passat i sense partits pendents, o ja és dimarts
+    const td = madrid(this.now).date, plus = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+    const done = w.done || (w.to < td && ((w.pending ?? 1) === 0 || plus(w.to, 2) <= td));
+    if (!done) return;
     const P = await this.prices();
     for (const L of await this.db.list('g_leagues')) {
       for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
