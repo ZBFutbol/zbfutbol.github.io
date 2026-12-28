@@ -2096,12 +2096,20 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 
 .tabsm a .tblogo{width:24px;height:24px;margin:-1px 0;border-radius:8px;display:block;box-shadow:0 0 0 1.5px rgba(255,255,255,.18)}
 .tabsm a[aria-current] .tblogo{box-shadow:0 0 0 2px #3fe0a6}
+
+.bdw{position:relative;display:inline-flex}
+.bdg{position:absolute;top:-6px;right:-9px;min-width:17px;height:17px;padding:0 4px;border-radius:999px;background:#e0463a;color:#fff;font:800 10.5px/17px var(--hd);text-align:center;box-shadow:0 0 0 2px #fff;font-style:normal;pointer-events:none}
+.tabsm a{position:relative}.tabsm a .bdg{top:4px;right:calc(50% - 22px);box-shadow:0 0 0 2px #0b2545}
+@media (prefers-color-scheme:dark){.bdw .bdg{box-shadow:0 0 0 2px var(--ice)}}
+
+.fz .fzt button,.fz .fzt button .bdw{overflow:visible!important}.fz .fzt{overflow:visible!important}
+.fz .fzt .bdg{top:-5px;right:-10px}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=6c473102";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-3d5a225446.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=b73d58a7";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-9458f3ecc0.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
