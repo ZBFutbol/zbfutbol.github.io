@@ -2171,12 +2171,31 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 .sbn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.sbn-t small{font:800 12px var(--hd);color:#ffb3ab;text-transform:none;letter-spacing:0}.sbn-t b{font:900 20px/1.1 var(--hd);color:#fff}.sbn-t span{font:600 12.5px var(--hd);color:#b9cbe0}
 .sbn-e{position:absolute;right:14px;top:12px;display:flex}.sbn-e img,.sbn-e .cr{width:22px;height:22px;object-fit:contain;background:#fff;border-radius:50%;padding:2px;margin-left:-6px;box-shadow:0 0 0 2px #0f3359}
 .sbn-c em{align-self:flex-end;font:800 13px var(--hd);font-style:normal;color:#5ef0b0;white-space:nowrap}
+
+/* botó Jugar a ZB de l'inici */
+.zhb .zb2{position:relative;overflow:hidden;gap:12px;padding:7px 8px 7px 7px!important;border:0!important;border-radius:999px!important;background:var(--grad)!important;color:#05231a!important;font:900 16px var(--hd)!important;letter-spacing:.02em;box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 10px 28px -8px rgba(30,224,143,.75);animation:zbglow 2.6s ease-in-out infinite}
+.zhb .zb2 .zb2l{width:40px;height:40px;border-radius:12px;flex:none;box-shadow:0 3px 8px -3px rgba(0,0,0,.45);background:#fff}
+.zhb .zb2 span{padding-right:4px}
+.zhb .zb2 i{width:34px!important;height:34px!important;border:0!important;border-radius:50%;background:#0b2545!important;color:#5ef0b0!important;font-size:11px!important;display:grid;place-items:center;transition:transform .2s}
+.zhb .zb2:after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:skewX(-20deg);animation:zbshine 3.2s ease-in-out infinite}
+.zhb .zb2:hover{background:var(--grad)!important;color:#05231a!important;transform:translateY(-1px)}.zhb .zb2:hover i{transform:translateX(3px);background:#0b2545!important;color:#5ef0b0!important}
+@keyframes zbshine{0%,55%{left:-60%}85%,100%{left:130%}}
+@keyframes zbglow{0%,100%{box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 10px 28px -8px rgba(30,224,143,.6)}50%{box-shadow:0 0 0 1px rgba(255,255,255,.25) inset,0 12px 34px -6px rgba(30,224,143,.95)}}
+@media (prefers-reduced-motion:reduce){.zhb .zb2,.zhb .zb2:after{animation:none}}
+
+.zhb .zb2{display:flex!important;width:100%;max-width:460px;box-sizing:border-box;padding:9px 10px 9px 9px!important;border-radius:20px!important;background:linear-gradient(110deg,#1ee08f 0%,#17c9a6 40%,#3d8bff 100%)!important;color:#fff!important;text-transform:none!important}
+.zhb .zb2:hover{background:linear-gradient(110deg,#1ee08f 0%,#17c9a6 40%,#3d8bff 100%)!important;color:#fff!important}
+.zhb .zb2 .zb2l{width:48px;height:48px;border-radius:14px}
+.zhb .zb2 span{flex:1;display:flex;flex-direction:column;gap:2px;text-align:left}
+.zhb .zb2 span b{font:900 19px/1 var(--hd);text-transform:uppercase;letter-spacing:.03em;color:#fff;text-shadow:0 1px 2px rgba(5,35,26,.35)}
+.zhb .zb2 span small{font:700 12.5px var(--hd);color:#eafff6;letter-spacing:0;text-transform:none;opacity:.95}
+.zhb .zb2 i{width:40px!important;height:40px!important;background:#fff!important;color:#0b2545!important;font-size:13px!important}.zhb .zb2:hover i{background:#fff!important;color:#0b2545!important}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=1de28b1f";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-a5c6689065.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=49c746fd";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-812438d0ba.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
