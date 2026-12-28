@@ -2503,12 +2503,21 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
  .pan.fz{overflow:clip!important}
 }
 @media(min-width:761px){.fz .fz-nav button *,.fz .fzt button span{color:inherit!important}.fz .fz-nav button{min-width:0!important;padding:0 10px!important;gap:6px!important}.fz .fz-nav button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.fz .fz-nav button .fzi{flex:none}}
+/* selector de grup desplegable */
+.gsel{position:relative;display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:6px 14px 6px 6px;border-radius:16px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);max-width:420px}
+.gsel-l{flex:none;padding:8px 12px;border-radius:11px;background:#fff;color:#0b2545;font:900 12px var(--hd);text-transform:uppercase;letter-spacing:.05em}
+.gsel select{flex:1;min-width:0;appearance:none;-webkit-appearance:none;background:none;border:0;color:#fff;font:900 18px var(--hd);padding:6px 28px 6px 2px;cursor:pointer;outline:none}
+.gsel select option{color:#0b2545}
+.gsel svg{position:absolute;right:92px;width:18px;height:18px;color:#3fe0a6;pointer-events:none}
+.gsel small{flex:none;font:700 11.5px var(--hd)!important;color:#8fa6c0;text-transform:none;letter-spacing:0}
+.gsel:focus-within{border-color:#3fe0a6}
+.gsel{padding:4px 14px 4px 16px}.gsel select{font-size:19px;padding:10px 34px 10px 0}.gsel svg{right:auto;left:var(--gx,0);position:static;margin-left:-34px;width:20px;height:20px}.gsel-n{flex:none;margin-left:auto;font:700 12px var(--hd);color:#8fa6c0}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=f49ac900";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-f9a995c121.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=f9bb31a0";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-560164d870.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
