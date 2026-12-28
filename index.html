@@ -2451,7 +2451,7 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 @media(max-width:420px){#v-cat .chead{padding-left:12px!important;padding-right:12px!important}#v-cat .sgm button{font-size:9px!important}}
 /* menú del joc: càpsula flotant enganxada dalt, com la barra de baix */
 @media(max-width:760px){
- .fz .fzt{position:sticky!important;top:calc(var(--hdrh,62px) + 14px);z-index:30;display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;gap:2px!important;padding:5px!important;margin:0 -4px 14px!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.14)!important;
+ .fz .fzt{position:sticky!important;top:calc(var(--hdrh,62px) + 14px);z-index:30;display:grid!important;grid-template-columns:repeat(8,minmax(0,1fr))!important;gap:2px!important;padding:5px!important;margin:0 -4px 14px!important;border-radius:999px!important;border:1px solid rgba(255,255,255,.14)!important;
   background:linear-gradient(180deg,rgba(23,45,78,.92),rgba(9,25,48,.94))!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);box-shadow:0 12px 30px -8px rgba(4,14,30,.55),inset 0 1px 0 rgba(255,255,255,.12)!important}
  .fz .fzt button{min-height:50px!important;padding:5px 0!important;border:0!important;border-radius:999px!important;background:none!important;color:#c9d6e6!important;font:700 9.5px var(--hd)!important;letter-spacing:-.1px!important;text-transform:none!important;gap:3px!important;box-shadow:none!important}
  .fz .fzt button .fzi{width:20px!important;height:20px!important;color:inherit!important}
@@ -2475,12 +2475,14 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 .pf-f input{font:600 15px var(--hd);padding:10px 12px;border:1px solid #d7e1ec;border-radius:12px}
 .pf-n{margin:0;font-size:12px;color:#5a6b80}
 @media (prefers-color-scheme:dark){.fz-pf{background:var(--ice);border-color:var(--rule)}.pf-t b,.pf-fv b{color:var(--ink)}.pf-f{border-color:var(--rule)}.pf-f input{background:transparent;color:var(--ink);border-color:var(--rule)}}
+@media(max-width:760px){.fz .fzt button{font-size:8.6px!important;letter-spacing:-.3px!important}.fz .fzt button .fzi{width:19px!important;height:19px!important}}
+.fz-pft .fz-pf summary{pointer-events:none}.fz-pft .pf-ed{display:none}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=61c4ef0f";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-2b29d33e2f.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=ab5f0227";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-c776243142.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
