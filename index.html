@@ -1046,7 +1046,7 @@ body{background:radial-gradient(1100px 500px at 85% -5%,#1d4f8a55,transparent 60
 :root{--paper:#ffffff;--ice:#eef2f9;--ink:#0b1630;--mute:#5a6684;--rule:#d8dfec;--blue:#1450e6;--btn:#1450e6;--navy:#071a4a;--navy-mute:#a9bbe6;--navy-rule:#27407f;--loss:#c4352d;--win:#1450e6;
  --sh:0 10px 30px -8px rgba(8,22,60,.18),0 2px 6px rgba(8,22,60,.06);--R:20px;
  --bg:var(--paper);--pan:var(--paper);--pan2:var(--ice);--teal:var(--blue);--teal3:var(--blue);--tealD:var(--navy);--cel:var(--blue);--yel:var(--blue);--red:var(--loss);--band:var(--ice);
- --fd:"Barlow Condensed","Arial Narrow",Impact,sans-serif;--fn:var(--fd);--txt:Figtree,system-ui,sans-serif;color-scheme:light}
+ --fd:Montserrat,system-ui,sans-serif;--fn:var(--fd);--txt:Figtree,system-ui,sans-serif;color-scheme:light}
 @media (prefers-color-scheme:dark){:root{--paper:#07102a;--ice:#0d1a3d;--ink:#eef2fb;--mute:#9eabc9;--rule:#1f2d59;--blue:#6e9aff;--btn:#2a64ff;--navy:#040a20;--navy-rule:#20356f;--loss:#ff7a70;--win:#6e9aff;
  --sh:0 10px 30px -8px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.05);color-scheme:dark}}
 body{background:var(--paper)!important;color:var(--ink);font:400 16px/1.6 var(--txt)}
@@ -2434,12 +2434,22 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 #v-partido .tabs[role=tablist] button[aria-selected=true]{background:linear-gradient(110deg,#1ee08f,#10b9a6)!important;color:#05231a!important}
 #v-partido .tabs[role=tablist] button{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:50px!important;font-size:10px!important;padding:4px 1px!important}#v-partido .tabs[role=tablist] button i{font-style:normal;font-size:17px;line-height:1}
 #v-partido .tabs[role=tablist] button i svg{width:18px;height:18px;display:block}
+/* més ample al mòbil: menys marge dins de les targetes i llistes sense doble vora */
+@media(max-width:760px){#v-cat .pan.box,#v-club .pan.box{padding:16px 12px!important}}
+#v-cat .pan.box>ol.rk,#v-cat .pan.box>.rk{border:0!important;border-radius:0!important;box-shadow:none!important}
+#v-cat ol.rk .vv b{font-family:var(--hd)!important;font-weight:900!important;font-size:22px!important}
+svg text{font-family:Montserrat,system-ui,sans-serif}
+.jdh{display:flex;align-items:center;gap:8px;margin:14px 0 6px;padding:7px 12px;border-radius:10px;font:900 13px var(--hd);text-transform:uppercase;letter-spacing:.04em}
+.jdh small{font:600 12px var(--hd)!important;text-transform:none;letter-spacing:0;opacity:.8}
+.jdh-g{background:#e9faf3;color:#0e9f73}.jdh-p{background:#eaf1fd;color:#3a6fd8}
+#v-cat .jd2>div:has(.jdh-p) .jd em{color:#3a6fd8!important}
+@media(max-width:760px){#v-partido .sc{font-size:34px!important}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=9d976ff4";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-cf8986fce5.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=d713a8ce";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-f06e2e67db.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
