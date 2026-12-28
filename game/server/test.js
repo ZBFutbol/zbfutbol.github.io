@@ -100,4 +100,13 @@ const after = (await mem('u1')).pts; console.log('ajust acta: punts', before, '�
 assert.ok(after > before);
 const led2 = await db.list(`g_leagues/${L.id}/ledger`); const sum2 = {}; for (const x of led2) sum2[x.uid] = Math.round(((sum2[x.uid] || 0) + x.amount) * 100) / 100;
 for (const u of ['u1', 'u2', 'u3']) assert.equal(sum2[u], (await mem(u)).cash, 'quadra després de l’ajust');
+await req('pe1', { uid: 'u2', type: 'profileEdit', alias: 'Toni' });
+await req('pe2', { uid: 'u1', type: 'profileEdit', alias: 'Pepet Nou', fav: '' });
+await run('2027-03-01T07:00:00Z');
+assert.equal((await last('pe1')).status, 'error');
+assert.equal((await last('pe2')).status, 'done', (await last('pe2')).msg);
+assert.equal((await db.get('g_profiles/u1')).alias, 'Pepet Nou');
+assert.equal(await db.get('g_aliases/pepet'), null);
+assert.equal((await db.get('g_aliases/pepetnou')).uid, 'u1');
+assert.equal((await db.get(`g_leagues/${L.id}/members/u1`)).alias, 'Pepet Nou');
 console.log('TOT OK');

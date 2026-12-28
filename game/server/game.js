@@ -158,6 +158,25 @@ export class Game {
       return { ok: true, msg: 'Usuari creat.' };
     }
     if (!prof) return fail('Primer has de crear el teu usuari.');
+    if (r.type === 'profileEdit') {
+      const upd = {};
+      if (r.alias != null && String(r.alias).trim() !== prof.alias) {
+        const alias = String(r.alias).trim().slice(0, 20), key = normAlias(alias);
+        if (key.length < 3) return fail('El nom necessita almenys 3 lletres o números.');
+        if (key !== prof.key) { const ex = await this.db.get(`g_aliases/${key}`); if (ex && ex.uid !== r.uid) return fail('Eixe nom, o un de quasi igual, ja el té una altra persona.'); }
+        upd.alias = alias; upd.key = key;
+      }
+      if (r.fav != null && r.fav !== (prof.fav || '')) upd.fav = this.teams[r.fav] ? r.fav : '';
+      if (!Object.keys(upd).length) return { ok: true, msg: 'No hi havia res a canviar.' };
+      const lgs = await this.db.list('g_leagues', (l) => (l.members || []).includes(r.uid));
+      await this.db.batch(async (b) => {
+        if (upd.key && upd.key !== prof.key) { await b.set(`g_aliases/${upd.key}`, { uid: r.uid }); if (prof.key) await b.del(`g_aliases/${prof.key}`); }
+        await b.set(`g_profiles/${r.uid}`, upd, true);
+        const mu = {}; if (upd.alias) mu.alias = upd.alias; if ('fav' in upd) mu.fav = upd.fav;
+        for (const L of lgs) await b.set(`g_leagues/${L.id}/members/${r.uid}`, mu, true);
+      });
+      return { ok: true, msg: 'Perfil guardat.' };
+    }
     const SEAS = seasonId(this.now);
     const leagueQuota = async () => Math.max((prof.lg && prof.lg[SEAS]) || 0, (await this.db.list('g_leagues', (l) => (l.members || []).includes(r.uid) && (l.season || SEAS) === SEAS)).length);
     const bumpQuota = async (n) => this.db.set(`g_profiles/${r.uid}`, { lg: { ...(prof.lg || {}), [SEAS]: n + 1 } }, true);
