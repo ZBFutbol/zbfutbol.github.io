@@ -2025,12 +2025,42 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 .fz-lgl small strong{color:#0b2545}
 .fz-lgl .abtn.ghost{background:#fff!important;color:#0b2545!important;border:1px solid #c5d2df!important}
 @media (prefers-color-scheme:dark){.fz-lgl .lgp{background:var(--paper);color:var(--ink)}.fz-lgl li.me{background:color-mix(in srgb,#14c38e 14%,var(--ice))}.fz-lgl small strong{color:var(--ink)}.fz-lgl .abtn.ghost{background:var(--ice);color:var(--ink);border-color:var(--rule)}}
+
+/* portada del joc */
+.fz-hub{display:grid;grid-template-columns:1.4fr 1fr;gap:16px;align-items:stretch;margin:4px 0 18px;padding:22px;border-radius:20px;color:#fff;
+ background:radial-gradient(120% 140% at 100% 0%,#14c38e33 0%,transparent 55%),linear-gradient(135deg,#0b2545,#12355f)}
+.fz-hub .hb-k{font:800 12px var(--hd);letter-spacing:.08em;text-transform:uppercase;color:#7ef0c2}
+.fz-hub h2{margin:6px 0 6px;font:900 clamp(24px,4vw,32px)/1.05 var(--hd);color:#fff}
+.fz-hub p{margin:0;color:#c5d2df}.fz-hub p b{color:#fff}
+.fz-hub .hb-c{display:grid;gap:10px}
+.fz-hub .hb-c div{padding:12px 14px;border-radius:14px;background:#ffffff14;border:1px solid #ffffff22}
+.fz-hub .hb-c span{display:block;font:700 11.5px var(--hd);color:#9fb8d3}.fz-hub .hb-c b{font:900 20px var(--hd);font-variant-numeric:tabular-nums}
+.hb-h{margin:6px 0 10px}
+.fz-lgc{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.lgc{display:flex;flex-direction:column;gap:12px;text-align:left;padding:16px;border-radius:16px;background:#fff;border:1px solid #e3eaf2;cursor:pointer;font:inherit;color:#0b2545;transition:border-color .12s,box-shadow .12s}
+.lgc:hover{border-color:#14c38e;box-shadow:0 6px 18px -10px rgba(11,37,69,.35)}
+.lgc.on{border-color:#14c38e;box-shadow:inset 0 3px 0 #14c38e}
+.lgc-t b{display:block;font:900 18px var(--hd)}.lgc-t small{color:#5a6b80}
+.lgc-s{display:flex;align-items:center;gap:12px}
+.lgc .lgp{flex:none;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:#f1f4f8;font:900 17px var(--hd)}.lgc .lgp.first{background:#fff3cf;color:#a37a00}
+.lgc-n b{display:block;font:900 20px var(--hd);line-height:1}.lgc-n small{color:#5a6b80;font-size:12px}
+.lgc-g{margin-left:auto;font:800 13px var(--hd);color:#0e9f73}
+.lgc-c{font-size:12px;color:#5a6b80;border-top:1px dashed #e3eaf2;padding-top:10px}.lgc-c code{background:#e9faf3;color:#0b2545;padding:1px 6px;border-radius:5px}
+.fz-join{margin:16px 0 4px;border:1px solid #e3eaf2;border-radius:16px;background:#fff;padding:0 16px}
+.fz-join>summary{list-style:none;display:flex;align-items:center;gap:12px;padding:14px 0;cursor:pointer}
+.fz-join>summary::-webkit-details-marker{display:none}
+.fz-join .jp{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;background:#14c38e;color:#fff;font:900 22px var(--hd);flex:none}
+.fz-join[open] .jp{transform:rotate(45deg)}
+.fz-join summary b{display:block;font:800 15px var(--hd);color:#0b2545}.fz-join summary small{color:#5a6b80}
+.fz-join[open]{padding-bottom:16px}
+@media(max-width:640px){.fz-hub{grid-template-columns:1fr;padding:18px}.fz-hub .hb-c{grid-template-columns:1fr 1fr}}
+@media (prefers-color-scheme:dark){.lgc,.fz-join{background:var(--ice);border-color:var(--rule);color:var(--ink)}.lgc .lgp{background:var(--paper)}.lgc-t small,.lgc-n small,.lgc-c,.fz-join summary small{color:var(--mute)}.fz-join summary b{color:var(--ink)}.lgc-c{border-color:var(--rule)}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=c981e26b";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-9801f6374c.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=8017dc3c";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-ebd9b089bb.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
