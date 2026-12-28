@@ -2428,12 +2428,16 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 .hx-cr a{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important;display:flex!important;flex-direction:column;align-items:center;gap:4px;text-decoration:none}
 @media (prefers-color-scheme:dark){.hx-t small,.hx-cr small{color:var(--ink)}}
 @media(max-width:759px){.hx-g{grid-template-columns:1fr}}.hx-m{max-width:320px}.hx-t small{font-size:12px!important}.hx-m b{font-size:24px}
+/* pestanyes del partit: totes visibles, sense lliscar */
+#v-partido .tabs[role=tablist]{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;overflow:visible!important;flex-wrap:nowrap;background:rgba(255,255,255,.07);padding:4px!important;border-radius:14px;margin-top:14px}
+#v-partido .tabs[role=tablist] button{min-width:0!important;width:auto!important;min-height:40px;padding:0 2px!important;border:0!important;border-radius:10px!important;background:none!important;color:#b9cbe0!important;font:800 12px var(--hd)!important;text-transform:none!important;letter-spacing:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:none!important}
+#v-partido .tabs[role=tablist] button[aria-selected=true]{background:linear-gradient(110deg,#1ee08f,#10b9a6)!important;color:#05231a!important}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=4ccb3525";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-e90ad9d744.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=85b39ca4";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-e90ad9d744.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
