@@ -2328,12 +2328,53 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 .jdark .nc{background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.08);color:#fff}.jdark .nc-b b{color:#fff}.jdark .nc-b small{color:#b9cbe0}
 @media (prefers-color-scheme:dark){.nc{background:var(--ice);border-color:var(--rule)}.nc-b b{color:var(--ink)}}
 .nc-top{height:92px;padding-top:18px;box-sizing:border-box}.nc-big .nc-top{height:118px;padding-top:14px}
+
+/* ===== pàgines de categoria (Primera, Segona, Tercera) amb l'estil nou ===== */
+#v-cat .chead{border-radius:0 0 22px 22px!important;padding-bottom:16px!important}
+#v-cat .chead h1{margin-bottom:12px!important}
+#v-cat .gchips{display:flex!important;gap:4px!important;flex-wrap:nowrap!important;overflow-x:auto;background:rgba(255,255,255,.07);padding:4px;border-radius:14px;margin-bottom:8px;scrollbar-width:none}
+#v-cat .gchips::-webkit-scrollbar{display:none}
+#v-cat .gchips a{flex:1 0 auto;min-width:42px;text-align:center;border:0!important;border-radius:10px!important;background:none!important;color:#b9cbe0!important;font:800 13px var(--hd)!important;padding:8px 6px!important;box-shadow:none!important}
+#v-cat .gchips a[aria-current]{background:#fff!important;color:#0b2545!important}
+#v-cat .sgm{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:4px!important;background:rgba(255,255,255,.07);padding:4px;border-radius:14px}
+@media(min-width:760px){#v-cat .sgm{grid-template-columns:repeat(6,1fr)!important}}
+#v-cat .sgm button{min-height:38px!important;border:0!important;border-radius:10px!important;background:none!important;color:#b9cbe0!important;font:800 12.5px var(--hd)!important;text-transform:none!important;letter-spacing:0!important;padding:0 4px!important;box-shadow:none!important}
+#v-cat .sgm button[aria-selected=true]{background:linear-gradient(110deg,#1ee08f,#10b9a6)!important;color:#05231a!important}
+/* selector de jornades */
+#v-cat .jbar{gap:6px!important;align-items:center}
+#v-cat .jbar .nav{width:40px!important;height:40px!important;border-radius:50%!important;border:0!important;background:#0b2545!important;color:#fff!important;flex:none}
+#v-cat .pills{gap:4px!important;background:#eef3f8;padding:4px;border-radius:14px}
+#v-cat .pills button{border:0!important;border-radius:10px!important;background:none!important;color:#5a6b80!important;font:800 13px var(--hd)!important;min-width:38px;height:36px;box-shadow:none!important}
+#v-cat .pills button[aria-pressed=true]{background:#0b2545!important;color:#fff!important}
+#v-cat .jh h2{font:900 24px var(--hd)!important;text-transform:uppercase;letter-spacing:.01em}
+#v-cat .jh .st{border-radius:999px!important}
+/* targetes en general */
+#v-cat .pan{border-radius:20px!important;border:1px solid #e3eaf2!important;box-shadow:0 10px 26px -20px rgba(11,37,69,.6)!important;overflow:hidden}
+#v-cat .pan>h3{text-transform:uppercase;letter-spacing:.02em}
+/* partits */
+#v-cat .day{background:#f3f7fb!important;color:#5a6b80!important;font:800 11.5px var(--hd)!important;letter-spacing:.06em!important;border:0!important}
+#v-cat .fx li a{padding:11px 14px!important;gap:12px!important}
+#v-cat .fx .tc{font-size:11px!important;color:#8a9bb0!important;min-width:44px}
+#v-cat .fx .tc .fin{color:#0e9f73!important;font-weight:800}
+#v-cat .fx .tt>span{display:flex;align-items:center;gap:8px;font:700 14px var(--hd)!important;color:#5a6b80}
+#v-cat .fx .tt>span.w{color:#0b2545!important;font-weight:800!important}
+#v-cat .fx .tt img,#v-cat .fx .tt .cr{width:24px!important;height:24px!important;object-fit:contain;background:#fff;border-radius:50%;box-shadow:0 0 0 1px #e3eaf2;padding:2px;box-sizing:border-box}
+#v-cat .fx .gs span{width:28px!important;height:26px!important;border-radius:8px!important;display:grid!important;place-items:center;background:#eef3f8!important;color:#5a6b80!important;font:900 14px var(--hd)!important}
+#v-cat .fx .gs span.w{background:#0b2545!important;color:#fff!important}
+/* anàlisi de la jornada: xifres en rajoles fosques */
+#v-cat .kpi{gap:8px!important}
+#v-cat .kpi>div{border-radius:16px!important;border:0!important;background:radial-gradient(120% 100% at 100% 0%,rgba(30,224,143,.2),transparent 60%),linear-gradient(160deg,#0b2545,#10335a)!important;color:#fff!important}
+#v-cat .kpi b{color:#fff!important}#v-cat .kpi span{color:#b9cbe0!important}
+#v-cat .an2 li{border-color:#eef3f8!important}
+#v-cat .jd li a,#v-cat .jd>li>a{border-radius:14px!important;background:#f6f9fc!important;border:1px solid #eef3f8}
+#v-cat .jd img,#v-cat .jd .cr{background:#fff;border-radius:50%;padding:2px;box-sizing:border-box}
+@media (prefers-color-scheme:dark){#v-cat .pills{background:rgba(255,255,255,.06)}#v-cat .pills button{color:var(--mute)!important}#v-cat .day{background:rgba(255,255,255,.04)!important}#v-cat .fx .tt>span.w{color:var(--ink)!important}#v-cat .fx .gs span{background:rgba(255,255,255,.08)!important}#v-cat .fx .gs span.w{background:#2fe39a!important;color:#05231a!important}#v-cat .jd li a{background:rgba(255,255,255,.04)!important;border-color:var(--rule)}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=ca1c5e21";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-671833e8cf.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=c856c831";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-ea76f035ed.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
