@@ -163,8 +163,9 @@ export class Game {
       if (r.alias != null && String(r.alias).trim() !== prof.alias) {
         const alias = String(r.alias).trim().slice(0, 20), key = normAlias(alias);
         if (key.length < 3) return fail('El nom necessita almenys 3 lletres o números.');
+        if (prof.aliasAt && seasonId(new Date(prof.aliasAt)) === seasonId(this.now)) return fail('El nom només es pot canviar una vegada per temporada, i ja l’has canviat. Podràs tornar a fer-ho a partir de l’1 de juliol.');
         if (key !== prof.key) { const ex = await this.db.get(`g_aliases/${key}`); if (ex && ex.uid !== r.uid) return fail('Eixe nom, o un de quasi igual, ja el té una altra persona.'); }
-        upd.alias = alias; upd.key = key;
+        upd.alias = alias; upd.key = key; upd.aliasAt = this.now.toISOString();
       }
       if (r.fav != null && r.fav !== (prof.fav || '')) upd.fav = this.teams[r.fav] ? r.fav : '';
       if (!Object.keys(upd).length) return { ok: true, msg: 'No hi havia res a canviar.' };
