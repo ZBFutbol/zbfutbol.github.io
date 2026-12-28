@@ -2391,16 +2391,43 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 /* files de jugadors i equips: blanques amb línia, no verdes */
 #v-cat .jd li a,#v-cat .jfm li a,#v-cat .gl2 li a{background:#fff!important;border:0!important;border-bottom:1px solid #eef3f8!important;border-radius:0!important;box-shadow:none!important}
 #v-cat .jd em,#v-cat .gl2 em{color:#0e9f73!important}
-#v-cat .an2 li{position:relative;padding-left:16px!important}#v-cat .an2 li::before{content:"";position:absolute;left:2px;top:.75em;width:6px;height:6px;border-radius:50%;background:#14c38e}
+#v-cat .an2 ul.hi>li{position:relative;padding-left:16px!important}#v-cat .an2 ul.hi>li::before{content:"";position:absolute;left:2px;top:.75em;width:6px;height:6px;border-radius:50%;background:#14c38e}
 #v-cat .an2 a{color:#0b2545;text-decoration-color:#14c38e}
 #v-cat .rbar{border-radius:999px;overflow:hidden}
 #v-cat section.pan:not(.box) .fx{background:none!important;border:0!important;border-radius:0!important}
+
+/* el més destacat i classificació, en targetes */
+.hx-g{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 18px}
+@media(min-width:760px){.hx-g{grid-template-columns:repeat(3,1fr)}}
+.hx{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:12px 10px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--hc) 12%,#fff),#fff 70%);border:1px solid color-mix(in srgb,var(--hc) 30%,#e3eaf2);text-align:center}
+.hx-l{font:800 11px var(--hd);text-transform:uppercase;letter-spacing:.04em;color:color-mix(in srgb,var(--hc) 80%,#0b2545)}.hx-l em{font-style:normal;background:var(--hc);color:#fff;border-radius:999px;padding:0 6px;margin-left:2px}
+.hx-m{display:flex;align-items:center;gap:6px;text-decoration:none;color:#0b2545}.hx-m b{font:900 20px var(--hd);color:#0b2545}
+.hx-c{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px -2px rgba(11,37,69,.35)}.hx-c img,.hx-c .cr{width:24px;height:24px;object-fit:contain}
+.hx-d{font:700 12px/1.3 var(--hd);color:#5a6b80}
+.hx-cs{grid-column:1/-1}.hx-cr{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}.hx-cr a{width:34px;height:34px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 8px -2px rgba(11,37,69,.35)}.hx-cr img,.hx-cr .cr{width:24px;height:24px;object-fit:contain}
+.hx-ld{display:flex;align-items:center;gap:12px;margin:8px 0 10px;padding:12px 14px;border-radius:16px;color:#fff;background:radial-gradient(120% 120% at 100% 0%,rgba(242,182,50,.35),transparent 60%),linear-gradient(160deg,#0b2545,#10335a)}
+.hx-lc{width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;border:3px solid #f2b632;flex:none}.hx-lc img,.hx-lc .cr{width:32px;height:32px;object-fit:contain}
+.hx-lt{flex:1;min-width:0;display:flex;flex-direction:column}.hx-lt small{font:800 11px var(--hd)!important;color:#f2b632;text-transform:uppercase;letter-spacing:.05em}.hx-lt b{font:900 17px var(--hd);color:#fff}
+.hx-lp{display:flex;flex-direction:column;align-items:flex-end}.hx-lp b{font:900 28px/1 var(--hd);color:#fff}.hx-lp small{font:700 10px var(--hd)!important;color:#b9cbe0;text-transform:uppercase}
+.hx-mv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
+.hx-mv>div{border:1px solid #e3eaf2;border-radius:16px;padding:8px 10px;background:#fff}
+.hx-mh{display:block;font:800 11px var(--hd);text-transform:uppercase;letter-spacing:.05em;margin:2px 0 4px}.hx-mh.u{color:#0e9f73}.hx-mh.d{color:#d9483b}
+.hx-mv ul{list-style:none;margin:0;padding:0}.hx-mv li a{display:flex;align-items:center;gap:6px;padding:5px 0;text-decoration:none;color:#0b2545;font:700 12.5px var(--hd)}
+.hx-mv li img,.hx-mv li .cr{width:20px;height:20px;object-fit:contain;flex:none}.hx-mv li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hx-mv em{font:900 12px var(--hd);font-style:normal}.hx-mv em.u{color:#0e9f73}.hx-mv em.d{color:#d9483b}.hx-mv li small{font-size:10.5px!important;color:#8a9bb0;min-width:24px;text-align:right}
+@media (prefers-color-scheme:dark){.hx{background:var(--ice)}.hx-m b,.hx-mv li a{color:var(--ink)}.hx-mv>div{background:var(--ice);border-color:var(--rule)}}
+.hx-mv{grid-template-columns:1fr}@media(min-width:760px){.hx-mv{grid-template-columns:1fr 1fr}}
+#v-cat .an2 li{padding-left:0!important}#v-cat .an2 li::before{content:none!important}
+/* grups sense lliscar: tots visibles */
+#v-cat .gchips{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));overflow:visible!important}
+#v-cat .gchips a{min-width:0!important}
+.sp-chips{flex-wrap:wrap;overflow:visible}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=a9835c5e";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-ea76f035ed.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=e5f1ae43";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-907de69924.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
