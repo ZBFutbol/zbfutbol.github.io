@@ -2516,12 +2516,28 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 #v-cat .gchips.gslide{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
 #v-cat .gchips.gslide::-webkit-scrollbar{display:none}
 #v-cat .gchips.gslide a{flex:0 0 auto!important;min-width:48px!important;scroll-snap-align:start}
+/* mode nocturn: tornar els fons foscos on havia forçat el blanc */
+@media (prefers-color-scheme:dark){
+ #v-cat .pan.box{background:var(--pan,var(--ice))!important;border-color:var(--rule)!important}
+ #v-cat .pan.box>h3,#v-cat .an h4{color:var(--ink)!important}
+ #v-cat .jd li a,#v-cat .jfm li a,#v-cat .gl2 li a{background:transparent!important;border-bottom-color:var(--rule)!important}
+ #v-cat .an2 a{color:var(--ink)}
+ .hx-c,.hx-cr a .hx-c,.nc-cr,.rk-cr,.ld-cr,.hx-lc{background:#fff}
+ .jdh-g{background:rgba(47,227,154,.12)}.jdh-p{background:rgba(91,141,239,.15);color:#8fb3ff}
+ .hx{border-color:var(--rule)}.hx-d{color:var(--mute)}
+ .rk-top{background:linear-gradient(160deg,#0b2545,#10335a)}
+ .sbn-c,.hm,.ld{border:1px solid rgba(255,255,255,.08)}
+ .sp-g h3:after{background:var(--rule)}.spt li{border-color:var(--rule)}
+ .zt2{border:1px solid rgba(255,255,255,.08)}
+ .nf-all{background:var(--ink);color:var(--bg)}
+}
+@media (prefers-color-scheme:dark){html{background:var(--bg,#0b1a14)}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=5ef1c3a1";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-3c81e4fc6d.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=5ae4be51";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-3c81e4fc6d.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
