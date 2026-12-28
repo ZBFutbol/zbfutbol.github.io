@@ -2206,12 +2206,34 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 .zb1h .zb1t b{color:#fff!important}.zb1h .zb1t small{color:#b9cbe0!important}
 .zb1h i{background:rgba(255,255,255,.12);color:#fff}
 #v-inicio .ash h2{text-transform:uppercase!important;letter-spacing:.01em}
+
+/* targetes "Què trobaràs": rajoles fosques amb el color de cada secció */
+.zt2g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(min-width:900px){.zt2g{grid-template-columns:repeat(4,1fr);gap:14px}}
+.zt2{--c:#5b8def;position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;min-height:170px;padding:14px;border-radius:20px;text-decoration:none;color:#fff;
+ background:radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--c) 45%,transparent),transparent 65%),linear-gradient(160deg,#0b2545,#10335a);box-shadow:0 12px 26px -16px rgba(11,37,69,.75);transition:transform .2s}
+.zt2:hover{transform:translateY(-2px)}
+.zt2-jn{--c:#5b8def}.zt2-an{--c:#f2b632}.zt2-jg{--c:#1ee08f}.zt2-fq{--c:#ff7a6e}
+.zt2i{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 22%,transparent);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);margin-bottom:6px}
+.zt2i svg{width:20px;height:20px;stroke:var(--c)!important;color:var(--c)}
+.zt2w{position:absolute;right:-14px;bottom:-14px;opacity:.10;pointer-events:none}.zt2w svg{width:96px;height:96px;stroke:var(--c)!important}
+.zt2 b{font:900 16px/1.1 var(--hd);color:#fff;text-transform:uppercase;letter-spacing:.02em}
+.zt2d{font:500 12.5px/1.4 var(--bd,inherit);color:#b9cbe0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.zt2 em{margin-top:auto;font:800 12.5px var(--hd);font-style:normal;color:var(--c);text-transform:uppercase;letter-spacing:.04em}
+/* botons de la capçalera: blau per a notícies, verd per a jugar */
+.zhb .zb1h,.zhb .zb1h:hover{background:linear-gradient(110deg,#5b8def,#2f5fd6)!important;border:0!important;color:#fff!important;box-shadow:0 10px 26px -10px rgba(47,95,214,.8);backdrop-filter:none}
+.zb1h .zb1i{background:rgba(255,255,255,.18)!important;color:#fff!important}
+.zb1h .zb1t b{color:#fff!important}.zb1h .zb1t small{color:#e3ecff!important}.zb1h i{background:#fff!important;color:#2f5fd6!important}
+.zhb .zb2,.zhb .zb2:hover{background:linear-gradient(110deg,#1ee08f,#10b9a6)!important}
+.zt2d{font-size:12.5px!important;line-height:1.4!important;font-weight:500;-webkit-line-clamp:4}
+.zt2i svg{width:22px!important;height:22px!important;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.zt2w svg{fill:none;stroke-width:1.6}
+.zt2 b{font-size:15px!important}.zt2 em{font-size:11.5px!important}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=cbef2242";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-e5439d9606.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=9d943dbf";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-87b9df5994.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
