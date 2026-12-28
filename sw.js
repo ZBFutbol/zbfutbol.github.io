@@ -20,3 +20,18 @@ self.addEventListener('fetch', (e) => {
     return r;
   }).catch(async () => (await caches.match(e.request)) || (e.request.mode === 'navigate' ? (await caches.match('/')) || (await caches.match('/index.html')) || Response.error() : Response.error())));
 });
+
+// Avisos del Joc ZB
+self.addEventListener('push', (e) => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) { d = { body: e.data && e.data.text() }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'ZB', { body: d.body || '', tag: d.tag || 'zb', icon: '/img/zb-192.png', badge: '/img/zb-192.png', data: { url: d.url || '/joc' } }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || '/joc', self.location.origin).href;
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) { if ('focus' in c) { await c.focus(); if ('navigate' in c) try { await c.navigate(url); } catch (_) {} return; } }
+    await self.clients.openWindow(url);
+  })());
+});

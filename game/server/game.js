@@ -1,6 +1,7 @@
 // Motor del fantasy ZB. Cada execució (GitHub Actions, cada 10 minuts) fa, per ordre:
 // peticions dels usuaris → tancament d'alineacions → càlcul de punts → mercat diari → demanda diària.
 // Totes les operacions són idempotents: si una execució falla, la següent ho reprén.
+import { sendAll, ensureKeys } from './push.js';
 import { withConfig } from '../lib/config.js';
 import { initialPrice, roundPriceUpdate, demandPriceUpdate, clauseOf, shieldCost } from '../lib/pricing.js';
 
@@ -51,6 +52,11 @@ const normAlias = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLo
 function rngFrom(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
 
 export class Game {
+  note(uid, kind, title, body, url) { (this.notes ||= []).push({ uid, kind, title, body, url }); }
+  tname(id) { return this.teams[id]?.name || id; }
+  async aliasOf(L, uid) { const m = await this.db.get(`g_leagues/${L}/members/${uid}`); return m?.alias || 'Algú'; }
+  async flushNotes() { const n = this.notes || []; this.notes = []; try { await sendAll(this.db, n, this.log); } catch (e) { this.log('push', String(e.message || e)); } }
+
   constructor(db, data, now = new Date(), log = () => {}) {
     this.db = db; this.data = data; this.now = now; this.log = log;
     this.teams = data.teams; // id → {name, cat, group, zone, crest, hist:[[data, punts]]}
@@ -115,12 +121,13 @@ export class Game {
     const r = await this.db.claim(`g_requests/${id}`); if (!r) return;
     // Qualsevol petició fa també la feina pendent de l'hora: tancar subhastes vençudes i alineacions
     try { await this.lockRound(); await this.runMarket(); } catch (e) { this.log('motor', String(e.message || e)); }
-    if (r.type === 'tick') { await this.db.set(`g_requests/${id}`, { status: 'done', msg: '', doneAt: this.now.toISOString() }, true); if (this.pricesDirty) await this.savePrices(); await this.summaries(); return; }
+    if (r.type === 'tick') { await this.db.set(`g_requests/${id}`, { status: 'done', msg: '', doneAt: this.now.toISOString() }, true); if (this.pricesDirty) await this.savePrices(); await this.summaries(); await this.flushNotes(); return; }
     let res;
     try { res = await this.handle(r); } catch (e) { res = { ok: false, msg: String(e.message || e) }; }
     await this.db.set(`g_requests/${id}`, { status: res.ok ? 'done' : 'error', msg: res.msg || '', doneAt: this.now.toISOString() }, true);
     this.log('petició', r.type, r.uid, res.ok ? 'ok' : res.msg);
     if (res.ok) { if (this.pricesDirty) await this.savePrices(); await this.summaries(); }
+    await this.flushNotes();
   }
 
   async processRequests() {
@@ -243,6 +250,7 @@ export class Game {
         await b.add(`g_leagues/${r.league}/ledger`, { uid: r.uid, type: 'clàusula pagada', team: r.team, amount: -cl, other: ownerUid, at: this.now.toISOString() });
         await b.add(`g_leagues/${r.league}/ledger`, { uid: ownerUid, type: 'clàusula cobrada', team: r.team, amount: cl, other: r.uid, at: this.now.toISOString() });
       });
+      this.note(ownerUid, 'clausules', 'T’han pagat una clàusula', `${me.alias || 'Algú'} s’ha endut el ${this.tname(r.team)} pagant la clàusula: cobres ${cl} M.`);
       return { ok: true, msg: `Clàusula pagada: ${cl} M.` };
     }
     if (r.type === 'shield') {
@@ -260,7 +268,7 @@ export class Game {
     if (r.type === 'offerAccept' || r.type === 'offerReject') {
       const O = await this.db.get(`g_leagues/${r.league}/offers/${r.offer}`);
       if (!O || O.status !== 'open' || O.to !== r.uid) return fail('Esta oferta ja no està oberta.');
-      if (r.type === 'offerReject') { await this.db.set(`g_leagues/${r.league}/offers/${r.offer}`, { status: 'rebutjada' }, true); return { ok: true, msg: 'Oferta rebutjada.' }; }
+      if (r.type === 'offerReject') { await this.db.set(`g_leagues/${r.league}/offers/${r.offer}`, { status: 'rebutjada' }, true); this.note(O.from, 'ofertes', 'Oferta rebutjada', `${me.alias || 'Algú'} no accepta la teua oferta pel ${this.tname(O.team)}.`); return { ok: true, msg: 'Oferta rebutjada.' }; }
       if (!me.squad[O.team]) return fail('Este equip ja no és teu.');
       const buyer = await this.db.get(`g_leagues/${r.league}/members/${O.from}`);
       const amount = r1(+O.amount);
@@ -273,6 +281,7 @@ export class Game {
         await b.set(`g_leagues/${r.league}/members/${r.uid}`, me);
         await b.set(`g_leagues/${r.league}/members/${O.from}`, buyer);
         await b.set(`g_leagues/${r.league}/offers/${r.offer}`, { status: 'acceptada' }, true);
+        this.note(O.from, 'ofertes', 'Oferta acceptada', `${me.alias || 'Algú'} t’ha venut el ${this.tname(O.team)} per ${amount} M.`);
         await b.add(`g_leagues/${r.league}/ledger`, { uid: O.from, type: 'oferta pagada', team: O.team, amount: -amount, other: r.uid, at: this.now.toISOString() });
         await b.add(`g_leagues/${r.league}/ledger`, { uid: r.uid, type: 'oferta cobrada', team: O.team, amount, other: O.from, at: this.now.toISOString() });
       });
@@ -376,6 +385,8 @@ export class Game {
         this.setPrice(li.team, { net: (P[li.team].net || 0) + 1 });
       }
       if (bids.length && P[li.team]) this.setPrice(li.team, { bidsN: (P[li.team].bidsN || 0) + bids.length });
+      if (winner) this.note(winner.bd.uid, 'subhastes', 'Subhasta guanyada', `Has fitxat el ${this.tname(li.team)} per ${winner.bd.amount} M (${L.name}).`);
+      for (const bd of bids) if (!winner || bd.uid !== winner.bd.uid) this.note(bd.uid, 'subhastes', 'Subhasta perduda', `El ${this.tname(li.team)} ${winner ? `se l’ha endut ${winner.mem.alias || 'un altre'} per ${winner.bd.amount} M` : 'no s’ha venut'} (${L.name}).`);
       await b.set(`g_leagues/${L.id}/listings/${li.id}`, { status: winner ? 'venut' : 'desert', winner: winner?.bd.uid || null, price: winner?.bd.amount || null, bids: bids.length }, true);
       for (const bd of bids) await b.del(`g_leagues/${L.id}/bids/${bd.id}`);
     });
@@ -436,6 +447,10 @@ export class Game {
           await b.add(`g_leagues/${L.id}/ledger`, { uid: mem.id, type: 'prima', amount: pay, pts, week: w.id, why: lk.negative ? 'saldo negatiu al tancament' : lk.noLineup ? 'sense alineació guardada' : '', at: this.now.toISOString() });
         });
       }
+    }
+    for (const L of await this.db.list('g_leagues')) {
+      const ms = (await this.db.list(`g_leagues/${L.id}/members`)).sort((a, b) => (b.pts || 0) - (a.pts || 0));
+      ms.forEach((m, i) => { const p = m.rounds?.[w.id]; if (p === undefined) return; this.note(m.id, 'punts', `Jornada: ${p} punts`, `Vas ${i + 1}r de ${ms.length} a ${L.name} amb ${m.pts || 0} punts.`); });
     }
     // Preus de jornada amb tots els partits jugats fins al final d'esta setmana
     const today = madrid(this.now).date;
@@ -562,7 +577,18 @@ export class Game {
     await this.db.set('g_state/rank', { modes: rank, own, at: this.now.toISOString() });
   }
 
+  async remindLineups() {
+    const w = this.currentWeek(); if (!w) return; const s = await this.state();
+    const ms = Date.parse(w.lock) - this.now.getTime(); if (ms <= 0 || ms > 2.25 * 3600e3 || s.remind === w.id) return;
+    await this.db.set('g_state/main', { remind: w.id }, true);
+    for (const L of await this.db.list('g_leagues')) for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
+      const lu = await this.db.get(`g_leagues/${L.id}/lineups/${mem.id}`);
+      if (!lu) this.note(mem.id, 'alineacio', 'Fes l’alineació', `A les 19:00 es tanca l’alineació de ${L.name} i encara no n’has guardat cap.`);
+      else if (!lu.at || lu.at.slice(0, 10) < w.from) this.note(mem.id, 'alineacio', 'Revisa l’alineació', `A les 19:00 es tanca l’alineació de ${L.name}. Si no la toques, es repetix la de l’última jornada.`);
+    }
+  }
   async run() {
+    try { await ensureKeys(this.db); } catch (e) {}
     await this.ensureTeams();
     await this.resetLeagues('v3');
     await this.retiredTeams();
@@ -572,7 +598,9 @@ export class Game {
     await this.adjustRounds();
     await this.runMarket();
     await this.demandDaily();
+    await this.remindLineups();
     await this.summaries();
     await this.savePrices();
+    await this.flushNotes();
   }
 }

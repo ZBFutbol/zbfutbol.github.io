@@ -40,6 +40,8 @@ service cloud.firestore {
     function signedIn() { return request.auth != null; }
     function member(L) { return signedIn() && request.auth.uid in get(/databases/$(database)/documents/g_leagues/$(L)).data.members; }
     match /g_state/{d} { allow read: if true; allow write: if false; }
+    // Avisos al mòbil: cada usuari només toca les seues subscripcions i preferències
+    match /g_push/{u} { allow read, write: if request.auth != null && request.auth.uid == u; }
     match /g_teams/{d} { allow read: if true; allow write: if false; }
     // Usuari del fantasy: es crea des de la web; el nom (normalitzat) és únic i no es pot canviar.
     match /g_aliases/{key} {
