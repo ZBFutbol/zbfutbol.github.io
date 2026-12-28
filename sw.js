@@ -18,5 +18,5 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((r) => {
     if (r.ok) { const cp = r.clone(); caches.open(C).then((c) => c.put(e.request, cp)); }
     return r;
-  }).catch(async () => (await caches.match(e.request)) || (e.request.mode === 'navigate' ? caches.match('./') : Response.error())));
+  }).catch(async () => (await caches.match(e.request)) || (e.request.mode === 'navigate' ? (await caches.match('/')) || (await caches.match('/index.html')) || Response.error() : Response.error())));
 });

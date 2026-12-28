@@ -1,8 +1,8 @@
 {
   "name": "ZB – anàlisi del futbol regional",
   "short_name": "ZB",
-  "start_url": "./",
-  "scope": "./",
+  "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#071a16",
   "theme_color": "#08231d",
