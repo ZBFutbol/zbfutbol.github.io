@@ -2489,12 +2489,26 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
  .fz .fzt button.fzt-on11[aria-pressed=true] .bdw{box-shadow:0 6px 16px -4px rgba(30,224,143,.9),0 0 0 4px rgba(9,25,48,.95),0 0 0 6px #3fe0a6}
 }
 @media(min-width:761px){.fz .fzt button.fzt-on11{background:linear-gradient(110deg,#1ee08f,#10b9a6)!important;color:#05231a!important}.fz .fzt button.fzt-on11 .fzi{color:#05231a!important}}
+/* ordinador i tauleta: menús del joc a tota l'amplada, estil vidre, i el de la lliga enganxat dalt */
+@media(min-width:761px){
+ .fz .fz-nav,.fz .fzt{display:grid!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important;width:auto!important;max-width:none!important;gap:4px!important;padding:6px!important;border-radius:999px!important;overflow:visible!important;
+  border:1px solid rgba(255,255,255,.14)!important;background:linear-gradient(180deg,rgba(23,45,78,.9),rgba(9,25,48,.93))!important;-webkit-backdrop-filter:blur(18px) saturate(1.5);backdrop-filter:blur(18px) saturate(1.5);
+  box-shadow:0 14px 30px -12px rgba(4,14,30,.5),inset 0 1px 0 rgba(255,255,255,.12)!important}
+ .fz .fz-nav button,.fz .fzt button{justify-content:center!important;min-height:44px!important;padding:0 8px!important;border:0!important;border-radius:999px!important;background:none!important;color:#c9d6e6!important;box-shadow:none!important;font:700 13.5px var(--hd)!important;white-space:nowrap}
+ .fz .fz-nav button .fzi,.fz .fzt button .fzi{color:inherit!important}
+ .fz .fz-nav button[aria-selected=true],.fz .fzt button[aria-pressed=true]{background:rgba(3,12,26,.75)!important;color:#3fe0a6!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important}
+ .fz .fzt button.fzt-on11{background:linear-gradient(110deg,#1ee08f,#10b9a6)!important;color:#05231a!important}
+ .fz .fzt button.fzt-on11[aria-pressed=true]{box-shadow:0 0 0 2px #fff inset!important;color:#05231a!important}
+ .fz .fzt{position:sticky!important;top:calc(var(--hdrh,96px) + 12px);z-index:30}
+ .pan.fz{overflow:clip!important}
+}
+@media(min-width:761px){.fz .fz-nav button *,.fz .fzt button span{color:inherit!important}.fz .fz-nav button{min-width:0!important;padding:0 10px!important;gap:6px!important}.fz .fz-nav button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.fz .fz-nav button .fzi{flex:none}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=c30f101f";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-f9a995c121.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=f49ac900";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-f9a995c121.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
