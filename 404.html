@@ -2369,12 +2369,38 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 #v-cat .jd li a,#v-cat .jd>li>a{border-radius:14px!important;background:#f6f9fc!important;border:1px solid #eef3f8}
 #v-cat .jd img,#v-cat .jd .cr{background:#fff;border-radius:50%;padding:2px;box-sizing:border-box}
 @media (prefers-color-scheme:dark){#v-cat .pills{background:rgba(255,255,255,.06)}#v-cat .pills button{color:var(--mute)!important}#v-cat .day{background:rgba(255,255,255,.04)!important}#v-cat .fx .tt>span.w{color:var(--ink)!important}#v-cat .fx .gs span{background:rgba(255,255,255,.08)!important}#v-cat .fx .gs span.w{background:#2fe39a!important;color:#05231a!important}#v-cat .jd li a{background:rgba(255,255,255,.04)!important;border-color:var(--rule)}}
+
+/* categories, 2a passada: mateixos colors i zones que l'inici */
+#v-cat section.pan:not(.box){background:linear-gradient(160deg,#0b2545,#10335a)!important;border:0!important;padding:8px!important;color:#fff;box-shadow:0 14px 30px -18px rgba(11,37,69,.8)!important}
+#v-cat section.pan:not(.box) .day{background:none!important;color:#2fe39a!important;padding:10px 8px 6px!important;font-size:11px!important}
+#v-cat section.pan:not(.box) .fx{display:flex;flex-direction:column;gap:6px;margin:0;padding:0}
+#v-cat section.pan:not(.box) .fx li{border:0!important;background:none!important}
+#v-cat section.pan:not(.box) .fx li a{border-radius:14px!important;background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.07)!important;color:#fff!important}
+#v-cat section.pan:not(.box) .fx li a:hover{background:rgba(255,255,255,.1)!important}
+#v-cat section.pan:not(.box) .fx .tc{color:#8fa6c0!important}#v-cat section.pan:not(.box) .fx .tc .fin{color:#2fe39a!important}
+#v-cat section.pan:not(.box) .fx .tt>span{color:#b9cbe0!important}#v-cat section.pan:not(.box) .fx .tt>span.w{color:#fff!important}
+#v-cat section.pan:not(.box) .fx .tt img,#v-cat section.pan:not(.box) .fx .tt .cr{box-shadow:none!important;width:26px!important;height:26px!important}
+#v-cat section.pan:not(.box) .fx .gs span{background:rgba(255,255,255,.1)!important;color:#b9cbe0!important}
+#v-cat section.pan:not(.box) .fx .gs span.w{background:linear-gradient(110deg,#1ee08f,#10b9a6)!important;color:#05231a!important}
+/* títols de les targetes blanques com els de l'inici */
+#v-cat .pan.box>h3{position:relative;font:900 20px/1.1 var(--hd)!important;text-transform:uppercase!important;letter-spacing:.01em!important;color:#0b2545;padding:18px 0 0!important;border:0!important}
+#v-cat .pan.box>h3::before{content:"";position:absolute;left:0;top:4px;width:28px;height:3px;border-radius:2px;background:#14c38e}
+#v-cat .pan.box>h3::after{display:none!important}
+#v-cat .pan.box{background:#fff!important}
+#v-cat .an h4{text-transform:uppercase!important;font:900 15px var(--hd)!important;letter-spacing:.02em!important;color:#0b2545}
+/* files de jugadors i equips: blanques amb línia, no verdes */
+#v-cat .jd li a,#v-cat .jfm li a,#v-cat .gl2 li a{background:#fff!important;border:0!important;border-bottom:1px solid #eef3f8!important;border-radius:0!important;box-shadow:none!important}
+#v-cat .jd em,#v-cat .gl2 em{color:#0e9f73!important}
+#v-cat .an2 li{position:relative;padding-left:16px!important}#v-cat .an2 li::before{content:"";position:absolute;left:2px;top:.75em;width:6px;height:6px;border-radius:50%;background:#14c38e}
+#v-cat .an2 a{color:#0b2545;text-decoration-color:#14c38e}
+#v-cat .rbar{border-radius:999px;overflow:hidden}
+#v-cat section.pan:not(.box) .fx{background:none!important;border:0!important;border-radius:0!important}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=c856c831";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-ea76f035ed.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=a9835c5e";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-ea76f035ed.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
