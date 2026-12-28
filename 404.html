@@ -2281,12 +2281,40 @@ body.fzbn-on .fzu>span:nth-child(2){display:none}body.fzbn-on .fzso{min-height:3
 .ld-hot .ld-2 em{color:#ffb35c;background:rgba(255,179,92,.16)}.ld-hot{border-color:rgba(255,179,92,.35)}
 .ld-p{flex:none;display:flex;flex-direction:column;align-items:flex-end;min-width:34px}.ld-p b{font:900 20px/1 var(--hd)}.ld-p small{font:700 10px var(--hd)!important;color:#8fa6c0;text-transform:uppercase}
 .ld-nt{margin:10px 2px 2px;display:flex;align-items:center;gap:6px;font-size:11.5px;color:#8fa6c0}.ld-k{width:10px;height:10px;border-radius:3px;background:#ffb35c;flex:none}
+
+/* jornada: llista de notícies compacta */
+.nfw{display:flex;flex-direction:column;gap:14px}
+.nf-d.nf-more,.nf.nf-more{display:none}.nfw.open .nf-more{display:flex}.nfw.open .nf-d.nf-more{display:block}
+.nf-h{position:sticky;top:0;z-index:2;margin:0 0 6px;padding:6px 2px;font:800 12.5px var(--hd)!important;color:#5a6b80;text-transform:uppercase;letter-spacing:.06em;background:var(--bg,#f6f9fc)}
+.nf-g{background:#fff;border:1px solid #e3eaf2;border-radius:18px;overflow:hidden}
+.nf{display:flex;gap:12px;padding:12px;text-decoration:none;color:#0b2545;border-top:1px solid #eef3f8}.nf:first-child{border-top:0}
+.nf-th{position:relative;flex:none;width:62px;height:62px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:linear-gradient(150deg,var(--tc),color-mix(in srgb,var(--tc) 60%,#0b2545));color:#fff}
+.nf-th>b{font:900 12px var(--hd);background:rgba(0,0,0,.25);padding:0 6px;border-radius:6px}
+.nf-c{display:flex}.nf-c span{width:30px;height:30px;border-radius:50%;background:#fff;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.25)}.nf-c.two span+span{margin-left:-8px}
+.nf-c img,.nf-c .cr{width:21px;height:21px;object-fit:contain}.nf-c:not(.two) span{width:38px;height:38px}.nf-c:not(.two) img{width:27px;height:27px}
+.nf-i svg{width:26px;height:26px;stroke:#fff;fill:none;stroke-width:2}
+.nf-th .jrc{position:static;display:inline-block;width:16px;height:22px;border-radius:3px;background:#ef5a4d;transform:rotate(-8deg)}.nf-th .jrc.y{background:#ffd84a;transform:rotate(10deg);margin-top:-18px;margin-left:12px}
+.nf-b{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.nf-t{font:800 11px var(--hd);color:var(--tc);text-transform:uppercase;letter-spacing:.05em}
+.nf-b b{font:800 14.5px/1.25 var(--hd);color:#0b2545}
+.nf-b small{font-size:12.5px!important;line-height:1.4;color:#5a6b80;text-transform:none;letter-spacing:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.nf-all{align-self:center;border:0;border-radius:999px;padding:11px 20px;background:#0b2545;color:#fff;font:800 13px var(--hd);cursor:pointer}
+.jdark .nf-h{background:transparent;color:#8fa6c0;position:static}.jdark .nf-g{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.08)}.jdark .nf{color:#fff;border-color:rgba(255,255,255,.07)}.jdark .nf-b b{color:#fff}.jdark .nf-b small{color:#b9cbe0}.jdark .nf-all{background:#fff;color:#0b2545}
+.jx{margin:26px 0}
+.rk-l em small{font:700 11px var(--hd);color:#5a6b80}
+/* capçalera de la jornada més compacta */
+#v-jornada .jhero h1{font-size:clamp(30px,8vw,56px)!important}
+#v-jornada .jhero .jtabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:rgba(255,255,255,.07);padding:4px;border-radius:14px;max-width:420px}
+#v-jornada .jhero .jtabs button{min-height:38px;border:0;border-radius:10px;background:none;color:#b9cbe0;text-transform:none;letter-spacing:0;font-size:13.5px}
+#v-jornada .jhero .jtabs button[aria-selected=true]{background:#fff;color:#0b2545}
+@media(max-width:760px){#v-jornada .zst{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:0}#v-jornada .zst>div{padding:12px 4px!important;border:0!important;grid-column:auto!important}#v-jornada .zst div::before{display:none}#v-jornada .zst b{font-size:22px!important}#v-jornada .zst b.sm{font-size:15px!important}#v-jornada .zst span{font-size:10px!important;letter-spacing:.04em}}
+@media (prefers-color-scheme:dark){.nf-g{background:var(--ice);border-color:var(--rule)}.nf{color:var(--ink);border-color:var(--rule)}.nf-b b{color:var(--ink)}.nf-h{background:var(--bg)}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=b7916ef2";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-8c350d8cd3.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=f09779bc";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-5b5870d04c.bin").then(ad);Promise.all([pa,x("d/x-e2b416bc47.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
