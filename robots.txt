@@ -34,4 +34,4 @@ Disallow: /data/
 Disallow: /game/
 Disallow: /firebase/
 
-Sitemap: https://zbfutbol.github.io/sitemap.xml
+Sitemap: https://zbfutbol.com/sitemap.xml
