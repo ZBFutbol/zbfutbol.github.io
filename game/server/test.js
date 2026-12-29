@@ -28,6 +28,7 @@ console.log('lliga', L.name, L.code, 'màxim', L.max);
 await req('r6', { uid: 'u2', type: 'join', code: L.code });
 await req('r7', { uid: 'u3', type: 'join', code: L.code });
 await run('2026-12-07T07:10:00Z');
+const r1x = (x) => Math.round(x * 10) / 10;
 const mem = async (u) => db.get(`g_leagues/${L.id}/members/${u}`);
 const m1 = await mem('u1'), m2 = await mem('u2');
 console.log('plantilla u1', Object.keys(m1.squad), 'efectiu', m1.cash);
@@ -73,6 +74,21 @@ await req('r14', { uid: 'u2', type: 'sell', to: 'accept', league: L.id, team: Ob
 await req('r15', { uid: 'u1', type: 'offerAccept', league: L.id, offer: 'o1' });
 await run('2026-12-08T09:10:00Z');
 console.log('r12', (await last('r12')).msg, '| r13', (await last('r13')).msg, '| r13b', (await last('r13b')).msg, '| r15', (await last('r15')).msg);
+// venda d'un usuari al mercat: u3 posa un equip en venda, u1 hi puja i se l'endú l'endemà
+{ const sq3 = Object.keys((await mem('u3')).squad).filter((x) => x !== target)[0] || Object.keys((await mem('u3')).squad)[0];
+  const free1 = 3 - Object.keys((await mem('u1')).squad).length; console.log('u1 lloc lliure', free1);
+  await req('rs1', { uid: 'u3', type: 'sell', to: 'on', league: L.id, team: sq3, pay: 7 });
+  await run('2026-12-08T10:00:00Z'); console.log('rs1', (await last('rs1')).msg);
+  const sl = (await db.list(`g_leagues/${L.id}/listings`, (x) => x.seller === 'u3' && x.status === 'open'))[0];
+  assert.ok(sl && sl.min === 7, 'anunci de venda');
+  { const c1 = (await mem('u1')).cash; await db.set(`g_leagues/${L.id}/members/u1`, { cash: 200 }, true); await db.add(`g_leagues/${L.id}/ledger`, { uid: 'u1', type: 'prova', amount: 200 - c1 }); }
+  if (free1 <= 0) { const m = await mem('u1'); const k = Object.keys(m.squad)[0]; delete m.squad[k]; await db.set(`g_leagues/${L.id}/members/u1`, m); }
+  await db.set(`g_leagues/${L.id}/bids/u1_${sl.id}`, { uid: 'u1', listing: sl.id, amount: 8, at: '1' });
+  const c3 = (await mem('u3')).cash;
+  await run('2026-12-09T08:05:00Z');
+  const after = await db.get(`g_leagues/${L.id}/listings/${sl.id}`);
+  console.log('venda mercat', after.status, after.winner, 'u3 cobra', r1x((await mem('u3')).cash - c3));
+  assert.equal(after.status, 'venut'); assert.ok((await mem('u1')).squad[sq3]); assert.ok(!(await mem('u3')).squad[sq3]); }
 // jornada: tancament dissabte i punts quan la setmana està tancada
 { const tm = Object.keys((await mem('u1')).squad); await db.set(`g_leagues/${L.id}/lineups/u1`, { teams: tm, cap: tm[0] }); }
 const wk = data.weeks.find((w) => w.id === '2026-12-07');

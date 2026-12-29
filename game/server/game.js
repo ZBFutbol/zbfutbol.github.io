@@ -236,10 +236,19 @@ export class Game {
       // Venda a la lliga: es posa en venda ('on'), es retira ('off') o s'accepta l'oferta del dia ('accept').
       const own = me.squad[r.team]; if (!own) return fail('Este equip no és teu.');
       if (r.to === 'on' || r.to === 'off') {
-        if (r.to === 'on') own.sale = { since: this.now.toISOString(), offer: this.leagueOffer(r.league, r.team, P), day: madrid(this.now).date };
-        else delete own.sale;
+        if (r.to === 'on') {
+          // preu que demanes als altres usuaris (per defecte, el valor de mercat)
+          const ask = r.pay != null && +r.pay > 0 ? r1(+r.pay) : r1(P[r.team].price);
+          own.sale = { since: this.now.toISOString(), offer: this.leagueOffer(r.league, r.team, P), day: madrid(this.now).date, ask };
+          await this.db.set(`g_leagues/${r.league}/members/${r.uid}`, me);
+          await this.closeSaleListing(r.league, r.uid, r.team, 'retirat');
+          await this.saleListing(r.league, me, r.team, ask);
+          return { ok: true, msg: `En venda al mercat per ${ask} M. A més, la lliga t’ofereix ${own.sale.offer} M.` };
+        }
+        delete own.sale;
         await this.db.set(`g_leagues/${r.league}/members/${r.uid}`, me);
-        return { ok: true, msg: r.to === 'on' ? `En venda. La lliga t’ofereix ${own.sale.offer} M.` : 'Ja no està en venda.' };
+        await this.closeSaleListing(r.league, r.uid, r.team, 'retirat');
+        return { ok: true, msg: 'Ja no està en venda.' };
       }
       if (!own.sale?.offer) return fail('Primer has de posar l’equip en venda.');
       const got = r1(own.sale.offer);
@@ -250,6 +259,7 @@ export class Game {
         await b.add(`g_leagues/${r.league}/ledger`, { uid: r.uid, type: 'venda a la lliga', team: r.team, amount: got, at: this.now.toISOString() });
         this.setPrice(r.team, { net: (P[r.team].net || 0) - 1 });
       });
+      await this.closeSaleListing(r.league, r.uid, r.team, 'retirat');
       return { ok: true, msg: `Venut a la lliga per ${got} M.` };
     }
     if (r.type === 'clause') {
@@ -273,6 +283,7 @@ export class Game {
         await b.add(`g_leagues/${r.league}/ledger`, { uid: r.uid, type: 'clàusula pagada', team: r.team, amount: -cl, other: ownerUid, at: this.now.toISOString() });
         await b.add(`g_leagues/${r.league}/ledger`, { uid: ownerUid, type: 'clàusula cobrada', team: r.team, amount: cl, other: r.uid, at: this.now.toISOString() });
       });
+      await this.closeSaleListing(r.league, ownerUid, r.team, 'retirat');
       this.note(ownerUid, 'clausules', 'T’han pagat una clàusula', `${me.alias || 'Algú'} s’ha endut el ${this.tname(r.team)} pagant la clàusula: cobres ${cl} M.`);
       return { ok: true, msg: `Clàusula pagada: ${cl} M.` };
     }
@@ -306,7 +317,7 @@ export class Game {
       const amount = r1(+O.amount);
       if (!(amount > 0) || buyer.cash < amount) return fail('Qui fa l’oferta no té prou diners.');
       if (!this.slotFree(L.mode, buyer, O.team)) return fail('Qui fa l’oferta no té lloc a la plantilla.');
-      const own = me.squad[O.team]; delete me.squad[O.team];
+      const own = me.squad[O.team]; delete me.squad[O.team]; await this.closeSaleListing(r.league, r.uid, O.team, 'retirat');
       buyer.squad[O.team] = { at: this.now.toISOString(), via: 'oferta', paid: amount, clause: amount, prot: this.protFrom() };
       me.cash = r1(me.cash + amount); buyer.cash = r1(buyer.cash - amount);
       await this.db.batch(async (b) => {
@@ -322,6 +333,17 @@ export class Game {
     return fail('Petició desconeguda.');
   }
 
+  /** Anunci al mercat d'un equip que un usuari ha posat en venda */
+  async saleListing(league, mem, team, ask) {
+    const m = madrid(this.now), cl = nextMarketClose(this.now);
+    await this.db.set(`g_leagues/${league}/listings/sale_${mem.id || mem.uid}_${team}_${m.date}`, { team, min: ask, seller: mem.id || mem.uid, sellerAlias: mem.alias || '', opens: madridIso(this.now), closes: cl, closesAt: madridToDate(cl), status: 'open' });
+  }
+  async closeSaleListing(league, uid, team, status) {
+    for (const li of await this.db.list(`g_leagues/${league}/listings`, (x) => x.seller === uid && x.team === team, ['status', '==', 'open'])) {
+      await this.db.set(`g_leagues/${league}/listings/${li.id}`, { status }, true);
+      for (const bd of await this.db.list(`g_leagues/${league}/bids`, () => true, ['listing', '==', li.id])) await this.db.del(`g_leagues/${league}/bids/${bd.id}`);
+    }
+  }
   async ownerOf(league, team) {
     for (const m of await this.db.list(`g_leagues/${league}/members`)) if (m.squad?.[team]) return m.id;
     return null;
@@ -390,6 +412,10 @@ export class Game {
     for (const L of leagues) for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
       let ch = false;
       for (const [t, own] of Object.entries(mem.squad)) if (own.sale && own.sale.day !== m.date && P[t]) { own.sale = { ...own.sale, offer: this.leagueOffer(L.id, t, P), day: m.date }; ch = true; }
+      for (const [t, own] of Object.entries(mem.squad)) if (own.sale && P[t]) {
+        const has = (await this.db.list(`g_leagues/${L.id}/listings`, (x) => x.seller === mem.id && x.team === t, ['status', '==', 'open'])).length;
+        if (!has) await this.saleListing(L.id, mem, t, own.sale.ask || r1(P[t].price));
+      }
       if (ch) await this.db.set(`g_leagues/${L.id}/members/${mem.id}`, mem);
     }
     await this.db.set('g_state/main', { market: m.date }, true);
@@ -404,7 +430,9 @@ export class Game {
       const mem = await this.db.get(`g_leagues/${L.id}/members/${bd.uid}`);
       // es pot quedar en negatiu com a molt el 20 % del valor de la plantilla (endeutament permés)
       const sqVal = mem ? Object.keys(mem.squad || {}).reduce((a, t) => a + (P[t]?.price || 0), 0) : 0;
-      if (!mem || mem.cash - bd.amount < -0.2 * sqVal - 1e-9 || !this.slotFree(L.mode, mem, li.team) || (await this.ownerOf(L.id, li.team))) continue;
+      if (li.seller && bd.uid === li.seller) continue;
+      const ow = await this.ownerOf(L.id, li.team);
+      if (!mem || mem.cash - bd.amount < -0.2 * sqVal - 1e-9 || !this.slotFree(L.mode, mem, li.team) || (li.seller ? ow !== li.seller : ow)) continue;
       winner = { bd, mem }; break;
     }
     await this.db.batch(async (b) => {
@@ -413,6 +441,12 @@ export class Game {
         mem.squad[li.team] = { at: this.now.toISOString(), via: 'mercat', paid: bd.amount, clause: bd.amount, prot: this.protFrom() };
         mem.cash = r1(mem.cash - bd.amount);
         await b.set(`g_leagues/${L.id}/members/${bd.uid}`, mem);
+        if (li.seller) { // l'equip era d'un altre usuari: cobra ell
+          const sel = await this.db.get(`g_leagues/${L.id}/members/${li.seller}`);
+          if (sel) { delete sel.squad[li.team]; sel.cash = r1(sel.cash + bd.amount); await b.set(`g_leagues/${L.id}/members/${li.seller}`, sel);
+            await b.add(`g_leagues/${L.id}/ledger`, { uid: li.seller, type: 'venda al mercat', team: li.team, amount: bd.amount, other: bd.uid, at: this.now.toISOString() });
+            this.note(li.seller, 'subhastes', 'Equip venut al mercat', `${mem.alias || 'Algú'} ha comprat el teu ${this.tname(li.team)} per ${bd.amount} M (${L.name}).`); }
+        }
         await b.add(`g_leagues/${L.id}/ledger`, { uid: bd.uid, type: 'compra al mercat', team: li.team, amount: -bd.amount, at: this.now.toISOString() });
         this.setPrice(li.team, { net: (P[li.team].net || 0) + 1 });
       }
