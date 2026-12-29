@@ -2688,13 +2688,21 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 .mvp-e{margin:0;font:600 13px var(--hd);color:rgba(255,255,255,.8)}
 .mvp-v{display:flex;gap:6px}.mvp-v select{flex:1;min-width:0;font:600 13.5px var(--hd);padding:9px 10px;border-radius:10px;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff}.mvp-v select option{color:#0b2545}
 .mvp-v button{font:800 13px var(--hd);padding:9px 14px;border:0;border-radius:10px;background:#fff;color:#0b2545;cursor:pointer}.mvp-v button:disabled{opacity:.6}
+/* fitxa: tot amb el color del club */
+#v-club .drb,#v-club .mvpc{background:linear-gradient(150deg,var(--kc),color-mix(in srgb,var(--kc) 65%,#000))!important}
+#v-club .drb .drb-b{color:var(--kc)}#v-club .mvp-r li.top{color:var(--kc)}#v-club .mvp-r li.top a,#v-club .mvp-r li.top b{color:var(--kc)}#v-club .mvp-r li.top small{color:color-mix(in srgb,var(--kc) 70%,#555)}#v-club .mvp-r li.top .mvp-n{background:var(--kc)}
+#v-club .cinfo .cis li,#v-club .cinfo .cis li:nth-child(n){background:linear-gradient(140deg,var(--kc),color-mix(in srgb,var(--kc) 70%,#000))}
+#v-club .cinfo .cis.weak li,#v-club .cinfo .cis.weak li:nth-child(n){background:#fff;border:1.5px solid color-mix(in srgb,var(--kc) 30%,#e3eaf2)!important;color:var(--ink)}
+#v-club .cinfo .cis.weak li b{color:var(--ink)}#v-club .cinfo .cis.weak li span{color:var(--mute)!important}#v-club .cinfo .cis.weak li em{background:color-mix(in srgb,var(--kc) 15%,#fff);color:var(--kc)}
+.cinfo .cis li em{width:46px!important;height:46px!important;line-height:1!important;font-size:19px!important;white-space:nowrap;align-items:center!important}.cinfo .cis li em small{display:inline!important;font-size:11px!important;align-self:flex-start;margin-top:12px}
+@media(prefers-color-scheme:dark){#v-club .cinfo .cis.weak li,#v-club .cinfo .cis.weak li:nth-child(n){background:#0f2238;color:#e8eef6}#v-club .cinfo .cis.weak li b{color:#fff}}
+.cinfo .cis li em{display:flex!important;align-items:center!important;justify-content:center}.cinfo .cis li em small{display:inline!important;margin:0 0 6px 1px!important;align-self:center!important}
 </style>
-<footer class="fo.cinfo .cis li em{display:flex!important;align-items:baseline;justify-content:center;padding-top:0;line-height:44px}.cinfo .cis li em small{margin-left:1px}
-ot" id="foot"></footer>
+<footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=cc117fd5"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=a6f113e1";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-d30224b97b.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=5f645556";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-cdd30dd893.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
