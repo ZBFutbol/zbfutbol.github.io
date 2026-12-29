@@ -2709,12 +2709,24 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 .mn td.bar{display:table-cell!important;vertical-align:middle;white-space:nowrap;min-width:150px}.mn td.bar span{display:inline-block;width:calc(100% - 52px);vertical-align:middle;margin-right:8px}.mn td.bar b,.mn td.bar small{display:inline-block;vertical-align:middle}
 .mn td.bar.sm{min-width:110px}.mn td.bar.sm span{width:calc(100% - 38px)}
 .fzhelp[open]{z-index:70}.fzhb{z-index:70!important}.fzhb::before{left:var(--ar,10px)!important}
+/* menú general del joc: dalt de tot, com a pestanyes (diferent del menú flotant de la lliga) */
+.fz-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;margin:10px 0 12px;border-bottom:2px solid var(--rule);overflow-x:auto;scrollbar-width:none}
+.fz-top::-webkit-scrollbar{display:none}
+.fz-top button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px 10px;border:0;background:none;color:var(--mute);font:700 12px var(--hd);cursor:pointer;position:relative;min-width:0}
+.fz-top button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fz-top button .fzi{width:20px;height:20px}
+.fz-top button[aria-selected=true]{color:var(--ink)}.fz-top button[aria-selected=true]::after{content:"";position:absolute;left:12%;right:12%;bottom:-2px;height:3px;border-radius:3px;background:#14c38e}
+.fz-top button[aria-selected=true] .fzi{color:#0e9f6e}
+@media(min-width:760px){.fz-top button{flex-direction:row;justify-content:center;gap:8px;font-size:13.5px;padding:12px 8px 14px}}
+@media(prefers-color-scheme:dark){.fz-top{border-color:#ffffff1f}.fz-top button[aria-selected=true]{color:#fff}}
+.fz-top .sh{display:none}@media(max-width:759px){.fz-top .lg{display:none}.fz-top .sh{display:block}.fz-top button{font-size:11.5px}}
+@media(max-width:759px){.fz-top button{font-size:11px;padding:8px 1px 10px}.fz-top button span{overflow:visible;text-overflow:clip}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=cc117fd5"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=dd99302e";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-c14042b273.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=9bc9bbd1";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-9e31ff4de6.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
