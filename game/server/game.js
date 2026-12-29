@@ -127,6 +127,7 @@ export class Game {
     if (r.type === 'tick') { await this.db.set(`g_requests/${id}`, { status: 'done', msg: '', doneAt: this.now.toISOString() }, true); if (this.pricesDirty) await this.savePrices(); await this.summaries(); await this.flushNotes(); return; }
     let res;
     try { res = await this.handle(r); } catch (e) { res = { ok: false, msg: String(e.message || e) }; }
+    try { if (r.league) await this.ensureSaleListings(r.league); } catch (e) { this.log('motor', String(e.message || e)); }
     await this.db.set(`g_requests/${id}`, { status: res.ok ? 'done' : 'error', msg: res.msg || '', doneAt: this.now.toISOString() }, true);
     this.log('petició', r.type, r.uid, res.ok ? 'ok' : res.msg);
     if (res.ok) { if (this.pricesDirty) await this.savePrices(); await this.summaries(); }
@@ -337,6 +338,14 @@ export class Game {
   async saleListing(league, mem, team, ask) {
     const m = madrid(this.now), cl = nextMarketClose(this.now);
     await this.db.set(`g_leagues/${league}/listings/sale_${mem.id || mem.uid}_${team}_${m.date}`, { team, min: ask, seller: mem.id || mem.uid, sellerAlias: mem.alias || '', opens: madridIso(this.now), closes: cl, closesAt: madridToDate(cl), status: 'open' });
+  }
+  /** Equips en venda que encara no tenen anunci al mercat (p. ex. posats en venda abans d'existir esta opció) */
+  async ensureSaleListings(league) {
+    const st = await this.state(); if (st.locked) return;
+    const P = await this.prices();
+    const open = await this.db.list(`g_leagues/${league}/listings`, () => true, ['status', '==', 'open']);
+    for (const mem of await this.db.list(`g_leagues/${league}/members`)) for (const [t, own] of Object.entries(mem.squad || {}))
+      if (own.sale && P[t] && !open.some((x) => x.seller === mem.id && x.team === t)) await this.saleListing(league, mem, t, own.sale.ask || r1(P[t].price));
   }
   async closeSaleListing(league, uid, team, status) {
     for (const li of await this.db.list(`g_leagues/${league}/listings`, (x) => x.seller === uid && x.team === team, ['status', '==', 'open'])) {
@@ -659,6 +668,7 @@ export class Game {
     await this.resetLeagues('v3');
     await this.retiredTeams();
     await this.processRequests();
+    try { for (const L of await this.db.list('g_leagues')) await this.ensureSaleListings(L.id); } catch (e) { this.log('motor', String(e.message || e)); }
     await this.lockRound();
     await this.scoreRound();
     await this.adjustRounds();

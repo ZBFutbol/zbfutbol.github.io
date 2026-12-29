@@ -2754,12 +2754,25 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 .fz-seller.me{background:#fff7e0;color:#92400e}
 .gp-pr{width:84px;height:28px;padding:0 8px;border-radius:8px;border:1px solid var(--rule);font:800 12.5px var(--hd);color:var(--ink);background:#fff}
 @media(prefers-color-scheme:dark){.fz-seller{background:#1e1b4b;color:#c7d2fe}.fz-seller.me{background:#3a2a00;color:#ffd34d}.gp-pr{background:#0f2238;color:#fff;border-color:#ffffff26}}
+/* editor de clàusula «pastilla» */
+.gp-c{display:grid!important;grid-template-columns:1fr auto;align-items:center;gap:8px 10px}
+.gp-pill{display:inline-flex;align-items:center;gap:4px;padding:4px;border-radius:999px;background:#fff;border:2px solid #dbe5ee;transition:border-color .15s,box-shadow .15s}
+.gp.up .gp-pill{border-color:#14c38e;box-shadow:0 0 0 4px rgba(20,195,142,.15)}.gp.dn .gp-pill{border-color:#f97316;box-shadow:0 0 0 4px rgba(249,115,22,.15)}
+.gp-pm{width:32px;height:32px;border-radius:50%;border:0;background:#eef3f8;color:var(--ink);font:900 18px/1 var(--hd);cursor:pointer;display:grid;place-items:center}
+.gp.up .gp-pm[data-gd="1"]{background:#14c38e;color:#fff}.gp.dn .gp-pm[data-gd="-1"]{background:#f97316;color:#fff}
+.gp-num{display:inline-flex;align-items:baseline;gap:2px;padding:0 4px}.gp-num input{width:58px;border:0;background:none;text-align:right;font:900 18px var(--hd);color:var(--ink);padding:0;-moz-appearance:textfield}
+.gp-num input::-webkit-outer-spin-button,.gp-num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}.gp-num input:focus{outline:none}
+.gp-num span{font:800 13px var(--hd);color:var(--mute)}
+.gp-out{grid-column:1/-1;display:flex;align-items:center;gap:8px}.gp-dl{flex:1;font:600 12.5px var(--hd);color:var(--mute)}.gp-dl b{color:var(--ink)}
+.gp.up .gp-dl b:first-child{color:#0e9f6e}.gp.dn .gp-dl b:first-child{color:#c2410c}
+.gp .gp-go{height:30px;border-radius:999px;padding:0 16px}.gp.dn .gp-go{background:#f97316}
+@media(prefers-color-scheme:dark){.gp-pill{background:#0f2238;border-color:#ffffff26}.gp-pm{background:#1b3150;color:#fff}.gp-num input{color:#fff}.gp-dl b{color:#fff}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=cc117fd5"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=8497b8b0";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-8e3ef5a8c4.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=f68597ae";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-9d721fc108.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
