@@ -77,6 +77,21 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/g_profiles/$(request.auth.uid));
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
+    // millor jugador de cada equip en cada partit: un vot per usuari, partit i equip
+    match /g_mvp/{id} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && id == request.resource.data.mk + '_' + request.resource.data.side + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['mk', 'side', 'team', 'p', 'uid', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.side in ['h', 'a']
+        && request.resource.data.mk is string && request.resource.data.mk.size() <= 80
+        && request.resource.data.team is string && request.resource.data.team.size() <= 40
+        && request.resource.data.p is string && request.resource.data.p.size() <= 40
+        && request.resource.data.at is string && request.resource.data.at.size() <= 40
+        && exists(/databases/$(database)/documents/g_profiles/$(request.auth.uid));
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
     // propostes de millora des de la web: tothom pot enviar, ningú pot llegir des de la web
     match /g_suggest/{id} {
       allow read, update, delete: if false;
