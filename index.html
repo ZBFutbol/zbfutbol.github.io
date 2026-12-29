@@ -2704,12 +2704,16 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 .jkbig{font:900 26px var(--hd);color:var(--tc);text-align:center;line-height:1}.jkbig small{font:800 12px var(--hd);color:var(--mute)}
 .jxt{margin:4px 0 6px}.jx .jkm{margin-top:8px}
 @media(max-width:760px){.jkbig{font-size:22px}}
+#v-cat section.pan:not(.box):has(>.fx,>.day) .fx .tc b{color:#fff!important}
+/* barres dins de taules: que la cel·la continue sent de taula (files alineades) */
+.mn td.bar{display:table-cell!important;vertical-align:middle;white-space:nowrap;min-width:150px}.mn td.bar span{display:inline-block;width:calc(100% - 52px);vertical-align:middle;margin-right:8px}.mn td.bar b,.mn td.bar small{display:inline-block;vertical-align:middle}
+.mn td.bar.sm{min-width:110px}.mn td.bar.sm span{width:calc(100% - 38px)}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=cc117fd5"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=0f674ac2";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-9f496ca883.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=1bb456ab";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-9f496ca883.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
