@@ -345,7 +345,10 @@ export class Game {
     const P = await this.prices();
     const open = await this.db.list(`g_leagues/${league}/listings`, () => true, ['status', '==', 'open']);
     for (const mem of await this.db.list(`g_leagues/${league}/members`)) for (const [t, own] of Object.entries(mem.squad || {}))
-      if (own.sale && P[t] && !open.some((x) => x.seller === mem.id && x.team === t)) await this.saleListing(league, mem, t, own.sale.ask || r1(P[t].price));
+      if (own.sale && own.sale.ask != null && P[t] && !open.some((x) => x.seller === mem.id && x.team === t)) await this.saleListing(league, mem, t, own.sale.ask);
+    // Només s'anuncien els equips posats en venda amb preu (opció nova); els antics només tenen l'oferta de la lliga
+    for (const li of open) if (li.seller) { const m = await this.db.get(`g_leagues/${league}/members/${li.seller}`); const o = m?.squad?.[li.team];
+      if (!o || !o.sale || o.sale.ask == null) await this.closeSaleListing(league, li.seller, li.team, 'retirat'); }
   }
   async closeSaleListing(league, uid, team, status) {
     for (const li of await this.db.list(`g_leagues/${league}/listings`, (x) => x.seller === uid && x.team === team, ['status', '==', 'open'])) {
@@ -421,9 +424,9 @@ export class Game {
     for (const L of leagues) for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
       let ch = false;
       for (const [t, own] of Object.entries(mem.squad)) if (own.sale && own.sale.day !== m.date && P[t]) { own.sale = { ...own.sale, offer: this.leagueOffer(L.id, t, P), day: m.date }; ch = true; }
-      for (const [t, own] of Object.entries(mem.squad)) if (own.sale && P[t]) {
+      for (const [t, own] of Object.entries(mem.squad)) if (own.sale && own.sale.ask != null && P[t]) {
         const has = (await this.db.list(`g_leagues/${L.id}/listings`, (x) => x.seller === mem.id && x.team === t, ['status', '==', 'open'])).length;
-        if (!has) await this.saleListing(L.id, mem, t, own.sale.ask || r1(P[t].price));
+        if (!has) await this.saleListing(L.id, mem, t, own.sale.ask);
       }
       if (ch) await this.db.set(`g_leagues/${L.id}/members/${mem.id}`, mem);
     }
