@@ -2608,12 +2608,12 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 .fz-onsale{display:inline-flex;align-items:center;gap:6px;margin:4px 0 6px;padding:5px 11px 5px 8px;border-radius:999px;background:#f2a628;color:#3a2600;font:800 12.5px var(--hd);white-space:nowrap}
 .fz-onsale b{font-weight:900}.fz-onsale svg{width:15px;height:15px;fill:none;stroke:#3a2600;stroke-width:2.4;stroke-linejoin:round}
 .fz-busy{display:inline-block;margin:4px 0 6px 6px;font:700 12px var(--hd);color:var(--mute)}
-.jdays{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin-top:16px}
+.jdays{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:16px}
 .jdays button{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:10px 10px 9px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.06);color:#cfe0f0;cursor:pointer;text-align:left;font-family:var(--hd);min-width:0}
 .jdays button b{font:900 13px var(--hd);text-transform:uppercase;color:#fff;letter-spacing:.02em}.jdays button small{font:600 11px/1.25 var(--hd);color:#9fb6cf}
 .jdays button[aria-selected=true]{background:linear-gradient(140deg,#1ee08f,#10b9a6);border-color:transparent}.jdays button[aria-selected=true] b{color:#05231a}.jdays button[aria-selected=true] small{color:#0a3b2c}
 .jdays button.hui{box-shadow:inset 0 0 0 2px #ffd34d}.jdays button i{position:absolute;top:-7px;right:8px;font:800 9.5px var(--hd);font-style:normal;text-transform:uppercase;padding:2px 6px;border-radius:999px;background:#ffd34d;color:#3a2a00}
-@media(max-width:760px){.jdays{grid-template-columns:repeat(3,1fr)}.jdays button{padding:9px 9px 8px}.jdays button small{font-size:10.5px}}
+@media(max-width:760px){.jdays{gap:5px}.jdays button{padding:9px 6px 8px;align-items:center;text-align:center;border-radius:12px}.jdays button b{font-size:10.5px;letter-spacing:0}.jdays button small{font-size:9.5px}.jdays button i{right:50%;transform:translateX(50%);font-size:8.5px}}
 .jkm{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-top:10px}
 .jkc{display:flex;flex-direction:column;gap:8px;padding:14px;border-radius:16px;background:#fff;border:1px solid var(--rule);border-top:4px solid var(--tc);text-decoration:none;color:var(--ink)}
 .jkt{font:900 11.5px var(--hd);text-transform:uppercase;letter-spacing:.05em;color:var(--tc)}
@@ -2631,12 +2631,15 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 @media(prefers-color-scheme:dark){.jkc,.jdg{background:#0f2238;border-color:#ffffff1f;color:#e8eef6}.drb-v select{background:#0b1a2c;border-color:#ffffff26;color:#fff}}
 @media(max-width:760px){.jkm{grid-template-columns:1fr 1fr;gap:8px}.jkc{padding:10px 8px;gap:6px;border-radius:14px}.jkt{font-size:10px;text-align:center}.jkv{gap:4px}.jkv img,.jkv .cr{width:30px;height:30px}.jkv b{font-size:11px}.jkv small{font-size:10px}.jkv em{font-size:10.5px}.jkd{font-size:10.5px}}
 .jkv em.sc{font:900 17px var(--hd);color:var(--ink)}
+#v-jornada>.zfeat.jfeat{margin:14px 0;background:linear-gradient(160deg,#0b2545,#12365e)!important;border:1px solid #ffffff1a!important;border-top:4px solid var(--tc)!important;color:#fff!important;box-shadow:0 14px 30px -18px rgba(11,37,69,.6)}
+#v-jornada>.zfeat.jfeat .zft b,#v-jornada>.zfeat.jfeat .jft{color:#fff!important}#v-jornada>.zfeat.jfeat .zfd{color:#b9cbe0!important}#v-jornada>.zfeat.jfeat .zfv{color:#2fe39a!important}
+.jdays .dsh{display:none}@media(max-width:760px){.jdays .dlg{display:none}.jdays .dsh{display:inline}.jdays button b{font-size:13px}.jdays button small{font-size:10.5px}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=cc117fd5"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=6f59afa0";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-0289ba12e4.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=2b7ee042";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-59ec20526f.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
