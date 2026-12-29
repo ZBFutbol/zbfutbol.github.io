@@ -10,7 +10,7 @@ self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== location.origin) return; // Firebase, Google i altres: directe
   // Fitxers amb empremta al nom (d/a-xxxx.bin): no canvien mai, es poden servir de la còpia
-  if (/\/d\/[ax]-[0-9a-f]+\.bin$/.test(u.pathname)) {
+  if (/\/d\/[ax]-[0-9a-f]+\.bin$/.test(u.pathname) || /^\/fonts\/.+\.woff2$/.test(u.pathname)) {
     e.respondWith(caches.open(C).then(async (c) => (await c.match(e.request)) || fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; })));
     return;
   }
