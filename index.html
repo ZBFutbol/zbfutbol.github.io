@@ -150,6 +150,25 @@ a{color:inherit}button{font:inherit;color:inherit}
 .jcr .jsc .cr,.jcr .jsc img{width:30px;height:30px;object-fit:contain}
 .jst .jrc{width:30px;height:42px;border-radius:4px;background:#e11d48;box-shadow:0 4px 10px #0006;transform:rotate(-8deg)}.jst .jrc.y{background:#facc15;transform:rotate(10deg);margin-left:-22px}
 </style>
+<style>
+#zbck{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;width:min(560px,calc(100% - 24px));box-sizing:border-box;padding:16px 16px 14px;border-radius:20px;background:rgba(11,37,69,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.35);font:500 13.5px/1.45 Montserrat,system-ui,sans-serif}
+#zbck b{display:block;font-size:15px;margin-bottom:4px}#zbck p{margin:0 0 12px;color:#cfe0f0}#zbck a{color:#7fe8bd}
+#zbck .zbck-b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#zbck button{font:800 13px Montserrat,system-ui,sans-serif;padding:11px 6px;border-radius:12px;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff}
+#zbck button:focus-visible{outline:2px solid #7fe8bd;outline-offset:2px}
+@media(max-width:340px){#zbck .zbck-b{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){var K="zb_galetes";function v(){try{return localStorage.getItem(K)}catch(e){return "x"}}
+function es(){try{return localStorage.getItem("lang")==="es"}catch(e){return false}}
+function show(){if(document.getElementById("zbck"))return;var E=es(),d=document.createElement("div");d.id="zbck";d.setAttribute("role","dialog");d.setAttribute("aria-label",E?"Cookies":"Galetes");
+d.innerHTML=E?'<b>Cookies</b><p>ZB usa solo las cookies mínimas para funcionar (idioma, sesión del juego, uso sin conexión). Si algún día hay otras, como de publicidad, solo se usarán si las aceptas. <a href="/galetes.html">Más información</a></p><div class="zbck-b"><button data-c="rebutjades">Rechazar</button><button data-c="minimes">Solo mínimas</button><button data-c="totes">Aceptar todas</button></div>'
+:'<b>Galetes</b><p>ZB fa servir només les galetes mínimes per a funcionar (idioma, sessió del joc, ús sense connexió). Si algun dia n\'hi ha d\'altres, com de publicitat, només es faran servir si les acceptes. <a href="/galetes.html">Més informació</a></p><div class="zbck-b"><button data-c="rebutjades">Rebutjar</button><button data-c="minimes">Només mínimes</button><button data-c="totes">Acceptar totes</button></div>';
+d.querySelectorAll("button").forEach(function(b){b.onclick=function(){try{localStorage.setItem(K,b.getAttribute("data-c")+"|"+new Date().toISOString().slice(0,10))}catch(e){}d.remove()}});document.body.appendChild(d)}
+window.zbGaletes=function(){try{localStorage.removeItem(K)}catch(e){}show()};
+window.zbGaletesOk=function(){var x=v()||"";return x.indexOf("totes")===0};
+function go(){if(!v())show()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
+</script>
 </head>
 <body>
 
@@ -2575,6 +2594,6 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=2c2b052a"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=399a7820";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-6ecaf13c50.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=27343675";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-6ecaf13c50.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>

@@ -9,7 +9,26 @@ body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,-
 main{max-width:720px;margin:0 auto;padding:32px 20px 64px}h1{font-size:30px;line-height:1.2;margin:8px 0 6px}h2{font-size:19px;margin:28px 0 6px}
 p,li{color:var(--ink)}small,.m{color:var(--mute)}a{color:var(--acc)}
 table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}th,td{border-bottom:1px solid rgba(127,127,127,.25);padding:8px 6px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
-</style></head><body><main>
+</style><style>
+#zbck{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;width:min(560px,calc(100% - 24px));box-sizing:border-box;padding:16px 16px 14px;border-radius:20px;background:rgba(11,37,69,.94);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.35);font:500 13.5px/1.45 Montserrat,system-ui,sans-serif}
+#zbck b{display:block;font-size:15px;margin-bottom:4px}#zbck p{margin:0 0 12px;color:#cfe0f0}#zbck a{color:#7fe8bd}
+#zbck .zbck-b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#zbck button{font:800 13px Montserrat,system-ui,sans-serif;padding:11px 6px;border-radius:12px;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff}
+#zbck button:focus-visible{outline:2px solid #7fe8bd;outline-offset:2px}
+@media(max-width:340px){#zbck .zbck-b{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){var K="zb_galetes";function v(){try{return localStorage.getItem(K)}catch(e){return "x"}}
+function es(){try{return localStorage.getItem("lang")==="es"}catch(e){return false}}
+function show(){if(document.getElementById("zbck"))return;var E=es(),d=document.createElement("div");d.id="zbck";d.setAttribute("role","dialog");d.setAttribute("aria-label",E?"Cookies":"Galetes");
+d.innerHTML=E?'<b>Cookies</b><p>ZB usa solo las cookies mínimas para funcionar (idioma, sesión del juego, uso sin conexión). Si algún día hay otras, como de publicidad, solo se usarán si las aceptas. <a href="/galetes.html">Más información</a></p><div class="zbck-b"><button data-c="rebutjades">Rechazar</button><button data-c="minimes">Solo mínimas</button><button data-c="totes">Aceptar todas</button></div>'
+:'<b>Galetes</b><p>ZB fa servir només les galetes mínimes per a funcionar (idioma, sessió del joc, ús sense connexió). Si algun dia n\'hi ha d\'altres, com de publicitat, només es faran servir si les acceptes. <a href="/galetes.html">Més informació</a></p><div class="zbck-b"><button data-c="rebutjades">Rebutjar</button><button data-c="minimes">Només mínimes</button><button data-c="totes">Acceptar totes</button></div>';
+d.querySelectorAll("button").forEach(function(b){b.onclick=function(){try{localStorage.setItem(K,b.getAttribute("data-c")+"|"+new Date().toISOString().slice(0,10))}catch(e){}d.remove()}});document.body.appendChild(d)}
+window.zbGaletes=function(){try{localStorage.removeItem(K)}catch(e){}show()};
+window.zbGaletesOk=function(){var x=v()||"";return x.indexOf("totes")===0};
+function go(){if(!v())show()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
+</script>
+</head><body><main>
 <p><a href="./">← ZB</a></p>
 <h1>Política de galetes de ZB</h1>
 <p class="m">Darrera actualització: 29 de desembre de 2026</p>
@@ -23,6 +42,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}th,td{bord
 <tr><th>Nom</th><th>Qui la posa</th><th>Per a què</th><th>Durada</th></tr>
 <tr><td>lang</td><td>ZB</td><td>Recordar l'idioma que has triat (valencià o castellà).</td><td>Fins que l'esborres</td></tr>
 <tr><td>zb_lastL</td><td>ZB</td><td>Recordar l'última lliga del joc que has obert.</td><td>Fins que l'esborres</td></tr>
+<tr><td>zb_galetes</td><td>ZB</td><td>Guardar la teua elecció sobre les galetes (rebutjades, mínimes o totes) i la data.</td><td>Fins que l'esborres</td></tr>
 <tr><td>zb_noins</td><td>ZB</td><td>Recordar que no vols veure l'avís per a instal·lar la web al mòbil.</td><td>Fins que l'esborres</td></tr>
 <tr><td>Memòria cau de la web (service worker)</td><td>ZB</td><td>Guardar la web perquè s'òbriga més ràpid i funcione sense connexió.</td><td>Fins que l'esborres</td></tr>
 <tr><td>Sessió del joc (firebase:authUser i semblants)</td><td>Google Firebase</td><td>Mantindre la sessió oberta si entres al joc amb el teu compte de Google.</td><td>Fins que tanques la sessió</td></tr>
@@ -39,6 +59,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}th,td{bord
 <li><b>Triar</b> quines vols.</li>
 </ul>
 <p>Els anuncis portaran sempre l'etiqueta «Publicitat» i no es barrejaran amb les notícies ni amb els continguts de ZB.</p>
+<p><button type="button" onclick="zbGaletes()" style="font:800 14px Montserrat,system-ui,sans-serif;padding:10px 16px;border-radius:12px;border:0;background:#0b2545;color:#fff;cursor:pointer">Canviar la meua elecció de galetes</button></p>
 <p>No caldrà acceptar res per a fer servir la web: si les rebutges, o si tanques l'avís sense triar, no es farà servir cap galeta que no siga necessària. Podràs canviar la teua elecció en qualsevol moment des de l'enllaç «Galetes» del peu de la web, i retirar el consentiment serà tan fàcil com donar-lo.</p>
 
 <h2>4. Com controlar-les o esborrar-les</h2>
