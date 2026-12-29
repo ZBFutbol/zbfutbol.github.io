@@ -63,6 +63,20 @@ service cloud.firestore {
         && request.resource.data.fav is string && request.resource.data.fav.size() <= 40;
       allow delete: if false;
     }
+    // derbis: cada usuari del joc vota el rival directe d'un equip (un vot per equip i usuari)
+    match /g_derby/{id} {
+      allow read: if true;
+      allow create, update: if signedIn()
+        && id == request.resource.data.team + '_' + request.auth.uid
+        && request.resource.data.keys().hasOnly(['team', 'rival', 'uid', 'at'])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.team is string && request.resource.data.team.size() <= 40
+        && request.resource.data.rival is string && request.resource.data.rival.size() <= 40
+        && request.resource.data.rival != request.resource.data.team
+        && request.resource.data.at is string && request.resource.data.at.size() <= 40
+        && exists(/databases/$(database)/documents/g_profiles/$(request.auth.uid));
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
     // propostes de millora des de la web: tothom pot enviar, ningú pot llegir des de la web
     match /g_suggest/{id} {
       allow read, update, delete: if false;
