@@ -63,6 +63,15 @@ service cloud.firestore {
         && request.resource.data.fav is string && request.resource.data.fav.size() <= 40;
       allow delete: if false;
     }
+    // propostes de millora des de la web: tothom pot enviar, ningú pot llegir des de la web
+    match /g_suggest/{id} {
+      allow read, update, delete: if false;
+      allow create: if request.resource.data.keys().hasOnly(['text', 'contact', 'at', 'lang'])
+        && request.resource.data.text is string && request.resource.data.text.size() >= 5 && request.resource.data.text.size() <= 2000
+        && request.resource.data.contact is string && request.resource.data.contact.size() <= 120
+        && request.resource.data.at == request.time
+        && request.resource.data.lang in ['va', 'es'];
+    }
     match /g_requests/{id} {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
