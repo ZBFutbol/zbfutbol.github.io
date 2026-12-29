@@ -3,7 +3,7 @@
 // Totes les operacions són idempotents: si una execució falla, la següent ho reprén.
 import { sendAll, ensureKeys } from './push.js';
 import { withConfig } from '../lib/config.js';
-import { initialPrice, roundPriceUpdate, demandPriceUpdate, clauseOf, shieldCost } from '../lib/pricing.js';
+import { initialPrice, roundPriceUpdate, demandPriceUpdate, clauseOf, clauseOfOwn, shieldCost } from '../lib/pricing.js';
 
 export const CFG = withConfig({});
 export const MODES = {
@@ -54,6 +54,9 @@ function rngFrom(str) { let h = 2166136261; for (const c of str) h = Math.imul(h
 export class Game {
   note(uid, kind, title, body, url) { (this.notes ||= []).push({ uid, kind, title, body, url }); }
   tname(id) { return this.teams[id]?.name || id; }
+  /** Fins quan no es pot clausular un equip: 5 dies després de fitxar-lo (els equips inicials no en tenen) */
+  protFrom() { return new Date(this.now.getTime() + CFG.economy.clauseProtectionDays * 864e5).toISOString(); }
+  protUntil(own) { return own?.prot || (own?.at && own.via && own.via !== 'inicial' ? new Date(Date.parse(own.at) + CFG.economy.clauseProtectionDays * 864e5).toISOString() : ''); }
   async aliasOf(L, uid) { const m = await this.db.get(`g_leagues/${L}/members/${uid}`); return m?.alias || 'Algú'; }
   async flushNotes() { const n = this.notes || []; this.notes = []; try { await sendAll(this.db, n, this.log); } catch (e) { this.log('push', String(e.message || e)); } }
 
@@ -254,15 +257,15 @@ export class Game {
       if (!ownerUid || ownerUid === r.uid) return fail('Este equip no és d’un altre usuari.');
       const other = await this.db.get(`g_leagues/${r.league}/members/${ownerUid}`);
       const own = other.squad[r.team];
-      if (own.prot && own.prot > this.now.toISOString()) return fail('Este equip està protegit després d’una clàusula recent.');
+      if (this.protUntil(own) > this.now.toISOString()) return fail('Este equip s’acaba de fitxar i està protegit uns dies: encara no es pot clausular.');
       const week = this.currentWeek()?.id || madrid(this.now).date;
       if ((me.clauses?.[week] || 0) >= CFG.economy.clausesPerRound) return fail('Ja has pagat una clàusula esta jornada.');
-      const cl = clauseOf(P[r.team].price, own.shield || 0, CFG.economy);
+      const cl = clauseOfOwn(own, P[r.team].price);
       if (me.cash < cl) return fail(`No tens prou diners: la clàusula és de ${cl} M.`);
       if (!this.slotFree(L.mode, me, r.team)) return fail('No tens lloc a la plantilla per a esta categoria. Ven un equip abans.');
       delete other.squad[r.team];
       other.cash = r1(other.cash + cl); me.cash = r1(me.cash - cl);
-      me.squad[r.team] = { at: this.now.toISOString(), via: 'clàusula', paid: cl, prot: new Date(this.now.getTime() + CFG.economy.clauseProtectionDays * 864e5).toISOString() };
+      me.squad[r.team] = { at: this.now.toISOString(), via: 'clàusula', paid: cl, clause: cl, prot: this.protFrom() };
       me.clauses = { ...(me.clauses || {}), [week]: (me.clauses?.[week] || 0) + 1 };
       await this.db.batch(async (b) => {
         await b.set(`g_leagues/${r.league}/members/${r.uid}`, me);
@@ -275,15 +278,17 @@ export class Game {
     }
     if (r.type === 'shield') {
       const own = me.squad[r.team]; if (!own) return fail('Este equip no és teu.');
-      const cur = clauseOf(P[r.team].price, own.shield || 0, CFG.economy), to = r1(+r.to);
+      const cur = clauseOfOwn(own, P[r.team].price);
+      // es pot enviar el que vols invertir (pay) o la clàusula nova (to): cada 1 M invertit puja la clàusula 1/shieldCostRate M (2 M)
+      const pay = r.pay != null ? r1(+r.pay) : null, to = pay != null ? r1(cur + pay / CFG.economy.shieldCostRate) : r1(+r.to);
       if (!(to > cur)) return fail(`La clàusula nova ha de ser més alta que l’actual (${cur} M).`);
-      const cost = shieldCost(cur, to, CFG.economy); if (me.cash < cost) return fail(`Blindar costa ${cost} M i no tens prou diners.`);
-      own.shield = to; me.cash = r1(me.cash - cost);
+      const cost = pay != null ? pay : shieldCost(cur, to, CFG.economy); if (!(cost > 0)) return fail('Has d’invertir alguna cosa.'); if (me.cash < cost) return fail(`Pujar la clàusula costa ${cost} M i no tens prou diners.`);
+      own.clause = to; own.shield = to; me.cash = r1(me.cash - cost);
       await this.db.batch(async (b) => {
         await b.set(`g_leagues/${r.league}/members/${r.uid}`, me);
         await b.add(`g_leagues/${r.league}/ledger`, { uid: r.uid, type: 'blindatge', team: r.team, amount: -cost, at: this.now.toISOString() });
       });
-      return { ok: true, msg: `Clàusula pujada a ${to} M per ${cost} M.` };
+      return { ok: true, msg: `Clàusula pujada de ${cur} M a ${to} M per ${cost} M.` };
     }
     if (r.type === 'offerAccept' || r.type === 'offerReject') {
       const O = await this.db.get(`g_leagues/${r.league}/offers/${r.offer}`);
@@ -295,7 +300,7 @@ export class Game {
       if (!(amount > 0) || buyer.cash < amount) return fail('Qui fa l’oferta no té prou diners.');
       if (!this.slotFree(L.mode, buyer, O.team)) return fail('Qui fa l’oferta no té lloc a la plantilla.');
       const own = me.squad[O.team]; delete me.squad[O.team];
-      buyer.squad[O.team] = { at: this.now.toISOString(), via: 'oferta', paid: amount, shield: own.shield || 0 };
+      buyer.squad[O.team] = { at: this.now.toISOString(), via: 'oferta', paid: amount, clause: amount, prot: this.protFrom() };
       me.cash = r1(me.cash + amount); buyer.cash = r1(buyer.cash - amount);
       await this.db.batch(async (b) => {
         await b.set(`g_leagues/${r.league}/members/${r.uid}`, me);
@@ -340,7 +345,7 @@ export class Game {
       const v = pick.reduce((a, id) => a + P[id].price, 0);
       if (!best || Math.abs(v - target) < Math.abs(best.v - target)) best = { pick, v };
     }
-    const squad = Object.fromEntries(best.pick.map((id) => [id, { at: this.now.toISOString(), via: 'inicial', paid: P[id].price }]));
+    const squad = Object.fromEntries(best.pick.map((id) => [id, { at: this.now.toISOString(), via: 'inicial', paid: P[id].price, clause: P[id].price }]));
     await this.db.batch(async (b) => {
       await b.set(`g_leagues/${leagueId}/members/${uid}`, { uid, alias: prof.alias, zone: prof.zone, fav: prof.fav, cash: CFG.economy.startCash, squad, pts: 0, rounds: {}, locked: {}, clauses: {}, joined: this.now.toISOString() });
       await b.set(`g_leagues/${leagueId}`, { members: [...L.members, uid] }, true);
@@ -398,7 +403,7 @@ export class Game {
     await this.db.batch(async (b) => {
       if (winner) {
         const { bd, mem } = winner;
-        mem.squad[li.team] = { at: this.now.toISOString(), via: 'mercat', paid: bd.amount };
+        mem.squad[li.team] = { at: this.now.toISOString(), via: 'mercat', paid: bd.amount, clause: bd.amount, prot: this.protFrom() };
         mem.cash = r1(mem.cash - bd.amount);
         await b.set(`g_leagues/${L.id}/members/${bd.uid}`, mem);
         await b.add(`g_leagues/${L.id}/ledger`, { uid: bd.uid, type: 'compra al mercat', team: li.team, amount: -bd.amount, at: this.now.toISOString() });

@@ -57,6 +57,12 @@ export function clauseOf(value, shieldedClause = 0, e = DEFAULT_CONFIG.economy) 
   return +Math.max(value * e.clauseMultiplier, shieldedClause).toFixed(2);
 }
 
+/** Clàusula d'un equip fitxat: el que es va pagar per ell (o més, si l'han pujada). No depén del valor de mercat. */
+export function clauseOfOwn(own, value) {
+  if (own && own.clause != null) return +(+own.clause).toFixed(2);
+  return +Math.max(own?.shield || 0, own?.paid ?? value).toFixed(2);
+}
+
 /** Cost de pujar la clàusula de `from` a `to` (diners que ixen de l'economia). */
 export function shieldCost(from, to, e = DEFAULT_CONFIG.economy) {
   return +(Math.max(0, to - from) * e.shieldCostRate).toFixed(2);

@@ -65,7 +65,7 @@ assert.ok((await mem('u3')).squad[target]);
 // blindatge i oferta
 const mine = Object.keys((await mem('u1')).squad)[0];
 await req('r12', { uid: 'u1', type: 'shield', league: L.id, team: mine, to: 9999 });
-await req('r13', { uid: 'u1', type: 'shield', league: L.id, team: mine, to: (await db.get('g_state/prices')).teams[mine].price * 2.5 + 4 });
+await req('r13', { uid: 'u1', type: 'shield', league: L.id, team: mine, pay: 2 });
 await db.set(`g_leagues/${L.id}/offers/o1`, { team: mine, from: 'u2', to: 'u1', amount: 5, status: 'open' });
 await req('r14a', { uid: 'u2', type: 'sell', to: 'on', league: L.id, team: Object.keys((await mem('u2')).squad)[0] });
 await req('r14', { uid: 'u2', type: 'sell', to: 'accept', league: L.id, team: Object.keys((await mem('u2')).squad)[0] });

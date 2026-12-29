@@ -37,9 +37,9 @@ export const DEFAULT_CONFIG = Object.freeze({
     startCash: 50,
     incomePerPoint: 0.1,              // 100.000 € per punt
     clauseMultiplier: 2,
-    clauseProtectionDays: 7,          // no es pot tornar a clausular durant 7 dies
+    clauseProtectionDays: 5,          // després de fitxar un equip, ningú el pot clausular durant 5 dies
     clausesPerRound: 1,               // màxim de clàusules per usuari i jornada
-    shieldCostRate: 0.5,              // proposta: pagar 0,5 M per cada 1 M que puja la clàusula
+    shieldCostRate: 0.5,              // pagar 0,5 M per cada 1 M que puja la clàusula (inverteixes 2 M → +4 M)
     leagueOfferRange: 0.10,           // venda a la lliga: oferta diària entre −10 % i +10 % del valor
     captainMultiplier: 2,             // el capità puntua el doble
     blockBonus: 5,                    // bonus de bloc
