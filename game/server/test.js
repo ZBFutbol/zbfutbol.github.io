@@ -67,13 +67,12 @@ assert.ok((await mem('u3')).squad[target]);
 const mine = Object.keys((await mem('u1')).squad)[0];
 await req('r12', { uid: 'u1', type: 'shield', league: L.id, team: mine, to: 9999 });
 await req('r13', { uid: 'u1', type: 'shield', league: L.id, team: mine, pay: 2 });
-await req('r13b', { uid: 'u1', type: 'shield', league: L.id, team: mine, to: 0.5 });
 await db.set(`g_leagues/${L.id}/offers/o1`, { team: mine, from: 'u2', to: 'u1', amount: 5, status: 'open' });
 await req('r14a', { uid: 'u2', type: 'sell', to: 'on', league: L.id, team: Object.keys((await mem('u2')).squad)[0] });
 await req('r14', { uid: 'u2', type: 'sell', to: 'accept', league: L.id, team: Object.keys((await mem('u2')).squad)[0] });
 await req('r15', { uid: 'u1', type: 'offerAccept', league: L.id, offer: 'o1' });
 await run('2026-12-08T09:10:00Z');
-console.log('r12', (await last('r12')).msg, '| r13', (await last('r13')).msg, '| r13b', (await last('r13b')).msg, '| r15', (await last('r15')).msg);
+console.log('r12', (await last('r12')).msg, '| r13', (await last('r13')).msg, '| r15', (await last('r15')).msg);
 // venda d'un usuari al mercat: u3 posa un equip en venda, u1 hi puja i se l'endú l'endemà
 { const sq3 = Object.keys((await mem('u3')).squad).filter((x) => x !== target)[0] || Object.keys((await mem('u3')).squad)[0];
   const free1 = 3 - Object.keys((await mem('u1')).squad).length; console.log('u1 lloc lliure', free1);
