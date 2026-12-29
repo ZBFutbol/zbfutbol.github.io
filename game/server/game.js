@@ -281,7 +281,14 @@ export class Game {
       const cur = clauseOfOwn(own, P[r.team].price);
       // es pot enviar el que vols invertir (pay) o la clàusula nova (to): cada 1 M invertit puja la clàusula 1/shieldCostRate M (2 M)
       const pay = r.pay != null ? r1(+r.pay) : null, to = pay != null ? r1(cur + pay / CFG.economy.shieldCostRate) : r1(+r.to);
-      if (!(to > cur)) return fail(`La clàusula nova ha de ser més alta que l’actual (${cur} M).`);
+      if (pay == null && to < cur) { // baixar la clàusula: gratis, però no per davall del valor de mercat (ni es torna el que s'havia invertit)
+        const min = r1(Math.min(cur, P[r.team].price));
+        if (!(to >= min)) return fail(`La clàusula no pot baixar de ${min} M (el valor de mercat de l’equip).`);
+        own.clause = to; own.shield = to;
+        await this.db.set(`g_leagues/${r.league}/members/${r.uid}`, me);
+        return { ok: true, msg: `Clàusula baixada de ${cur} M a ${to} M.` };
+      }
+      if (!(to > cur)) return fail(`La clàusula nova ha de ser diferent de l’actual (${cur} M).`);
       const cost = pay != null ? pay : shieldCost(cur, to, CFG.economy); if (!(cost > 0)) return fail('Has d’invertir alguna cosa.'); if (me.cash < cost) return fail(`Pujar la clàusula costa ${cost} M i no tens prou diners.`);
       own.clause = to; own.shield = to; me.cash = r1(me.cash - cost);
       await this.db.batch(async (b) => {
