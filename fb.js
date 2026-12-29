@@ -1,6 +1,6 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {getFirestore,collection,onSnapshot,doc,writeBatch,setDoc,addDoc,deleteDoc,updateDoc,query,where} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {getFirestore,collection,onSnapshot,doc,writeBatch,setDoc,addDoc,deleteDoc,updateDoc,query,where,serverTimestamp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCWBnGbkzM3oVwdsbMhvFlLf4U8y8A7_mw",authDomain:"zbfutbol.firebaseapp.com",projectId:"zbfutbol",storageBucket:"zbfutbol.firebasestorage.app",messagingSenderId:"58641354010",appId:"1:58641354010:web:e3d547c7810926548cb0a3"});
 const auth=getAuth(app),fs=getFirestore(app);
 const snapDoc=s=>s.exists()?{id:s.id,...s.data()}:null;
@@ -21,5 +21,6 @@ window.ZBFB={
   profile:async(uid,data)=>{const b=writeBatch(fs);b.set(doc(fs,"g_profiles",uid),data);b.set(doc(fs,"g_aliases",data.key),{uid});await b.commit()},
   patch:(path,data)=>updateDoc(doc(fs,path),data),
   del:(path)=>deleteDoc(doc(fs,path)),
+  suggest:(text,contact,lang)=>addDoc(collection(fs,"g_suggest"),{text,contact,lang,at:serverTimestamp()}),
 };
 window.dispatchEvent(new Event("zbfb"));
