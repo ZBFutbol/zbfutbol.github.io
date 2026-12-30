@@ -82,6 +82,7 @@ export const V2 = Object.freeze({
   win: [3, 4], draw: [1, 2],                 // [casa, fora]
   lossSmall: -1, lossBig: -3, lossBigFrom: 3, // perdre per 1-2: −1; per 3 o més: −3
   goalFor: 1, goalAgainst: -1,
+  goalCap: 7,                                 // a partir de 7 gols (marcats o encaixats) ja no compten més: les golejades no desequilibren grups
   top: 5, topWin: 3, topDraw: 1, topLoss1: 1, // contra els 5 primers
   noCards: 2, perTwoYellows: -1, red: -3,
   gk: { cleanSheet: 4, concede2: -2 },
@@ -101,7 +102,7 @@ export function scoreTeamMatchV2(m, c = V2) {
   const gf = m.goalsFor, ga = m.goalsAgainst, diff = gf - ga, y = m.yellows || 0, r = m.reds || 0, hi = m.home ? 0 : 1;
   let base = 0;
   if (diff > 0) base += c.win[hi]; else if (diff === 0) base += c.draw[hi]; else base += -diff >= c.lossBigFrom ? c.lossBig : c.lossSmall;
-  base += gf * c.goalFor + ga * c.goalAgainst;
+  base += Math.min(gf, c.goalCap ?? Infinity) * c.goalFor + Math.min(ga, c.goalCap ?? Infinity) * c.goalAgainst;
   if (m.oppRank && m.oppRank <= c.top) base += diff > 0 ? c.topWin : diff === 0 ? c.topDraw : diff === -1 ? c.topLoss1 : 0;
   base += (y === 0 && r === 0 ? c.noCards : 0) + Math.floor(y / 2) * c.perTwoYellows + r * c.red;
   const por = (ga === 0 ? c.gk.cleanSheet : 0) + (ga >= 2 ? c.gk.concede2 : 0);
