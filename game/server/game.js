@@ -224,7 +224,7 @@ export class Game {
       const mode = MODES[r.mode] ? r.mode : 'tercera';
       const pub = await this.db.list('g_leagues', (l) => l.pub === true && l.zone === prof.zone && l.mode === mode);
       if (pub.some((l) => l.members.includes(r.uid))) return fail('Ja estàs en una lliga pública d’este mode a la teua zona.');
-      let L = pub.filter((l) => l.members.length < l.max).sort((a, b) => b.members.length - a.members.length || a.created.localeCompare(b.created))[0];
+      let L = pub.filter((l) => l.members.length < l.max && !(l.left || []).includes(r.uid)).sort((a, b) => b.members.length - a.members.length || a.created.localeCompare(b.created))[0];
       if (!L) {
         const ZN = { castello: 'Castelló', valencia: 'València', alacant: 'Alacant' }, n = pub.length + 1;
         let code; do { code = Array.from({ length: 8 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[crypto.randomInt(32)]).join(''); } while (await this.db.get(`g_codes/${code}`));
@@ -244,9 +244,31 @@ export class Game {
       const L = cd ? await this.db.get(`g_leagues/${cd.league}`).then((x) => x && { id: cd.league, ...x }) : null;
       if (!L) { await this.rateHit(r.uid, 'bad', 10); return fail('No hi ha cap lliga amb eixe codi.'); }
       if (L.members.includes(r.uid)) return fail('Ja estàs en esta lliga.');
+      if ((L.left || []).includes(r.uid)) return fail('Ja vas eixir d’esta lliga i no hi pots tornar a entrar esta temporada.');
       if (L.members.length >= L.max) return fail(`La lliga està plena (${L.max} usuaris).`);
       { const q = await leagueQuota(); await this.join(L.id, r.uid, prof); await bumpQuota(q); }
       return { ok: true, msg: `Has entrat a ${L.name}.`, league: L.id };
+    }
+
+    if (r.type === 'leave') {
+      // Eixir d'una lliga: els equips tornen a quedar lliures. Si qui ix l'havia creada, passa a ser de qui porta més temps.
+      // La lliga només s'esborra quan es queda sense ningú.
+      const L0 = await this.db.get(`g_leagues/${r.league}`);
+      if (!L0 || !L0.members.includes(r.uid)) return fail('No estàs en esta lliga.');
+      const lid = r.league, rest = L0.members.filter((u) => u !== r.uid);
+      for (const sub of ['bids', 'lineups']) for (const x of await this.db.list(`g_leagues/${lid}/${sub}`, (d) => d.uid === r.uid || d.id === r.uid || String(d.id).startsWith(r.uid + '_'))) await this.db.del(`g_leagues/${lid}/${sub}/${x.id}`);
+      for (const o of await this.db.list(`g_leagues/${lid}/offers`, (d) => (d.from === r.uid || d.to === r.uid) && d.status === 'open')) await this.db.set(`g_leagues/${lid}/offers/${o.id}`, { status: 'retirada' }, true);
+      for (const li of await this.db.list(`g_leagues/${lid}/listings`, (d) => d.seller === r.uid && d.status === 'open')) await this.db.set(`g_leagues/${lid}/listings/${li.id}`, { status: 'retirat' }, true);
+      await this.db.del(`g_leagues/${lid}/members/${r.uid}`);
+      if (!rest.length) {
+        for (const x of await this.db.list('g_codes', (c) => c.league === lid)) await this.db.del(`g_codes/${x.id}`);
+        for (const sub of ['members', 'listings', 'bids', 'lineups', 'offers', 'ledger', 'priv']) for (const x of await this.db.list(`g_leagues/${lid}/${sub}`)) await this.db.del(`g_leagues/${lid}/${sub}/${x.id}`);
+        await this.db.del(`g_leagues/${lid}`);
+        return { ok: true, msg: `Has eixit de ${L0.name}. Com no quedava ningú, la lliga s’ha esborrat.` };
+      }
+      const left = [...new Set([...(L0.left || []), r.uid])];
+      await this.db.set(`g_leagues/${lid}`, { members: rest, left, ...(L0.owner === r.uid ? { owner: rest[0] } : {}) }, true);
+      return { ok: true, msg: `Has eixit de ${L0.name}. Els teus equips tornen a estar lliures.` };
     }
 
     const L = await this.db.get(`g_leagues/${r.league}`);

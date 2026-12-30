@@ -174,4 +174,26 @@ assert.equal((await last('pe6')).status, 'done', (await last('pe6')).msg);
   assert.ok(o.clause < 100 && o.clause >= P[t].price - 0.01, 'clàusula corregida');
   console.log('clàusula antiga corregida', o.clause);
 }
+// eixir d'una lliga: la lliga continua amb els altres i s'esborra quan es queda buida
+{
+  await req('lv0', { uid: 'u9', type: 'profile', alias: 'Provalv', zone: 'valencia' });
+  await req('lv1', { uid: 'u9', type: 'create', name: 'Lliga eixida', mode: 'tercera' });
+  await run('2026-12-21T10:00:00Z');
+  const LL = (await db.list('g_leagues')).find((l) => l.name === 'Lliga eixida');
+  const code = (await db.get(`g_leagues/${LL.id}/priv/code`)).code;
+  await req('lv2', { uid: 'u8', type: 'profile', alias: 'Provalv2', zone: 'valencia' });
+  await req('lv3', { uid: 'u8', type: 'join', code });
+  await run('2026-12-21T10:01:00Z');
+  await req('lv4', { uid: 'u9', type: 'leave', league: LL.id });
+  await run('2026-12-21T10:02:00Z');
+  let L2 = await db.get(`g_leagues/${LL.id}`);
+  assert.deepEqual(L2.members, ['u8']); assert.equal(L2.owner, 'u8'); assert.ok(!(await db.get(`g_leagues/${LL.id}/members/u9`)));
+  await req('lv5', { uid: 'u9', type: 'join', code });
+  await run('2026-12-21T10:03:00Z');
+  assert.equal((await last('lv5')).status, 'error');
+  await req('lv6', { uid: 'u8', type: 'leave', league: LL.id });
+  await run('2026-12-21T10:04:00Z');
+  assert.ok(!(await db.get(`g_leagues/${LL.id}`)), 'lliga buida esborrada'); assert.ok(!(await db.get(`g_codes/${code}`)));
+  console.log('eixir de lliga', (await last('lv4')).msg, '|', (await last('lv6')).msg);
+}
 console.log('TOT OK');
