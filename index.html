@@ -10,7 +10,7 @@
 <link rel="canonical" href="https://zbfutbol.com/">
 <meta property="og:type" content="website"><meta property="og:site_name" content="ZB"><meta property="og:url" content="https://zbfutbol.com/">
 <meta property="og:title" content="ZB · Futbol territorial FFCV"><meta property="og:description" content="Anàlisi de tots els grups de Primera, Segona i Tercera FFCV i el Joc ZB.">
-<meta property="og:image" content="https://zbfutbol.com/img/zb-512.png">
+<meta property="og:image" content="https://zbfutbol.com/img/zb-og.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="ZB · Primera, Segona i Tercera FFCV com mai les havies vist"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://zbfutbol.com/img/zb-og.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 40 40' aria-hidden='true'%3E%3Crect width='40' height='40' rx='10' fill='%2312b886'/%3E%3Cpath d='M9 11.5H24.5a4.25 4.25 0 0 1 0 8.5H17.6M9.5 28.5H25.5a4.25 4.25 0 0 0 0-8.5M25.5 11.5 9 28.5' fill='none' stroke='%23fff' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='32' r='2.6' fill='%23ffffff'/%3E%3C/svg%3E">
 <link rel="apple-touch-icon" href="img/zb-180.png">
 <link rel="icon" type="image/png" sizes="192x192" href="img/zb-192.png">
@@ -566,6 +566,8 @@ function go(){if(!v())show()}if(document.readyState==="loading")document.addEven
 <section id="v-jornada" hidden></section>
 <section id="v-joc" hidden></section>
 <section id="v-ajuda" hidden></section>
+<section id="v-404" hidden></section>
+<section id="v-stats" hidden></section>
 
 
 
@@ -2767,12 +2769,44 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 .gp.up .gp-dl b:first-child{color:#0e9f6e}.gp.dn .gp-dl b:first-child{color:#c2410c}
 .gp .gp-go{height:30px;border-radius:999px;padding:0 16px}.gp.dn .gp-go{background:#f97316}
 @media(prefers-color-scheme:dark){.gp-pill{background:#0f2238;border-color:#ffffff26}.gp-pm{background:#1b3150;color:#fff}.gp-num input{color:#fff}.gp-dl b{color:#fff}}
+.e404{max-width:620px;margin:40px auto 60px;padding:0 20px;text-align:center}
+.e404-n{font:800 clamp(96px,22vw,180px)/.9 var(--fd);margin:0;background:linear-gradient(135deg,#12b886,#c9ec7a);-webkit-background-clip:text;background-clip:text;color:transparent!important;-webkit-text-fill-color:transparent;letter-spacing:-.04em}
+.e404 h1{font:800 clamp(24px,4vw,34px)/1.15 var(--fd);margin:14px 0 10px}
+.e404 p{color:var(--mute);line-height:1.55;margin:0 auto}
+.e404 .abtn{margin-top:24px}
+.e404-l{list-style:none;padding:0;margin:26px 0 0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.e404-l a{display:inline-block;padding:9px 16px;border-radius:999px;border:1px solid rgba(127,140,160,.35);text-decoration:none;font-weight:700;color:inherit}
+.e404-l a:hover,.e404-l a:focus-visible{border-color:#12b886;color:#12b886}
+.sg-hp{position:absolute!important;left:-9999px!important;width:1px;height:1px;opacity:0}
+.zan{max-width:980px;margin:24px auto 60px;padding:0 18px}
+.zan h1{font:800 clamp(26px,4vw,36px)/1.1 var(--fd);margin:0 0 8px}
+.zan h3{font:800 17px/1.2 var(--fd);margin:26px 0 10px}
+.zan-k{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:18px}
+.zan-k div{background:#0d2a45;color:#fff;border-radius:16px;padding:16px}
+.zan-k b{display:block;font:800 28px/1 var(--fd);color:#c9ec7a}
+.zan-k small{display:block;margin-top:6px;color:#c3d1df;font-size:13px}
+.zan-c{display:flex;align-items:flex-end;gap:4px;height:170px;padding:10px 0 0;border-bottom:1px solid rgba(127,140,160,.35)}
+.zan-c span{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%}
+.zan-c i{display:block;width:100%;height:var(--h);min-height:2px;background:#12b886;border-radius:5px 5px 0 0}
+.zan-c small{font-size:10px;color:var(--mute);margin-top:4px}
+.zan-2{display:grid;grid-template-columns:1fr 1fr;gap:6px 28px}
+.zan-b{list-style:none;padding:0;margin:0}
+.zan-b li{display:grid;grid-template-columns:minmax(120px,40%) 1fr auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
+.zan-b i{display:block;height:10px;border-radius:5px;background:linear-gradient(90deg,#12b886 var(--w),rgba(127,140,160,.18) var(--w))}
+.zan-b b{min-width:34px;text-align:right}
+@media(max-width:760px){.zan-k{grid-template-columns:1fr 1fr}.zan-2{grid-template-columns:1fr}}
+@media (prefers-color-scheme:light){.zeb,.ash h2[data-eb]::before{color:#0a7a58}.lnk2{color:#0a7a58}.rk-n{color:#5a6b80}}
+/* contrast mínim AA (4,5:1) en textos xicotets */
+@media (prefers-color-scheme:light){.hx-mh.u,.u,.jkt,.fz-mv.rq.done em.st{color:#0a7a58!important}a>small,.rk-nm small{color:#5a6b80}#v-cat .st{color:#fff}button[data-jx="cold"]{color:#3f6a96}}
+@media (prefers-color-scheme:dark){.rk-p1>small,.rk-p2>small,.rk-p3>small,.rk-v{color:#a9bccf!important}#v-cat .st{color:#fff;background:#b8342c!important}.hx-l{color:#ff9a90!important}.hx-mh.d,.d{color:#ff8f84}}
+@media (prefers-color-scheme:light){a>small,.hx a>small{color:#5a6b80!important}.hx-mh.d,a>.d{color:#b8342c!important}.back{color:#0a7a58!important}}
+@media (prefers-color-scheme:dark){.rk-nm small,.rk-nm>small{color:#a9bccf!important}a>.d,.hx-mh.d{color:#ff8f84!important}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
-<script type="module" src="fb.js?v=cc117fd5"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=efb51092";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-3a57a06471.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script type="module" src="fb.js?v=af88e13c"></script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=3bad104b";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-f3ee6664d1.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
