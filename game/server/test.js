@@ -147,4 +147,20 @@ assert.equal((await last('pe5')).status, 'error');
 await req('pe6', { uid: 'u1', type: 'profileEdit', alias: 'Pepet Tres' });
 await run('2027-07-02T07:00:00Z');
 assert.equal((await last('pe6')).status, 'done', (await last('pe6')).msg);
+// la clàusula seguix el mercat quan puja i es queda quan baixa
+{
+  const g = new Game(db, data, at('2026-12-20T10:00:00Z'));
+  const [L0] = await db.list('g_leagues'); const mem = (await db.list(`g_leagues/${L0.id}/members`)).find((m) => Object.keys(m.squad).length);
+  const t = Object.keys(mem.squad)[0];
+  await db.set(`g_leagues/${L0.id}/members/${mem.id}`, { ...mem, squad: { ...mem.squad, [t]: { ...mem.squad[t], clause: 50, cv: 40 } } });
+  await g.clausesFollowMarket({ [t]: 40 }, { [t]: { price: 41 } });
+  let c = (await db.get(`g_leagues/${L0.id}/members/${mem.id}`)).squad[t].clause; assert.equal(c, 51, 'puja 1 M');
+  await g.clausesFollowMarket({ [t]: 41 }, { [t]: { price: 39 } });
+  c = (await db.get(`g_leagues/${L0.id}/members/${mem.id}`)).squad[t].clause; assert.equal(c, 51, 'si baixa es queda');
+  await g.clausesFollowMarket({ [t]: 39 }, { [t]: { price: 39.5 } });
+  c = (await db.get(`g_leagues/${L0.id}/members/${mem.id}`)).squad[t].clause; assert.equal(c, 51.5, 'torna a pujar des de l’últim valor');
+  await g.clausesFollowMarket({ [t]: 39.5 }, { [t]: { price: 60 } });
+  c = (await db.get(`g_leagues/${L0.id}/members/${mem.id}`)).squad[t].clause; assert.equal(c, 72, 'puja 20,5');
+  console.log('clàusula seguix el mercat', c);
+}
 console.log('TOT OK');

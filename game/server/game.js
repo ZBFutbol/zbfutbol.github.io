@@ -649,6 +649,7 @@ export class Game {
     const leagues = await this.db.list('g_leagues');
     const active = {}; for (const L of leagues) for (const c of Object.keys(MODES[L.mode].cats)) active[c] = (active[c] || 0) + 1;
     const P = await this.prices(), pc = CFG.pricing;
+    const old = Object.fromEntries(Object.entries(P).map(([id, t]) => [id, t.price]));
     for (const [id, t] of Object.entries(P)) {
       const team = this.teams[id];
       // forma: punts dels últims partits jugats (fins avui) contra els punts implícits del preu
@@ -664,7 +665,25 @@ export class Game {
       this.setPrice(id, { price, net: 0, bidsN: 0, hist });
     }
     this.dirty = true;
+    await this.clausesFollowMarket(old, P);
     await this.db.set('g_state/main', { demand: m.date }, true);
+  }
+
+  // La clàusula seguix el mercat: si el valor de l'equip puja, la clàusula puja el mateix; si baixa, la clàusula es queda on estava.
+  // Així pagar la clàusula mai ix més barat que el valor de mercat.
+  async clausesFollowMarket(old, P) {
+    for (const L of await this.db.list('g_leagues')) for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
+      let ch = false;
+      for (const [t, own] of Object.entries(mem.squad || {})) {
+        if (!P[t]) continue;
+        const now = P[t].price, base = own.cv != null ? own.cv : (old[t] ?? now);
+        let cl = clauseOfOwn(own, base);
+        if (now > base) cl = r1(cl + (now - base));
+        if (cl < now) cl = now;
+        if (cl !== own.clause || own.cv !== now) { own.clause = cl; own.cv = now; ch = true; }
+      }
+      if (ch) await this.db.set(`g_leagues/${L.id}/members/${mem.id}`, mem);
+    }
   }
 
   /** Resums en un sol document perquè la web llegisca poc: preus de tots els equips i classificacions generals. */
