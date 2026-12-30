@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { badName } from '../lib/badwords.js';
 // Motor del fantasy ZB. Cada execució (GitHub Actions, cada 10 minuts) fa, per ordre:
 // peticions dels usuaris → tancament d'alineacions → càlcul de punts → mercat diari → demanda diària.
 // Totes les operacions són idempotents: si una execució falla, la següent ho reprén.
@@ -171,6 +172,7 @@ export class Game {
       if (prof) return fail('El nom d’usuari ja està triat i no es pot canviar.');
       if (key.length < 3) return fail('El nom necessita almenys 3 lletres o números.');
       if (RESERVED.test(key)) return fail('Eixe nom està reservat. Tria’n un altre.');
+      if (badName(alias)) return fail('Eixe nom no està permés. Tria’n un altre.');
       if (await this.db.get(`g_aliases/${key}`)) return fail('Eixe nom, o un de quasi igual, ja el té una altra persona.');
       if (!['castello', 'valencia', 'alacant'].includes(r.zone)) return fail('Tria una zona.');
       await this.db.batch(async (b) => {
@@ -186,6 +188,7 @@ export class Game {
         const alias = cleanAlias(r.alias), key = normAlias(alias);
         if (key.length < 3) return fail('El nom necessita almenys 3 lletres o números.');
         if (RESERVED.test(key)) return fail('Eixe nom està reservat. Tria’n un altre.');
+        if (badName(alias)) return fail('Eixe nom no està permés. Tria’n un altre.');
         if (prof.aliasAt && seasonId(new Date(prof.aliasAt)) === seasonId(this.now)) return fail('El nom només es pot canviar una vegada per temporada, i ja l’has canviat. Podràs tornar a fer-ho a partir de l’1 de juliol.');
         if (key !== prof.key) { const ex = await this.db.get(`g_aliases/${key}`); if (ex && ex.uid !== r.uid) return fail('Eixe nom, o un de quasi igual, ja el té una altra persona.'); }
         upd.alias = alias; upd.key = key; upd.aliasAt = this.now.toISOString();
@@ -211,6 +214,7 @@ export class Game {
     if (r.type === 'create') {
       if (!MODES[r.mode]) return fail('Mode desconegut.');
       const name = String(r.name || '').normalize('NFC').replace(/[^\p{L}\p{N} ._·'!?&+-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 30); if (name.length < 3) return fail('Posa un nom a la lliga.');
+      if (badName(name)) return fail('Eixe nom de lliga no està permés. Tria’n un altre.');
       let code; do { code = Array.from({ length: 8 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[crypto.randomInt(32)]).join(''); } while (await this.db.get(`g_codes/${code}`));
       const q = await leagueQuota(), cq = await createdQuota();
       const id = await this.db.add('g_leagues', { name, mode: r.mode, owner: r.uid, max: maxUsers(r.mode, this.counts), members: [], season: SEAS, created: this.now.toISOString() });
@@ -250,6 +254,19 @@ export class Game {
       return { ok: true, msg: `Has entrat a ${L.name}.`, league: L.id };
     }
 
+    if (r.type === 'rename') {
+      // Canviar el nom de la lliga: només qui l'ha creada, una vegada per temporada i sense insults
+      const L0 = await this.db.get(`g_leagues/${r.league}`);
+      if (!L0 || !L0.members.includes(r.uid)) return fail('No estàs en esta lliga.');
+      if (L0.owner !== r.uid) return fail('Només qui ha creat la lliga li pot canviar el nom.');
+      if ((L0.renamed || {})[SEAS]) return fail('El nom de la lliga només es pot canviar una vegada per temporada i ja s’ha canviat.');
+      const name = String(r.name || '').normalize('NFC').replace(/[^\p{L}\p{N} ._·'!?&+-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 30);
+      if (name.length < 3) return fail('El nom necessita almenys 3 lletres o números.');
+      if (name === L0.name) return fail('Eixe ja és el nom de la lliga.');
+      if (badName(name)) return fail('Eixe nom de lliga no està permés. Tria’n un altre.');
+      await this.db.set(`g_leagues/${r.league}`, { name, renamed: { ...(L0.renamed || {}), [SEAS]: this.now.toISOString() } }, true);
+      return { ok: true, msg: `La lliga ara es diu ${name}.` };
+    }
     if (r.type === 'leave') {
       // Eixir d'una lliga: els equips tornen a quedar lliures. Si qui ix l'havia creada, passa a ser de qui porta més temps.
       // La lliga només s'esborra quan es queda sense ningú.

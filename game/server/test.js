@@ -196,4 +196,15 @@ assert.equal((await last('pe6')).status, 'done', (await last('pe6')).msg);
   assert.ok(!(await db.get(`g_leagues/${LL.id}`)), 'lliga buida esborrada'); assert.ok(!(await db.get(`g_codes/${code}`)));
   console.log('eixir de lliga', (await last('lv4')).msg, '|', (await last('lv6')).msg);
 }
+// canviar el nom de la lliga: només qui l'ha creada, una vegada, sense insults
+{
+  const [L0] = await db.list('g_leagues'); const own = L0.owner;
+  await req('rn1', { uid: own, type: 'rename', league: L0.id, name: 'Lliga de put4s' });
+  await req('rn2', { uid: own, type: 'rename', league: L0.id, name: 'Lliga dels Campions' });
+  await req('rn3', { uid: own, type: 'rename', league: L0.id, name: 'Una altra' });
+  await run('2026-12-21T11:00:00Z');
+  assert.equal((await last('rn1')).status, 'error'); assert.equal((await last('rn2')).status, 'done'); assert.equal((await last('rn3')).status, 'error');
+  assert.equal((await db.get(`g_leagues/${L0.id}`)).name, 'Lliga dels Campions');
+  console.log('canvi de nom', (await last('rn1')).msg, '|', (await last('rn2')).msg, '|', (await last('rn3')).msg);
+}
 console.log('TOT OK');
