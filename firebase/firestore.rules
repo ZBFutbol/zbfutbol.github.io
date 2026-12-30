@@ -46,14 +46,13 @@ service cloud.firestore {
     function reserved(k) { return k.matches('^(zb|zbfutboi|admin|administrador|administracio|administracion|root|soporte|suport|moderador|oficiai|ffcv|sistema|iiiga|iiga)$'); }
     function strMax(d, f, n) { return !(f in d) || (d[f] is string && d[f].size() <= n); }
     // Taules només del servidor: ningú hi pot llegir ni escriure des de la web
-    // Analítica pròpia sense galetes: comptadors del dia que només poden pujar a poc a poc; només els veu l'administradora
+    // Analítica pròpia sense galetes: comptadors del dia (les visites només pugen d'una en una); només els veu l'administradora
     match /g_an/{day} {
-      function prev(k) { return resource == null ? 0 : resource.data.get(k, 0); }
-      function inc(k, mx) { let n = request.resource.data.get(k, 0); return n is int && n >= prev(k) && n <= prev(k) + mx; }
       allow read: if request.auth != null && request.auth.uid == '8nU0kqjpVAbeO7GUJIrjY8XJIUq2';
       allow create, update: if day.matches('^20[0-9][0-9]-[01][0-9]-[0-3][0-9]$')
         && request.resource.data.keys().hasOnly(['v', 'm', 'd', 's', 'n', 't0', 't1', 't2', 't3', 't4', 'rg', 'rs', 'rd', 'ro', 'es', 'va', 'w_inicio', 'w_cat', 'w_partido', 'w_club', 'w_jugador', 'w_jornada', 'w_joc', 'w_ajuda', 'w_404'])
-        && inc('v', 1) && inc('m', 1) && inc('d', 1) && inc('s', 1800) && inc('n', 1) && inc('t0', 1) && inc('t1', 1) && inc('t2', 1) && inc('t3', 1) && inc('t4', 1) && inc('rg', 1) && inc('rs', 1) && inc('rd', 1) && inc('ro', 1) && inc('es', 1) && inc('va', 1) && inc('w_inicio', 60) && inc('w_cat', 60) && inc('w_partido', 60) && inc('w_club', 60) && inc('w_jugador', 60) && inc('w_jornada', 60) && inc('w_joc', 60) && inc('w_ajuda', 60) && inc('w_404', 60);
+        && request.resource.data.get('v', 0) <= (resource == null ? 0 : resource.data.get('v', 0)) + 1
+        && request.resource.data.get('s', 0) <= (resource == null ? 0 : resource.data.get('s', 0)) + 1800;
       allow delete: if false;
     }
     match /g_codes/{c} { allow read, write: if false; }
