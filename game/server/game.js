@@ -671,14 +671,15 @@ export class Game {
 
   // La clàusula seguix el mercat: si el valor de l'equip puja, la clàusula puja el mateix; si baixa, la clàusula es queda on estava.
   // Així pagar la clàusula mai ix més barat que el valor de mercat.
-  async fixOldClauses() {
+  async fixOldClauses(onlyUid, onlyTeam, onlyIf) {
     const P = await this.prices();
     for (const L of await this.db.list('g_leagues')) {
       const led = await this.db.list(`g_leagues/${L.id}/ledger`, (x) => x.type === 'blindatge');
       for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
+        if (onlyUid && mem.id !== onlyUid) continue;
         let ch = false;
         for (const [t, own] of Object.entries(mem.squad || {})) {
-          if (own.shield == null || !P[t]) continue;
+          if (own.shield == null || !P[t] || (onlyTeam && t !== onlyTeam) || (onlyIf != null && Math.abs((own.clause ?? own.shield) - onlyIf) > 0.01)) continue;
           const since = own.at || '';
           const inv = led.filter((x) => x.uid === mem.id && x.team === t && (x.at || '') >= since).reduce((a, x) => a + Math.max(0, -(+x.amount || 0)), 0);
           const fair = Math.max(r1((+own.paid || 0) + inv / CFG.economy.shieldCostRate), P[t].price);
@@ -747,6 +748,9 @@ export class Game {
     await this.adjustRounds();
     await this.runMarket();
     await this.demandDaily();
+    // Correcció puntual aprovada per l'administradora el 30/12: S.C. Torrevieja 'B' (f297138) d'Angel a la Lliga Nord tenia 100 M de clàusula
+    // pel blindatge antic. Es recalcula: pagat + 2 × invertit, mínim el valor de mercat. Només eixe equip i només si encara està a 100 M.
+    try { const st = await this.state(); if (st.clFix !== 1) { await this.fixOldClauses('xfFF6Gvfcxcz7GYwSQenHjsGEE62', 'f297138', 100); await this.db.set('g_state/main', { clFix: 1 }, true); } } catch (e) { this.log('motor', String(e.message || e)); }
     // Una sola vegada: cap clàusula per davall del valor de mercat i punt de partida per a seguir el mercat
     try { const st = await this.state(); if (st.cvInit !== 1) { const P = await this.prices(); await this.clausesFollowMarket(Object.fromEntries(Object.entries(P).map(([k, t]) => [k, t.price])), P); await this.db.set('g_state/main', { cvInit: 1 }, true); this.log('clàusules inicialitzades'); } } catch (e) { this.log('motor', String(e.message || e)); }
     await this.remindLineups();
