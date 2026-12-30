@@ -2546,7 +2546,8 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
  .nf-all{background:var(--ink);color:var(--bg)}
 }
 @media (prefers-color-scheme:dark){html{background:var(--bg,#0b1a14)}}
-#v-cat ol.rk>li{padding-right:16px!important}#v-cat ol.rk .vv{min-width:54px;text-align:right}
+#v-cat ol.rk>li,ol.rk>li{padding-right:18px!important}#v-cat ol.rk .vv,ol.rk .vv{min-width:54px;text-align:right}
+ol.rk .vv.cards{justify-content:flex-end}
 .ct.y,.ct.y2 i{background:#f2c21b!important}.ct.r{background:#e0463a!important}
 /* anàlisi de la jornada a l'ordinador: tot en una columna ordenada */
 #v-cat .an2{display:block!important;columns:auto!important}
@@ -2703,6 +2704,8 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 /* barres dins de taules: que la cel·la continue sent de taula (files alineades) */
 .mn td.bar{display:table-cell!important;vertical-align:middle;white-space:nowrap;min-width:150px}.mn td.bar span{display:inline-block;width:calc(100% - 52px);vertical-align:middle;margin-right:8px}.mn td.bar b,.mn td.bar small{display:inline-block;vertical-align:middle}
 .mn td.bar.sm{min-width:110px}.mn td.bar.sm span{width:calc(100% - 38px)}
+.rot .rrv{display:block;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:5px 14px;border-radius:999px;background:#0f2238;border:1px solid #ffffff1f;color:#e8eef6;min-width:0}
+.mn td.bar .bw span{flex:1 1 auto;width:auto;min-width:40px;margin:0}
 .fzhelp[open]{z-index:70}.fzhb{z-index:70!important}.fzhb::before{left:var(--ar,10px)!important}
 /* menú general del joc: dalt de tot, com a pestanyes (diferent del menú flotant de la lliga) */
 .fz-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:0;margin:10px 0 12px;border-bottom:2px solid var(--rule);overflow-x:auto;scrollbar-width:none}
@@ -2830,6 +2833,6 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=af88e13c"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=74c81850";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-2e47feed34.bin").then(ad);Promise.all([pa,x("d/x-295e55b9ed.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=697da71e";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-c620d4400c.bin").then(ad);Promise.all([pa,x("d/x-295e55b9ed.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
