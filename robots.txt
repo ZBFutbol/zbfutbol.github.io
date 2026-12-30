@@ -25,13 +25,19 @@ Disallow: /
 User-agent: Googlebot
 Disallow: /game/
 Disallow: /firebase/
+Disallow: /functions/
+Disallow: /.github/
 User-agent: Bingbot
 Disallow: /game/
 Disallow: /firebase/
+Disallow: /functions/
+Disallow: /.github/
 User-agent: *
 Disallow: /d/
 Disallow: /data/
 Disallow: /game/
 Disallow: /firebase/
+Disallow: /functions/
+Disallow: /.github/
 
 Sitemap: https://zbfutbol.com/sitemap.xml

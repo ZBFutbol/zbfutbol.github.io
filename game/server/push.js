@@ -9,7 +9,7 @@ async function setup(db) {
     let k = await db.get('g_secret/vapid');
     if (!k || !k.pub) { const v = wp.generateVAPIDKeys(); k = { pub: v.publicKey, priv: v.privateKey }; await db.set('g_secret/vapid', k); }
     const st = await db.get('g_state/push'); if (!st || st.pub !== k.pub) await db.set('g_state/push', { pub: k.pub }, true);
-    wp.setVapidDetails('https://zbfutbol.github.io', k.pub, k.priv);
+    wp.setVapidDetails('https://zbfutbol.com', k.pub, k.priv);
     return true;
   })();
   return ready;
