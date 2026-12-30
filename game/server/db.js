@@ -18,6 +18,7 @@ export function memoryDb(seed = {}) {
     },
     async batch(fn) { await fn(this); },
     async once(path, key, val) { const v = store.get(path) || {}; if (v[key] === val) return false; store.set(path, { ...v, [key]: val }); return true; },
+    deleted: [], async deleteAuthUser(uid) { this.deleted.push(uid); },
     async claim(path) { const v = store.get(path); if (!v || v.status !== 'pending') return null; v.status = 'working'; return { id: path.split('/').pop(), ...structuredClone(v) }; },
   };
 }
@@ -40,6 +41,7 @@ export async function firestoreDb() {
     ...base,
     // Reserva una petició (pending -> working) perquè no la processen dos alhora.
     async once(path, key, val) { return fs.runTransaction(async (t) => { const r = fs.doc(path), s = await t.get(r); if (s.exists && s.data()[key] === val) return false; t.set(r, { [key]: val }, { merge: true }); return true; }); },
+    async deleteAuthUser(uid) { const { getAuth } = await import('firebase-admin/auth'); try { await getAuth().deleteUser(uid); } catch (e) { if (e.code !== 'auth/user-not-found') throw e; } },
     async claim(path) { return fs.runTransaction(async (t) => { const r = fs.doc(path), s = await t.get(r); if (!s.exists || s.data().status !== 'pending') return null; t.update(r, { status: 'working' }); return { id: s.id, ...s.data() }; }); },
     // Escriptures agrupades: es fan totes o cap (fins a 500 per lot).
     async batch(fn) { const w = fs.batch(); await fn({ ...wrap(w), get: base.get, list: base.list }); await w.commit(); },

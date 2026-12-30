@@ -207,4 +207,21 @@ assert.equal((await last('pe6')).status, 'done', (await last('pe6')).msg);
   assert.equal((await db.get(`g_leagues/${L0.id}`)).name, 'Lliga dels Campions');
   console.log('canvi de nom', (await last('rn1')).msg, '|', (await last('rn2')).msg, '|', (await last('rn3')).msg);
 }
+// esborrar el compte: ix de les lligues i no queda cap dada
+{
+  await req('da0', { uid: 'u7', type: 'profile', alias: 'Esborrable', zone: 'valencia' });
+  await run('2026-12-21T12:00:00Z');
+  const [L0] = await db.list('g_leagues'); const code = (await db.get(`g_leagues/${L0.id}/priv/code`)).code;
+  await req('da1', { uid: 'u7', type: 'join', code });
+  await run('2026-12-21T12:01:00Z');
+  assert.ok((await db.get(`g_leagues/${L0.id}`)).members.includes('u7'));
+  await req('da2', { uid: 'u7', type: 'deleteAccount' });
+  await run('2026-12-21T12:01:30Z');
+  assert.equal((await last('da2')).status, 'error');
+  await req('da3', { uid: 'u7', type: 'deleteAccount', confirm: 'ESBORRAR' });
+  await run('2026-12-21T12:02:00Z');
+  assert.ok(!(await db.get('g_profiles/u7')) && !(await db.get('g_aliases/esborrabie')) && !(await db.get(`g_leagues/${L0.id}/members/u7`)));
+  assert.ok(!(await db.get(`g_leagues/${L0.id}`)).members.includes('u7')); assert.ok(db.deleted.includes('u7'));
+  console.log('compte esborrat', (await last('da3')).msg);
+}
 console.log('TOT OK');

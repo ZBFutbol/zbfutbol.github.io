@@ -155,7 +155,7 @@ a{color:inherit}button{font:inherit;color:inherit}
 (function(){var K="zb_galetes";function v(){try{return localStorage.getItem(K)}catch(e){return "x"}}
 function es(){try{return localStorage.getItem("lang")==="es"}catch(e){return false}}
 function show(){if(document.getElementById("zbck"))return;var E=es(),d=document.createElement("div");d.id="zbck";d.setAttribute("role","dialog");d.setAttribute("aria-label",E?"Cookies":"Galetes");
-d.innerHTML=E?'<b>Cookies</b><p>ZB usa solo las cookies mínimas para funcionar (idioma, sesión del juego, uso sin conexión). Si algún día hay otras, como de publicidad, solo se usarán si las aceptas. <a href="/galetes.html">Más información</a></p><div class="zbck-b"><button data-c="rebutjades">Rechazar</button><button data-c="minimes">Solo mínimas</button><button data-c="totes">Aceptar todas</button></div>'
+d.innerHTML=E?'<b>Cookies</b><p>ZB usa solo las cookies mínimas para funcionar (idioma, sesión del juego, uso sin conexión). Si algún día hay otras, como de publicidad, solo se usarán si las aceptas. <a href="/cookies.html">Más información</a></p><div class="zbck-b"><button data-c="rebutjades">Rechazar</button><button data-c="minimes">Solo mínimas</button><button data-c="totes">Aceptar todas</button></div>'
 :'<b>Galetes</b><p>ZB fa servir només les galetes mínimes per a funcionar (idioma, sessió del joc, ús sense connexió). Si algun dia n\'hi ha d\'altres, com de publicitat, només es faran servir si les acceptes. <a href="/galetes.html">Més informació</a></p><div class="zbck-b"><button data-c="rebutjades">Rebutjar</button><button data-c="minimes">Només mínimes</button><button data-c="totes">Acceptar totes</button></div>';
 d.querySelectorAll("button").forEach(function(b){b.onclick=function(){try{localStorage.setItem(K,b.getAttribute("data-c")+"|"+new Date().toISOString().slice(0,10))}catch(e){}d.remove()}});document.body.appendChild(d)}
 window.zbGaletes=function(){try{localStorage.removeItem(K)}catch(e){}show()};
@@ -2820,12 +2820,14 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 .lgc.on .lgc-g{background:#12b886;color:#fff;padding:5px 10px;border-radius:999px}
 .fz-lgc{padding-top:14px}
 @media (prefers-color-scheme:dark){.lgc.on{background:linear-gradient(180deg,rgba(18,184,134,.22),rgba(18,184,134,.05) 70%)}.lgc.on .lgc-t b{color:#7ff0c3}}
+.fz-del{margin:26px 0 8px;padding:16px;border:1px solid rgba(214,58,48,.35);border-radius:16px}.fz-del h4{margin:0 0 6px;font:800 15px var(--fd);color:#b8342c}.fz-del p{margin:0 0 12px;font-size:14px;color:var(--mute)}.fz-del button{background:#d63a30;color:#fff;border:0;border-radius:999px;padding:9px 16px;font:800 13px var(--fd);cursor:pointer}.fz-del button:hover{background:#b8342c}
+@media (prefers-color-scheme:dark){.fz-del h4{color:#ff8f84}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=af88e13c"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=4b669020";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-0e0b6c6f0a.bin").then(ad);Promise.all([pa,x("d/x-f127146faa.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=bf0ead75";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-9d795e8f7d.bin").then(ad);Promise.all([pa,x("d/x-fe099b5b5a.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>

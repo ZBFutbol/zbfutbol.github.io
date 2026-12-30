@@ -124,12 +124,12 @@ service cloud.firestore {
       allow read: if signedIn() && resource.data.uid == request.auth.uid;
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
-        && request.resource.data.type in ['profile', 'profileEdit', 'create', 'join', 'sell', 'clause', 'shield', 'offerAccept', 'offerReject', 'tick', 'leave', 'rename']
-        && request.resource.data.keys().hasOnly(['uid', 'type', 'status', 'at', 'alias', 'zone', 'fav', 'mode', 'name', 'code', 'league', 'team', 'to', 'pay', 'offer'])
+        && request.resource.data.type in ['profile', 'profileEdit', 'create', 'join', 'sell', 'clause', 'shield', 'offerAccept', 'offerReject', 'tick', 'leave', 'rename', 'deleteAccount']
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'status', 'at', 'alias', 'zone', 'fav', 'mode', 'name', 'code', 'league', 'team', 'to', 'pay', 'offer', 'confirm'])
         && strMax(request.resource.data, 'alias', 40) && strMax(request.resource.data, 'name', 60) && strMax(request.resource.data, 'code', 20)
         && strMax(request.resource.data, 'league', 40) && strMax(request.resource.data, 'team', 40) && strMax(request.resource.data, 'zone', 20)
         && strMax(request.resource.data, 'fav', 40) && strMax(request.resource.data, 'mode', 20) && strMax(request.resource.data, 'offer', 40)
-        && strMax(request.resource.data, 'at', 40)
+        && strMax(request.resource.data, 'at', 40) && strMax(request.resource.data, 'confirm', 20)
         && (!('pay' in request.resource.data) || request.resource.data.pay is number)
         && (!('to' in request.resource.data) || request.resource.data.to is number || request.resource.data.to in ['on', 'off', 'accept']);
       allow update, delete: if false;

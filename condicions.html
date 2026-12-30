@@ -21,7 +21,7 @@ p,li{color:var(--ink)}small,.m{color:var(--mute)}a{color:var(--acc)}
 (function(){var K="zb_galetes";function v(){try{return localStorage.getItem(K)}catch(e){return "x"}}
 function es(){try{return localStorage.getItem("lang")==="es"}catch(e){return false}}
 function show(){if(document.getElementById("zbck"))return;var E=es(),d=document.createElement("div");d.id="zbck";d.setAttribute("role","dialog");d.setAttribute("aria-label",E?"Cookies":"Galetes");
-d.innerHTML=E?'<b>Cookies</b><p>ZB usa solo las cookies mínimas para funcionar (idioma, sesión del juego, uso sin conexión). Si algún día hay otras, como de publicidad, solo se usarán si las aceptas. <a href="/galetes.html">Más información</a></p><div class="zbck-b"><button data-c="rebutjades">Rechazar</button><button data-c="minimes">Solo mínimas</button><button data-c="totes">Aceptar todas</button></div>'
+d.innerHTML=E?'<b>Cookies</b><p>ZB usa solo las cookies mínimas para funcionar (idioma, sesión del juego, uso sin conexión). Si algún día hay otras, como de publicidad, solo se usarán si las aceptas. <a href="/cookies.html">Más información</a></p><div class="zbck-b"><button data-c="rebutjades">Rechazar</button><button data-c="minimes">Solo mínimas</button><button data-c="totes">Aceptar todas</button></div>'
 :'<b>Galetes</b><p>ZB fa servir només les galetes mínimes per a funcionar (idioma, sessió del joc, ús sense connexió). Si algun dia n\'hi ha d\'altres, com de publicitat, només es faran servir si les acceptes. <a href="/galetes.html">Més informació</a></p><div class="zbck-b"><button data-c="rebutjades">Rebutjar</button><button data-c="minimes">Només mínimes</button><button data-c="totes">Acceptar totes</button></div>';
 d.querySelectorAll("button").forEach(function(b){b.onclick=function(){try{localStorage.setItem(K,b.getAttribute("data-c")+"|"+new Date().toISOString().slice(0,10))}catch(e){}d.remove()}});document.body.appendChild(d)}
 window.zbGaletes=function(){try{localStorage.removeItem(K)}catch(e){}show()};
@@ -29,9 +29,9 @@ window.zbGaletesOk=function(){var x=v()||"";return x.indexOf("totes")===0};
 function go(){if(!v())show()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
 </script>
 </head><body><main>
-<p><a href="./">← ZB</a></p>
+<p><a href="./">← ZB</a> · <a href="./condiciones.html" hreflang="es" lang="es">Leer en castellano</a></p>
 <h1>Condicions d'ús i privacitat de ZB</h1>
-<p class="m">Darrera actualització: 28 de desembre de 2026</p>
+<p class="m">Darrera actualització: 30 de desembre de 2026</p>
 
 <h2>1. Qui som</h2>
 <p>ZB és un projecte independent d'anàlisi del futbol territorial de la Comunitat Valenciana (Primera, Segona i Tercera) i un joc d'equips entre amics.</p>
@@ -72,30 +72,33 @@ function go(){if(!v())show()}if(document.readyState==="loading")document.addEven
  <li>Per a jugar cal entrar amb un compte de Google. ZB només guarda un identificador intern, el nom d'usuari que tries, la zona i l'equip favorit.</li>
  <li>També guarda la teua activitat dins del joc: lligues, equips, ofertes, alineacions i punts.</li>
  <li>Si actives els avisos al mòbil, guarda l'adreça tècnica del teu navegador per a enviar-te'ls i quins avisos vols rebre.</li>
- <li>No mostra ni guarda el teu correu ni el teu nom de Google.</li>
+ <li>Com que entres amb Google, el servei d'inici de sessió de Google (Firebase Authentication) guarda el teu correu i el nom del teu compte de Google, i les dates d'alta i d'última entrada. ZB no els mostra a ningú, no els fa servir per a res més que per a deixar-te entrar i no t'enviarà correus.</li>
  </ul></li>
 <li><b>Si ens envies una proposta</b> des del formulari de Contacte, guardem el text i, si l'escrius, el teu correu, només per a llegir-la i contestar-te. No cal que poses el correu.</li>
 <li><b>Estadístiques de visites:</b> per a saber quanta gent visita ZB i quines seccions fa servir, comptem les visites de manera anònima i agregada. No fem servir galetes ni guardem res al teu dispositiu, i no guardem la teua adreça IP ni cap identificador. Per a cada visita només se suma 1 als comptadors del dia: si entres des del mòbil o l'ordinador, si vens d'un buscador, d'una xarxa social o directament, l'idioma, les seccions que mires i el temps aproximat. Amb estes dades no es pot saber qui eres.</li>
 <li><b>Per a què:</b> per a gestionar el teu perfil i les teues lligues, calcular les puntuacions i, si ho has triat, enviar-te avisos.</li>
 <li><b>Base legal:</b> el teu consentiment en registrar-te i la prestació del servei del joc que demanes.</li>
-<li><b>Quant de temps:</b> mentre mantingues el compte. Quan demanes esborrar-lo, eliminem el teu perfil i les teues dades del joc.</li>
+<li><b>Quant de temps:</b> mentre mantingues el compte. Quan demanes esborrar-lo, eliminem el teu perfil, el teu compte d'inici de sessió i les teues dades del joc en un termini màxim d'un mes. Les propostes del formulari de Contacte es guarden com a màxim 12 mesos. Els registres tècnics del servidor (que guarden l'identificador intern i el tipus d'acció, per a detectar errors i abusos) s'esborren automàticament als 30 dies.</li>
 <li><b>Qui hi intervé:</b>
  <ul>
- <li>La web s'allotja a GitHub Pages.</li>
- <li>El joc i les dades dels usuaris s'allotgen a Google Firebase, amb servidors a la Unió Europea.</li>
+ <li>La web s'allotja a GitHub Pages (GitHub Inc.), que tracta l'adreça IP de qui la visita per a poder servir-la.</li>
+ <li>El joc i les dades dels usuaris s'allotgen a Google Firebase (Google Ireland Ltd.). Les funcions del joc s'executen en servidors de la Unió Europea (Bèlgica).</li>
  <li>L'inici de sessió el fa Google.</li>
+ <li>Els avisos al mòbil passen pel servei de notificacions del teu navegador (Google, Apple o Mozilla, segons el que faces servir).</li>
+ <li>Estes empreses actuen com a encarregades del tractament. Algunes poden tractar dades als Estats Units; en eixe cas ho fan amb les garanties del Marc de Privacitat de Dades UE-EUA i les clàusules contractuals tipus de la Comissió Europea.</li>
  <li>No venem ni cedim les teues dades a ningú més.</li>
  </ul></li>
 <li><b>Els teus drets:</b> pots accedir a les teues dades, rectificar-les o demanar que s'esborre el teu compte i totes les teues dades en qualsevol moment.
  <ul>
  <li>El nom i l'equip favorit els pots canviar tu mateix a la secció Perfil del joc.</li>
- <li>Per a la resta, o per a esborrar el compte, escriu a <a href="mailto:zb.analisis@gmail.com">zb.analisis@gmail.com</a>.</li>
+ <li>Pots esborrar el compte i totes les teues dades tu mateix des de la secció Perfil del joc, amb el botó «Esborrar el meu compte».</li>
+ <li>Per a la resta, escriu a <a href="mailto:zb.analisis@gmail.com">zb.analisis@gmail.com</a>.</li>
  <li>També pots reclamar davant de l'Agència Espanyola de Protecció de Dades (aepd.es).</li>
  </ul></li>
 </ul>
 <h3>Dades dels jugadors i membres dels equips</h3>
 <ul>
-<li><b>Quines dades:</b> ZB publica el nom, l'equip, les aparicions, els gols, les targetes i les sancions esportives dels jugadors de les competicions que segueix. No publica fotografies, dates de naixement, contacte ni cap altra dada personal. Tampoc publica noms d'àrbitres.</li>
+<li><b>Quines dades:</b> ZB publica el nom, l'equip, les aparicions, els gols, les targetes i les sancions esportives dels jugadors de les competicions que segueix. De les targetes i sancions només publica el tipus (groga, doble groga, expulsió o acumulació) i els partits, mai la descripció de la conducta. No publica fotografies, dates de naixement, contacte ni cap altra dada personal. Tampoc publica noms d'àrbitres.</li>
 <li><b>Per a què:</b> per a informar dels resultats i les estadístiques de competicions esportives que són públiques, i per a calcular les puntuacions del joc.</li>
 <li><b>Base legal:</b> l'interés legítim i la llibertat d'informació sobre activitats esportives públiques.</li>
 <li><b>Els teus drets:</b> si eres jugador o membre d'un equip, pots oposar-te a que el teu nom aparega a ZB, o demanar que es corregisca una dada, escrivint a <a href="mailto:zb.analisis@gmail.com">zb.analisis@gmail.com</a>. Ocultarem el teu nom o corregirem la dada en un termini màxim d'un mes, i normalment molt abans. També pots reclamar davant de l'AEPD (aepd.es).</li>
@@ -107,7 +110,13 @@ function go(){if(!v())show()}if(document.readyState==="loading")document.addEven
 <h3>Publicitat</h3>
 <p>Si ZB mostra anuncis, sempre estaran identificats clarament amb l'etiqueta «Publicitat» i separats visualment de la resta de la web. Un anunci no es presentarà mai com si fora una notícia, una crònica, una anàlisi o un consell de ZB. Els continguts de ZB (notícies, cròniques, classificacions, rànquings i el buscador d'equips) no estan pagats ni condicionats per cap anunciant.</p>
 
-<h2>8. Canvis</h2>
+<h2>8. Contingut dels usuaris i denúncies</h2>
+<p>Els noms d'usuari, els noms de les lligues, les votacions i les propostes els escriuen els usuaris, i ZB no els revisa un per un abans de publicar-los, encara que té un filtre automàtic d'insults. Si veus algun contingut il·legal, ofensiu o que suplanta una persona o un club, escriu a <a href="mailto:zb.analisis@gmail.com">zb.analisis@gmail.com</a> indicant on és (lliga, usuari o pàgina) i per què creus que s'ha de retirar. El revisarem amb diligència i, si incomplix la llei o estes condicions, el retirarem o el canviarem i avisarem l'usuari afectat explicant-li el motiu. Este correu és també el punt de contacte de ZB per a les autoritats i per als usuaris.</p>
+
+<h2>9. Llei aplicable</h2>
+<p>Estes condicions es regixen per la llei espanyola. Si eres consumidor, pots reclamar davant dels jutjats del teu domicili.</p>
+
+<h2>10. Canvis</h2>
 <p>Estes condicions es poden actualitzar. La versió vigent és sempre la que es publica en esta pàgina.</p>
 <p>Si vols fer servir dades de ZB de manera diferent de la que permeten estes condicions, demana-ho abans.</p>
 </main></body></html>

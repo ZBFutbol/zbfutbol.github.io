@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Condiciones de uso, política de privacidad y protección de datos de ZB, la web de análisis del fútbol regional FFCV.">
+<title>Condiciones de uso y privacidad · ZB</title><meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="img/zb-192.png">
+<style>
+:root{color-scheme:light dark;--ink:#08231d;--paper:#f6fbf9;--mute:#4b625b;--acc:#0e9f74}
+@media(prefers-color-scheme:dark){:root{--ink:#e7f5ef;--paper:#071a16;--mute:#9fb8b0;--acc:#2ee3a0}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}h1{font-size:30px;line-height:1.2;margin:8px 0 6px}h2{font-size:19px;margin:28px 0 6px}
+p,li{color:var(--ink)}small,.m{color:var(--mute)}a{color:var(--acc)}
+</style><style>
+#zbck{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;width:min(560px,calc(100% - 24px));box-sizing:border-box;padding:16px 16px 14px;border-radius:20px;background:rgba(40,80,130,.45);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1.5px solid rgba(127,232,189,.6);text-shadow:0 1px 2px rgba(0,0,0,.35);color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.35);font:500 13.5px/1.45 Montserrat,system-ui,sans-serif}
+#zbck b{display:block;font-size:15px;margin-bottom:4px}#zbck p{margin:0 0 12px;color:#cfe0f0}#zbck a{color:#7fe8bd}
+#zbck .zbck-b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#zbck button{font:800 13px Montserrat,system-ui,sans-serif;padding:11px 6px;border-radius:12px;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff}
+#zbck button:focus-visible{outline:2px solid #7fe8bd;outline-offset:2px}
+@media(max-width:340px){#zbck .zbck-b{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){var K="zb_galetes";function v(){try{return localStorage.getItem(K)}catch(e){return "x"}}
+function es(){try{return localStorage.getItem("lang")==="es"}catch(e){return false}}
+function show(){if(document.getElementById("zbck"))return;var E=es(),d=document.createElement("div");d.id="zbck";d.setAttribute("role","dialog");d.setAttribute("aria-label",E?"Cookies":"Galetes");
+d.innerHTML=E?'<b>Cookies</b><p>ZB usa solo las cookies mínimas para funcionar (idioma, sesión del juego, uso sin conexión). Si algún día hay otras, como de publicidad, solo se usarán si las aceptas. <a href="/cookies.html">Más información</a></p><div class="zbck-b"><button data-c="rebutjades">Rechazar</button><button data-c="minimes">Solo mínimas</button><button data-c="totes">Aceptar todas</button></div>'
+:'<b>Galetes</b><p>ZB fa servir només les galetes mínimes per a funcionar (idioma, sessió del joc, ús sense connexió). Si algun dia n\'hi ha d\'altres, com de publicitat, només es faran servir si les acceptes. <a href="/galetes.html">Més informació</a></p><div class="zbck-b"><button data-c="rebutjades">Rebutjar</button><button data-c="minimes">Només mínimes</button><button data-c="totes">Acceptar totes</button></div>';
+d.querySelectorAll("button").forEach(function(b){b.onclick=function(){try{localStorage.setItem(K,b.getAttribute("data-c")+"|"+new Date().toISOString().slice(0,10))}catch(e){}d.remove()}});document.body.appendChild(d)}
+window.zbGaletes=function(){try{localStorage.removeItem(K)}catch(e){}show()};
+window.zbGaletesOk=function(){var x=v()||"";return x.indexOf("totes")===0};
+function go(){if(!v())show()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
+</script>
+</head><body><main>
+<p><a href="./">← ZB</a> · <a href="./condicions.html" hreflang="ca" lang="ca">Llegir en valencià</a></p>
+<h1>Condiciones de uso y privacidad de ZB</h1>
+<p class="m">Última actualización: 30 de diciembre de 2026</p>
+
+<h2>1. Quiénes somos</h2>
+<p>ZB es un proyecto independiente de análisis del fútbol territorial de la Comunitat Valenciana (Primera, Segona y Tercera) y un juego de equipos entre amigos.</p>
+<p>ZB no tiene ninguna vinculación oficial, patrocinio ni relación con la Federació de Futbol de la Comunitat Valenciana ni con los clubes que aparecen.</p>
+<p>La titular y responsable de ZB es Clara Zamora Segarra.</p>
+<p>Para cualquier consulta, sugerencia o cuestión legal, puedes escribir a <a href="mailto:zb.analisis@gmail.com">zb.analisis@gmail.com</a>.</p>
+
+<h2>2. Uso permitido</h2>
+<p>Puedes consultar la web, compartir enlaces y citar datos concretos en conversaciones, redes sociales o medios, siempre que indiques que la fuente es ZB y pongas el enlace.</p>
+
+<h2>3. Uso prohibido</h2>
+<ul>
+<li>Copiar, descargar o extraer de forma automática o masiva los datos, estadísticas, análisis, puntuaciones, precios o cualquier otro contenido de ZB, con robots, scrapers, scripts o cualquier otro medio.</li>
+<li>Reutilizar la base de datos de ZB, o partes sustanciales, en otras webs, aplicaciones, juegos o productos, aunque sean gratuitos.</li>
+<li>Usar los contenidos de ZB para entrenar modelos de inteligencia artificial.</li>
+<li>Intentar acceder al servidor o a la base de datos del juego por vías distintas de la propia web, o alterar su funcionamiento.</li>
+</ul>
+
+<h2>4. Propiedad y responsabilidad</h2>
+<p>La selección, la organización y el tratamiento de los datos, los análisis, las puntuaciones y los precios del juego, el diseño y el código de ZB son obra de ZB y están protegidos por la normativa de propiedad intelectual y por el derecho sui generis sobre las bases de datos. Los escudos y nombres de los clubes pertenecen a sus titulares.</p>
+<h3>Escudos, nombres y datos de competición</h3>
+<p>Los escudos, nombres y marcas de los clubes pertenecen a sus titulares y aparecen en ZB solo para identificar a los equipos en la información de la competición. Su presencia no implica ninguna relación, patrocinio ni aprobación por parte de los clubes.</p>
+<p>Si representas a un club y no quieres que tu escudo aparezca en ZB, o crees que algún contenido vulnera tus derechos, escribe a <a href="mailto:zb.analisis@gmail.com">zb.analisis@gmail.com</a> y lo retiraremos en un plazo máximo de 15 días.</p>
+<p>La información de ZB tiene una finalidad informativa y de entretenimiento. Hacemos todo lo posible para que sea correcta, pero ZB no se hace responsable de errores en la información oficial de las competiciones, de retrasos en la actualización ni de incidencias en el cálculo de las puntuaciones del juego. Si detectas alguno, avísanos y lo corregiremos.</p>
+
+<h2>5. El juego y normas de conducta</h2>
+<p>El juego de ZB es gratuito y sin premios en dinero. El dinero del juego es ficticio y no se puede cambiar por dinero real, ni se apuesta nada. Por tanto, no es un juego de azar ni de apuestas. Cada persona puede tener un solo usuario.</p>
+<p><b>Edad mínima:</b> para registrarte y jugar tienes que tener 14 años o más. Si tienes menos de 14 años, no te puedes registrar. Si descubrimos que una cuenta es de una persona menor de 14 años, la eliminaremos con todos sus datos. Si eres padre, madre o tutor y crees que tu hijo o hija menor de 14 años se ha registrado, escríbenos y borraremos la cuenta.</p>
+<p>Si algún día ZB organiza concursos con premios, se publicarán antes unas bases específicas para cada concurso.</p>
+<p>No se permiten nombres de usuario ofensivos, insultantes o discriminatorios, ni nombres que suplanten la identidad de otras personas o clubes. El nombre de usuario solo se puede cambiar una vez por temporada.</p>
+<p>ZB puede cambiar los nombres que incumplan estas normas y suspender a los usuarios que hagan trampas o incumplan estas condiciones.</p>
+
+<h2>6. Datos personales (política de privacidad)</h2>
+<ul>
+<li><b>Responsable:</b> Clara Zamora Segarra, titular del proyecto ZB, con correo de contacto <a href="mailto:zb.analisis@gmail.com">zb.analisis@gmail.com</a>.</li>
+<li><b>Qué datos guardamos:</b>
+ <ul>
+ <li>Para jugar hay que entrar con una cuenta de Google. ZB solo guarda un identificador interno, el nombre de usuario que eliges, la zona y el equipo favorito.</li>
+ <li>También guarda tu actividad dentro del juego: ligas, equipos, ofertas, alineaciones y puntos.</li>
+ <li>Si activas los avisos en el móvil, guarda la dirección técnica de tu navegador para enviártelos y qué avisos quieres recibir.</li>
+ <li>Como entras con Google, el servicio de inicio de sesión de Google (Firebase Authentication) guarda tu correo y el nombre de tu cuenta de Google, y las fechas de alta y de último acceso. ZB no los muestra a nadie, no los usa para nada más que para dejarte entrar y no te enviará correos.</li>
+ </ul></li>
+<li><b>Si nos envías una propuesta</b> desde el formulario de Contacto, guardamos el texto y, si lo escribes, tu correo, solo para leerla y contestarte. No hace falta que pongas el correo.</li>
+<li><b>Estadísticas de visitas:</b> para saber cuánta gente visita ZB y qué secciones usa, contamos las visitas de forma anónima y agregada. No usamos cookies ni guardamos nada en tu dispositivo, y no guardamos tu dirección IP ni ningún identificador. Por cada visita solo se suma 1 a los contadores del día: si entras desde el móvil o el ordenador, si vienes de un buscador, de una red social o directamente, el idioma, las secciones que miras y el tiempo aproximado. Con estos datos no se puede saber quién eres.</li>
+<li><b>Para qué:</b> para gestionar tu perfil y tus ligas, calcular las puntuaciones y, si lo has elegido, enviarte avisos.</li>
+<li><b>Base legal:</b> tu consentimiento al registrarte y la prestación del servicio del juego que solicitas.</li>
+<li><b>Cuánto tiempo:</b> mientras mantengas la cuenta. Cuando la borras, eliminamos tu perfil, tu cuenta de inicio de sesión y tus datos del juego en un plazo máximo de un mes. Las propuestas del formulario de Contacto se guardan como máximo 12 meses. Los registros técnicos del servidor (que guardan el identificador interno y el tipo de acción, para detectar errores y abusos) se borran automáticamente a los 30 días.</li>
+<li><b>Quién interviene:</b>
+ <ul>
+ <li>La web se aloja en GitHub Pages (GitHub Inc.), que trata la dirección IP de quien la visita para poder servirla.</li>
+ <li>El juego y los datos de los usuarios se alojan en Google Firebase (Google Ireland Ltd.). Las funciones del juego se ejecutan en servidores de la Unión Europea (Bélgica).</li>
+ <li>El inicio de sesión lo hace Google.</li>
+ <li>Los avisos en el móvil pasan por el servicio de notificaciones de tu navegador (Google, Apple o Mozilla, según el que uses).</li>
+ <li>Estas empresas actúan como encargadas del tratamiento. Algunas pueden tratar datos en Estados Unidos; en ese caso lo hacen con las garantías del Marco de Privacidad de Datos UE-EE. UU. y las cláusulas contractuales tipo de la Comisión Europea.</li>
+ <li>No vendemos ni cedemos tus datos a nadie más.</li>
+ </ul></li>
+<li><b>Tus derechos:</b> puedes acceder a tus datos, rectificarlos o pedir que se borre tu cuenta y todos tus datos en cualquier momento.
+ <ul>
+ <li>El nombre y el equipo favorito los puedes cambiar tú mismo en la sección Perfil del juego.</li>
+ <li>Puedes borrar la cuenta y todos tus datos tú mismo desde la sección Perfil del juego, con el botón «Borrar mi cuenta».</li>
+ <li>Para el resto, escribe a <a href="mailto:zb.analisis@gmail.com">zb.analisis@gmail.com</a>.</li>
+ <li>También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</li>
+ </ul></li>
+</ul>
+<h3>Datos de los jugadores y miembros de los equipos</h3>
+<ul>
+<li><b>Qué datos:</b> ZB publica el nombre, el equipo, las apariciones, los goles, las tarjetas y las sanciones deportivas de los jugadores de las competiciones que sigue. De las tarjetas y sanciones solo publica el tipo (amarilla, doble amarilla, expulsión o acumulación) y los partidos, nunca la descripción de la conducta. No publica fotografías, fechas de nacimiento, contacto ni ningún otro dato personal. Tampoco publica nombres de árbitros.</li>
+<li><b>Para qué:</b> para informar de los resultados y las estadísticas de competiciones deportivas que son públicas, y para calcular las puntuaciones del juego.</li>
+<li><b>Base legal:</b> el interés legítimo y la libertad de información sobre actividades deportivas públicas.</li>
+<li><b>Tus derechos:</b> si eres jugador o miembro de un equipo, puedes oponerte a que tu nombre aparezca en ZB, o pedir que se corrija un dato, escribiendo a <a href="mailto:zb.analisis@gmail.com">zb.analisis@gmail.com</a>. Ocultaremos tu nombre o corregiremos el dato en un plazo máximo de un mes, y normalmente mucho antes. También puedes reclamar ante la AEPD (aepd.es).</li>
+</ul>
+
+<h2>7. Cookies</h2>
+<p>ZB solo usa cookies y almacenamiento técnicos, necesarios para que la web funcione: recordar el idioma, mantener la sesión del juego y guardar la web para poder abrirla sin conexión. No usamos cookies de publicidad ni de seguimiento.</p>
+<p>Tienes toda la información, con la lista de cookies, en la <a href="./cookies.html">Política de cookies</a>. Si en el futuro ZB incluye publicidad, la actualizaremos y te pediremos el consentimiento antes.</p>
+<h3>Publicidad</h3>
+<p>Si ZB muestra anuncios, siempre estarán identificados claramente con la etiqueta «Publicidad» y separados visualmente del resto de la web. Un anuncio nunca se presentará como si fuera una noticia, una crónica, un análisis o un consejo de ZB. Los contenidos de ZB (noticias, crónicas, clasificaciones, rankings y el buscador de equipos) no están pagados ni condicionados por ningún anunciante.</p>
+
+<h2>8. Contenido de los usuarios y denuncias</h2>
+<p>Los nombres de usuario, los nombres de las ligas, las votaciones y las propuestas los escriben los usuarios, y ZB no los revisa uno por uno antes de publicarlos, aunque tiene un filtro automático de insultos. Si ves algún contenido ilegal, ofensivo o que suplanta a una persona o un club, escribe a <a href="mailto:zb.analisis@gmail.com">zb.analisis@gmail.com</a> indicando dónde está (liga, usuario o página) y por qué crees que se debe retirar. Lo revisaremos con diligencia y, si incumple la ley o estas condiciones, lo retiraremos o lo cambiaremos y avisaremos al usuario afectado explicándole el motivo. Este correo es también el punto de contacto de ZB para las autoridades y para los usuarios.</p>
+
+<h2>9. Ley aplicable</h2>
+<p>Estas condiciones se rigen por la ley española. Si eres consumidor, puedes reclamar ante los juzgados de tu domicilio.</p>
+
+<h2>10. Cambios</h2>
+<p>Estas condiciones se pueden actualizar. La versión vigente es siempre la que se publica en esta página. Si hay diferencias entre la versión en valenciano y en castellano, ambas tienen el mismo valor y se interpretarán de la forma más favorable para el usuario.</p>
+<p>Si quieres usar datos de ZB de forma distinta a la que permiten estas condiciones, pídelo antes.</p>
+</main></body></html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Política de cookies de ZB: cuáles usamos, para qué y cómo rechazarlas.">
+<title>Política de cookies · ZB</title><meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="img/zb-192.png">
+<style>
+:root{color-scheme:light dark;--ink:#08231d;--paper:#f6fbf9;--mute:#4b625b;--acc:#0e9f74}
+@media(prefers-color-scheme:dark){:root{--ink:#e7f5ef;--paper:#071a16;--mute:#9fb8b0;--acc:#2ee3a0}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:32px 20px 64px}h1{font-size:30px;line-height:1.2;margin:8px 0 6px}h2{font-size:19px;margin:28px 0 6px}
+p,li{color:var(--ink)}small,.m{color:var(--mute)}a{color:var(--acc)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0}th,td{border-bottom:1px solid rgba(127,127,127,.25);padding:8px 6px;text-align:left;vertical-align:top}th{color:var(--mute);font-weight:600}
+</style><style>
+#zbck{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;width:min(560px,calc(100% - 24px));box-sizing:border-box;padding:16px 16px 14px;border-radius:20px;background:rgba(40,80,130,.45);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1.5px solid rgba(127,232,189,.6);text-shadow:0 1px 2px rgba(0,0,0,.35);color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.35);font:500 13.5px/1.45 Montserrat,system-ui,sans-serif}
+#zbck b{display:block;font-size:15px;margin-bottom:4px}#zbck p{margin:0 0 12px;color:#cfe0f0}#zbck a{color:#7fe8bd}
+#zbck .zbck-b{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#zbck button{font:800 13px Montserrat,system-ui,sans-serif;padding:11px 6px;border-radius:12px;cursor:pointer;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.1);color:#fff}
+#zbck button:focus-visible{outline:2px solid #7fe8bd;outline-offset:2px}
+@media(max-width:340px){#zbck .zbck-b{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){var K="zb_galetes";function v(){try{return localStorage.getItem(K)}catch(e){return "x"}}
+function es(){try{return localStorage.getItem("lang")==="es"}catch(e){return false}}
+function show(){if(document.getElementById("zbck"))return;var E=es(),d=document.createElement("div");d.id="zbck";d.setAttribute("role","dialog");d.setAttribute("aria-label",E?"Cookies":"Galetes");
+d.innerHTML=E?'<b>Cookies</b><p>ZB usa solo las cookies mínimas para funcionar (idioma, sesión del juego, uso sin conexión). Si algún día hay otras, como de publicidad, solo se usarán si las aceptas. <a href="/cookies.html">Más información</a></p><div class="zbck-b"><button data-c="rebutjades">Rechazar</button><button data-c="minimes">Solo mínimas</button><button data-c="totes">Aceptar todas</button></div>'
+:'<b>Galetes</b><p>ZB fa servir només les galetes mínimes per a funcionar (idioma, sessió del joc, ús sense connexió). Si algun dia n\'hi ha d\'altres, com de publicitat, només es faran servir si les acceptes. <a href="/galetes.html">Més informació</a></p><div class="zbck-b"><button data-c="rebutjades">Rebutjar</button><button data-c="minimes">Només mínimes</button><button data-c="totes">Acceptar totes</button></div>';
+d.querySelectorAll("button").forEach(function(b){b.onclick=function(){try{localStorage.setItem(K,b.getAttribute("data-c")+"|"+new Date().toISOString().slice(0,10))}catch(e){}d.remove()}});document.body.appendChild(d)}
+window.zbGaletes=function(){try{localStorage.removeItem(K)}catch(e){}show()};
+window.zbGaletesOk=function(){var x=v()||"";return x.indexOf("totes")===0};
+function go(){if(!v())show()}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",go);else go()})();
+</script>
+</head><body><main>
+<p><a href="./">← ZB</a> · <a href="./galetes.html" hreflang="ca" lang="ca">Llegir en valencià</a></p>
+<h1>Política de cookies de ZB</h1>
+<p class="m">Última actualización: 30 de diciembre de 2026</p>
+
+<h2>1. Qué son las cookies</h2>
+<p>Las cookies y el almacenamiento local son pequeños archivos o datos que una web guarda en tu navegador para funcionar o para recordar información entre visitas.</p>
+
+<h2>2. Cuáles usamos ahora</h2>
+<p>Ahora mismo ZB <b>solo usa cookies y almacenamiento técnicos</b>, necesarios para que la web y el juego funcionen. No usamos cookies de analítica, de publicidad ni de seguimiento, y por eso no te pedimos consentimiento.</p>
+<p>Para saber cuántas visitas tenemos, contamos las visitas de forma <b>anónima y agregada, sin cookies y sin guardar nada en tu dispositivo</b>: solo sumamos 1 a unos contadores del día (móvil u ordenador, de dónde vienes, idioma, secciones y tiempo aproximado). No guardamos la IP ni ningún identificador. Lo explicamos en las <a href="./condiciones.html">Condiciones y privacidad</a>.</p>
+<table>
+<tr><th>Nombre</th><th>Quién la pone</th><th>Para qué</th><th>Duración</th></tr>
+<tr><td>lang</td><td>ZB</td><td>Recordar el idioma que has elegido (valenciano o castellano).</td><td>Hasta que la borres</td></tr>
+<tr><td>zb_lastL</td><td>ZB</td><td>Recordar la última liga del juego que has abierto.</td><td>Hasta que la borres</td></tr>
+<tr><td>zb_galetes</td><td>ZB</td><td>Guardar tu elección sobre las cookies (rechazadas, mínimas o todas) y la fecha.</td><td>Hasta que la borres</td></tr>
+<tr><td>zb_noins</td><td>ZB</td><td>Recordar que no quieres ver el aviso para instalar la web en el móvil.</td><td>Hasta que la borres</td></tr>
+<tr><td>Memoria caché de la web (service worker)</td><td>ZB</td><td>Guardar la web para que se abra más rápido y funcione sin conexión.</td><td>Hasta que la borres</td></tr>
+<tr><td>Sesión del juego (firebase:authUser y similares)</td><td>Google Firebase</td><td>Mantener la sesión abierta si entras al juego con tu cuenta de Google.</td><td>Hasta que cierres la sesión</td></tr>
+<tr><td>Cookies de inicio de sesión de Google</td><td>Google</td><td>Solo cuando entras al juego con Google, en la ventana de inicio de sesión de Google.</td><td>Las fija Google</td></tr>
+</table>
+<p>Si no entras al juego, ZB solo guarda el idioma, la memoria caché de la web y, si lo has cerrado, el aviso de instalación.</p>
+
+<h2>3. Publicidad (en el futuro)</h2>
+<p>Si ZB incluye publicidad (por ejemplo, de Google AdSense), estos proveedores podrán usar cookies para mostrar los anuncios, medirlos y, si lo aceptas, personalizarlos.</p>
+<p>Antes de activarla actualizaremos esta página con la lista de cookies. Además, la primera vez que entres te mostraremos un aviso con tres opciones:</p>
+<ul>
+<li><b>Rechazar</b> todas las cookies que no son necesarias, con un solo botón, al mismo nivel y con la misma visibilidad que el de aceptar.</li>
+<li><b>Aceptarlas</b>.</li>
+<li><b>Elegir</b> cuáles quieres.</li>
+</ul>
+<p>Los anuncios llevarán siempre la etiqueta «Publicidad» y no se mezclarán con las noticias ni con los contenidos de ZB.</p>
+<p><button type="button" onclick="zbGaletes()" style="font:800 14px Montserrat,system-ui,sans-serif;padding:10px 16px;border-radius:12px;border:0;background:#0b2545;color:#fff;cursor:pointer">Cambiar mi elección de cookies</button></p>
+<p>No hará falta aceptar nada para usar la web: si las rechazas, o si cierras el aviso sin elegir, no se usará ninguna cookie que no sea necesaria. Podrás cambiar tu elección en cualquier momento desde el enlace «Cookies» del pie de la web, y retirar el consentimiento será tan fácil como darlo.</p>
+
+<h2>4. Cómo controlarlas o borrarlas</h2>
+<p>Puedes borrar las cookies y los datos de sitios web desde la configuración de tu navegador:</p>
+<ul>
+<li><b>Chrome:</b> Configuración → Privacidad y seguridad → Cookies y otros datos de sitios.</li>
+<li><b>Safari (iPhone):</b> Ajustes → Safari → Avanzado → Datos de sitios web.</li>
+<li><b>Firefox:</b> Ajustes → Privacidad y seguridad → Cookies y datos del sitio.</li>
+<li><b>Edge:</b> Configuración → Cookies y permisos del sitio.</li>
+</ul>
+<p>Si borras las cookies técnicas, la web volverá al idioma por defecto y tendrás que volver a entrar al juego.</p>
+
+<h2>5. Más información</h2>
+<p>Para cualquier duda sobre cookies o sobre tus datos, escribe a <a href="mailto:zb.analisis@gmail.com">zb.analisis@gmail.com</a>. El resto de condiciones y la política de privacidad están en <a href="./condiciones.html">Condiciones y privacidad</a>.</p>
+</main></body></html>
