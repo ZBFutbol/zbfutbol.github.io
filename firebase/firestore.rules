@@ -30,7 +30,7 @@ service cloud.firestore {
       function valid() {
         let d = request.resource.data;
         return d.keys().hasOnly(['alias', 'key', 'fav', 'picks'])
-          && d.alias is string && d.alias.size() >= 3 && d.alias.size() <= 20
+          && d.alias is string && d.alias.size() >= 3 && d.alias.size() <= 20 && d.alias.matches("^[\\p{L}\\p{N} ._·'-]+$")
           && d.key is string && d.fav is string && d.fav.size() <= 40
           && d.picks is map && d.picks.keys().hasOnly(['primera', 'segona', 'tercera']);
       }
@@ -38,6 +38,16 @@ service cloud.firestore {
   
     // ---------- Fantasy ZB: el servidor (GitHub Actions) escriu; els usuaris només fan peticions ----------
     function signedIn() { return request.auth != null; }
+    // Noms d'usuari: només lletres, números, espais i . _ · ' - (res de < > ni codi). La clau és el nom normalitzat.
+    function aliasOk(a) { return a is string && a.size() >= 3 && a.size() <= 20 && a.matches("^[\\p{L}\\p{N} ._·'-]+$"); }
+    function aliasKey(a) {
+      return a.lower().replace('[àáâäã]', 'a').replace('[èéêë]', 'e').replace('[ìíîï]', 'i').replace('[òóôöõ]', 'o').replace('[ùúûü]', 'u').replace('ç', 'c').replace('ñ', 'n').replace('[^a-z0-9]', '').replace('0', 'o').replace('[1l]', 'i').replace('3', 'e').replace('4', 'a').replace('5', 's');
+    }
+    function reserved(k) { return k.matches('^(zb|zbfutboi|admin|administrador|administracio|administracion|root|soporte|suport|moderador|oficiai|ffcv|sistema|iiiga|iiga)$'); }
+    function strMax(d, f, n) { return !(f in d) || (d[f] is string && d[f].size() <= n); }
+    // Taules només del servidor: ningú hi pot llegir ni escriure des de la web
+    match /g_codes/{c} { allow read, write: if false; }
+    match /g_rate/{u} { allow read, write: if false; }
     function member(L) { return signedIn() && request.auth.uid in get(/databases/$(database)/documents/g_leagues/$(L)).data.members; }
     match /g_state/{d} { allow read: if true; allow write: if false; }
     // Avisos al mòbil: cada usuari només toca les seues subscripcions i preferències
@@ -46,7 +56,7 @@ service cloud.firestore {
     // Usuari del fantasy: es crea des de la web; el nom (normalitzat) és únic i no es pot canviar.
     match /g_aliases/{key} {
       allow read: if true;
-      allow create: if signedIn() && key.matches('^[a-z0-9]{3,20}$')
+      allow create: if signedIn() && key.matches('^[a-z0-9]{3,20}$') && !reserved(key)
         && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
         && getAfter(/databases/$(database)/documents/g_profiles/$(request.auth.uid)).data.key == key;
       allow update, delete: if false;
@@ -55,7 +65,7 @@ service cloud.firestore {
       allow read: if true;
       allow create: if signedIn() && u == request.auth.uid
         && request.resource.data.keys().hasOnly(['alias', 'key', 'zone', 'fav', 'created'])
-        && request.resource.data.alias is string && request.resource.data.alias.size() >= 3 && request.resource.data.alias.size() <= 20
+        && aliasOk(request.resource.data.alias) && request.resource.data.key == aliasKey(request.resource.data.alias)
         && request.resource.data.zone in ['castello', 'valencia', 'alacant'] && request.resource.data.fav is string && request.resource.data.fav.size() <= 40
         && getAfter(/databases/$(database)/documents/g_aliases/$(request.resource.data.key)).data.uid == u;
       allow update: if signedIn() && u == request.auth.uid
@@ -106,7 +116,13 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
         && request.resource.data.type in ['profile', 'profileEdit', 'create', 'join', 'sell', 'clause', 'shield', 'offerAccept', 'offerReject', 'tick']
-        && request.resource.data.keys().hasOnly(['uid', 'type', 'status', 'at', 'alias', 'zone', 'fav', 'mode', 'name', 'code', 'league', 'team', 'to', 'pay', 'offer']);
+        && request.resource.data.keys().hasOnly(['uid', 'type', 'status', 'at', 'alias', 'zone', 'fav', 'mode', 'name', 'code', 'league', 'team', 'to', 'pay', 'offer'])
+        && strMax(request.resource.data, 'alias', 40) && strMax(request.resource.data, 'name', 60) && strMax(request.resource.data, 'code', 20)
+        && strMax(request.resource.data, 'league', 40) && strMax(request.resource.data, 'team', 40) && strMax(request.resource.data, 'zone', 20)
+        && strMax(request.resource.data, 'fav', 40) && strMax(request.resource.data, 'mode', 20) && strMax(request.resource.data, 'offer', 40)
+        && strMax(request.resource.data, 'at', 40)
+        && (!('pay' in request.resource.data) || request.resource.data.pay is number)
+        && (!('to' in request.resource.data) || request.resource.data.to is number || request.resource.data.to in ['on', 'off', 'accept']);
       allow update, delete: if false;
     }
     match /g_leagues/{L} {
@@ -119,24 +135,32 @@ service cloud.firestore {
         return x.status == 'open' && (!('closesAt' in x) || request.time < x.closesAt);
       }
       match /listings/{x} { allow read: if true; allow write: if false; }
+      // codi d'invitació: només el veuen els membres de la lliga
+      match /priv/{x} { allow read: if member(L); allow write: if false; }
       match /ledger/{x} { allow read: if member(L); allow write: if false; }
       match /bids/{b} {
         allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
         allow create, update: if member(L) && request.resource.data.uid == request.auth.uid
           && b == request.auth.uid + '_' + request.resource.data.listing
-          && request.resource.data.amount is number && request.resource.data.amount > 0
+          && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 1000
           && request.resource.data.keys().hasOnly(['uid', 'listing', 'amount', 'at'])
           && bidOpen(L, request.resource.data.listing);
       }
       match /lineups/{u} {
         allow read: if signedIn() && request.auth.uid == u;
         allow write: if member(L) && request.auth.uid == u
-          && request.resource.data.keys().hasOnly(['teams', 'pos', 'cap', 'at']) && request.resource.data.teams is list && request.resource.data.teams.size() <= 13;
+          && request.resource.data.keys().hasOnly(['teams', 'pos', 'cap', 'at']) && request.resource.data.teams is list && request.resource.data.teams.size() <= 13
+          && (request.resource.data.get('cap', null) == null || (request.resource.data.cap is string && request.resource.data.cap.size() <= 40)) && strMax(request.resource.data, 'at', 40)
+          && (!('pos' in request.resource.data) || request.resource.data.pos is map || request.resource.data.pos is list || request.resource.data.pos is string);
       }
       match /offers/{o} {
         allow read: if signedIn() && (resource.data.from == request.auth.uid || resource.data.to == request.auth.uid);
         allow create: if member(L) && request.resource.data.from == request.auth.uid && request.resource.data.status == 'open'
-          && request.resource.data.amount is number && request.resource.data.amount > 0
+          && request.resource.data.amount is number && request.resource.data.amount > 0 && request.resource.data.amount <= 1000
+          && request.resource.data.team is string && request.resource.data.team.size() <= 40
+          && request.resource.data.to is string && request.resource.data.to != request.auth.uid
+          && request.resource.data.to in get(/databases/$(database)/documents/g_leagues/$(L)).data.members
+          && strMax(request.resource.data, 'at', 40)
           && request.resource.data.keys().hasOnly(['team', 'from', 'to', 'amount', 'status', 'at']);
         allow update: if signedIn() && resource.data.from == request.auth.uid && resource.data.status == 'open'
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) && request.resource.data.status == 'cancel·lada';

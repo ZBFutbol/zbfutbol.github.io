@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 // Motor del fantasy ZB. Cada execució (GitHub Actions, cada 10 minuts) fa, per ordre:
 // peticions dels usuaris → tancament d'alineacions → càlcul de punts → mercat diari → demanda diària.
 // Totes les operacions són idempotents: si una execució falla, la següent ho reprén.
@@ -46,8 +47,9 @@ export function maxUsers(mode, counts) {
   return Math.min(...Object.entries(MODES[mode].cats).map(([c, q]) => Math.floor((counts[c] || 0) * (1 - CFG.leagues.freeShare) / q.squad)));
 }
 
-const normAlias = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '')
-  .replace(/0/g, 'o').replace(/[1l]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's');
+const RESERVED = /^(zb|zbfutboi|admin|administrador|administracio|administracion|root|soporte|suport|moderador|oficiai|ffcv|sistema|iiiga|iiga)$/;
+const cleanAlias = (s) => String(s || '').normalize('NFC').replace(/[^\p{L}\p{N} ._·'-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+const normAlias = (s) => (s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]/g, '').replace(/0/g, 'o').replace(/[1l]/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5/g, 's');
 
 function rngFrom(str) { let h = 2166136261; for (const c of str) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296; }
 
@@ -122,9 +124,13 @@ export class Game {
   async processOne(id) {
     await this.resetLeagues('v3');
     const r = await this.db.claim(`g_requests/${id}`); if (!r) return;
+    // Límit de peticions per usuari (evita inundar el servidor): 20 per minut
+    { const lim = await this.rateHit(r.uid, 'min', 20);
+      if (!lim) { await this.db.set(`g_requests/${id}`, { status: 'error', msg: 'Massa peticions seguides. Espera un minut i torna-ho a provar.', doneAt: this.now.toISOString() }, true); return; } }
     // Qualsevol petició fa també la feina pendent de l'hora: tancar subhastes vençudes i alineacions
     try { await this.lockRound(); await this.runMarket(); } catch (e) { this.log('motor', String(e.message || e)); }
     if (r.type === 'tick') { await this.db.set(`g_requests/${id}`, { status: 'done', msg: '', doneAt: this.now.toISOString() }, true); if (this.pricesDirty) await this.savePrices(); await this.summaries(); await this.flushNotes(); return; }
+    if (r.type === 'join') { try { await this.migrateCodes(); } catch (e) { this.log('motor', String(e.message || e)); } }
     let res;
     try { res = await this.handle(r); } catch (e) { res = { ok: false, msg: String(e.message || e) }; }
     try { if (r.league) await this.ensureSaleListings(r.league); } catch (e) { this.log('motor', String(e.message || e)); }
@@ -133,6 +139,17 @@ export class Game {
     if (res.ok) { if (this.pricesDirty) await this.savePrices(); await this.summaries(); }
     await this.flushNotes();
   }
+
+  // Comptador per usuari i finestra de temps (minut o dia). Torna false si ja ha passat el límit.
+  async rateHit(uid, kind, max) {
+    const key = kind === 'min' ? this.now.toISOString().slice(0, 16) : this.now.toISOString().slice(0, 10);
+    const path = `g_rate/${String(uid || 'x').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || 'x'}`;
+    const d = (await this.db.get(path)) || {};
+    const n = d[kind] === key ? (d[kind + 'N'] || 0) + 1 : 1;
+    await this.db.set(path, { [kind]: key, [kind + 'N']: n }, true);
+    return n <= max;
+  }
+  async rateSeen(uid, kind) { const d = (await this.db.get(`g_rate/${String(uid || 'x').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64) || 'x'}`)) || {}; const key = kind === 'min' ? this.now.toISOString().slice(0, 16) : this.now.toISOString().slice(0, 10); return d[kind] === key ? d[kind + 'N'] || 0 : 0; }
 
   async processRequests() {
     const stuck = (await this.db.list('g_requests', (r) => (r.at || '') < new Date(this.now - 5 * 60e3).toISOString(), ['status', '==', 'working']));
@@ -150,9 +167,10 @@ export class Game {
     const fail = (msg) => ({ ok: false, msg });
     const prof = await this.db.get(`g_profiles/${r.uid}`);
     if (r.type === 'profile') {
-      const alias = String(r.alias || '').trim().slice(0, 20), key = normAlias(alias);
+      const alias = cleanAlias(r.alias), key = normAlias(alias);
       if (prof) return fail('El nom d’usuari ja està triat i no es pot canviar.');
       if (key.length < 3) return fail('El nom necessita almenys 3 lletres o números.');
+      if (RESERVED.test(key)) return fail('Eixe nom està reservat. Tria’n un altre.');
       if (await this.db.get(`g_aliases/${key}`)) return fail('Eixe nom, o un de quasi igual, ja el té una altra persona.');
       if (!['castello', 'valencia', 'alacant'].includes(r.zone)) return fail('Tria una zona.');
       await this.db.batch(async (b) => {
@@ -165,8 +183,9 @@ export class Game {
     if (r.type === 'profileEdit') {
       const upd = {};
       if (r.alias != null && String(r.alias).trim() !== prof.alias) {
-        const alias = String(r.alias).trim().slice(0, 20), key = normAlias(alias);
+        const alias = cleanAlias(r.alias), key = normAlias(alias);
         if (key.length < 3) return fail('El nom necessita almenys 3 lletres o números.');
+        if (RESERVED.test(key)) return fail('Eixe nom està reservat. Tria’n un altre.');
         if (prof.aliasAt && seasonId(new Date(prof.aliasAt)) === seasonId(this.now)) return fail('El nom només es pot canviar una vegada per temporada, i ja l’has canviat. Podràs tornar a fer-ho a partir de l’1 de juliol.');
         if (key !== prof.key) { const ex = await this.db.get(`g_aliases/${key}`); if (ex && ex.uid !== r.uid) return fail('Eixe nom, o un de quasi igual, ja el té una altra persona.'); }
         upd.alias = alias; upd.key = key; upd.aliasAt = this.now.toISOString();
@@ -191,11 +210,11 @@ export class Game {
 
     if (r.type === 'create') {
       if (!MODES[r.mode]) return fail('Mode desconegut.');
-      const name = String(r.name || '').trim().slice(0, 30); if (name.length < 3) return fail('Posa un nom a la lliga.');
-      const R = rngFrom(r.id + this.now.toISOString()); let code;
-      do { code = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(R() * 32)]).join(''); } while ((await this.db.list('g_leagues', (l) => l.code === code)).length);
+      const name = String(r.name || '').normalize('NFC').replace(/[^\p{L}\p{N} ._·'!?&+-]/gu, '').replace(/\s+/g, ' ').trim().slice(0, 30); if (name.length < 3) return fail('Posa un nom a la lliga.');
+      let code; do { code = Array.from({ length: 8 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[crypto.randomInt(32)]).join(''); } while (await this.db.get(`g_codes/${code}`));
       const q = await leagueQuota(), cq = await createdQuota();
-      const id = await this.db.add('g_leagues', { name, mode: r.mode, code, owner: r.uid, max: maxUsers(r.mode, this.counts), members: [], season: SEAS, created: this.now.toISOString() });
+      const id = await this.db.add('g_leagues', { name, mode: r.mode, owner: r.uid, max: maxUsers(r.mode, this.counts), members: [], season: SEAS, created: this.now.toISOString() });
+      await this.setCode(id, code);
       await this.join(id, r.uid, prof); await bumpQuota(q);
       await this.db.set(`g_profiles/${r.uid}`, { cr: { ...(prof.cr || {}), [SEAS]: cq + 1 } }, true);
       return { ok: true, msg: `Lliga creada. Codi: ${code}`, league: id };
@@ -208,19 +227,22 @@ export class Game {
       let L = pub.filter((l) => l.members.length < l.max).sort((a, b) => b.members.length - a.members.length || a.created.localeCompare(b.created))[0];
       if (!L) {
         const ZN = { castello: 'Castelló', valencia: 'València', alacant: 'Alacant' }, n = pub.length + 1;
-        const R = rngFrom(r.id + this.now.toISOString()); let code;
-        do { code = Array.from({ length: 6 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(R() * 32)]).join(''); } while ((await this.db.list('g_leagues', (l) => l.code === code)).length);
+        let code; do { code = Array.from({ length: 8 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[crypto.randomInt(32)]).join(''); } while (await this.db.get(`g_codes/${code}`));
         const name = `Lliga ${ZN[prof.zone]} ${mode === 'ps' ? 'P+S' : 'Tercera'} ${n}`;
-        const id = await this.db.add('g_leagues', { name, mode, code, owner: 'zb', pub: true, zone: prof.zone, max: Math.min(10, maxUsers(mode, this.counts)), members: [], season: SEAS, created: this.now.toISOString() });
+        const id = await this.db.add('g_leagues', { name, mode, owner: 'zb', pub: true, zone: prof.zone, max: Math.min(10, maxUsers(mode, this.counts)), members: [], season: SEAS, created: this.now.toISOString() });
+        await this.setCode(id, code);
         L = { id, name, members: [] };
       }
       { const q = await leagueQuota(); await this.join(L.id, r.uid, prof); await bumpQuota(q); }
       return { ok: true, msg: `T’hem posat a ${L.name}.`, league: L.id };
     }
     if (r.type === 'join') {
-      const code = String(r.code || '').trim().toUpperCase();
-      const [L] = await this.db.list('g_leagues', (l) => l.code === code);
-      if (!L) return fail('No hi ha cap lliga amb eixe codi.');
+      const code = String(r.code || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12);
+      // Màxim 10 codis equivocats al dia per usuari: així no es poden endevinar provant
+      if ((await this.rateSeen(r.uid, 'bad')) >= 10) return fail('Has provat massa codis equivocats hui. Demana el codi a qui ha creat la lliga i torna-ho a provar demà.');
+      const cd = code.length >= 6 ? await this.db.get(`g_codes/${code}`) : null;
+      const L = cd ? await this.db.get(`g_leagues/${cd.league}`).then((x) => x && { id: cd.league, ...x }) : null;
+      if (!L) { await this.rateHit(r.uid, 'bad', 10); return fail('No hi ha cap lliga amb eixe codi.'); }
       if (L.members.includes(r.uid)) return fail('Ja estàs en esta lliga.');
       if (L.members.length >= L.max) return fail(`La lliga està plena (${L.max} usuaris).`);
       { const q = await leagueQuota(); await this.join(L.id, r.uid, prof); await bumpQuota(q); }
@@ -364,6 +386,19 @@ export class Game {
   }
 
   /** Entrada a una lliga: plantilla aleatòria d'uns 200 M amb la barreja de categories del mode, i 50 M. */
+  // El codi d'invitació no va al document públic de la lliga: només el veuen els membres
+  async setCode(id, code) {
+    await this.db.set(`g_codes/${code}`, { league: id });
+    await this.db.set(`g_leagues/${id}/priv/code`, { code });
+  }
+  async migrateCodes() {
+    for (const L of await this.db.list('g_leagues')) if (L.code) {
+      const { id, code, ...rest } = L;
+      await this.setCode(id, code);
+      await this.db.set(`g_leagues/${id}`, rest);
+    }
+  }
+
   async join(leagueId, uid, prof) {
     const L = await this.db.get(`g_leagues/${leagueId}`), P = await this.prices();
     const taken = new Set(); for (const m of await this.db.list(`g_leagues/${leagueId}/members`)) Object.keys(m.squad).forEach((t) => taken.add(t));
@@ -594,7 +629,8 @@ export class Game {
   async resetLeagues(ver) {
     const s = await this.state(); if (s.reset === ver) return;
     for (const L of await this.db.list('g_leagues')) {
-      for (const sub of ['members', 'listings', 'bids', 'lineups', 'offers', 'ledger']) for (const x of await this.db.list(`g_leagues/${L.id}/${sub}`)) await this.db.del(`g_leagues/${L.id}/${sub}/${x.id}`);
+      for (const x of await this.db.list('g_codes', (c) => c.league === L.id)) await this.db.del(`g_codes/${x.id}`);
+      for (const sub of ['members', 'listings', 'bids', 'lineups', 'offers', 'ledger', 'priv']) for (const x of await this.db.list(`g_leagues/${L.id}/${sub}`)) await this.db.del(`g_leagues/${L.id}/${sub}/${x.id}`);
       await this.db.del(`g_leagues/${L.id}`);
     }
     this.dirty = true;
@@ -663,6 +699,7 @@ export class Game {
     await this.ensureTeams();
     await this.resetLeagues('v3');
     await this.retiredTeams();
+    try { await this.migrateCodes(); } catch (e) { this.log('motor', String(e.message || e)); }
     await this.processRequests();
     try { for (const L of await this.db.list('g_leagues')) await this.ensureSaleListings(L.id); } catch (e) { this.log('motor', String(e.message || e)); }
     await this.lockRound();

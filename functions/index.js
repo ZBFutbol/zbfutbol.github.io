@@ -23,9 +23,13 @@ export const tancament = onSchedule({ ...opt, schedule: '0 19 * * 5' }, motor);
 
 // Avís al moment quan algú rep una oferta
 export const novaOferta = onDocumentCreated({ document: 'g_leagues/{L}/offers/{id}', region: 'europe-west1', memory: '256MiB' }, async (ev) => {
-  const o = ev.data?.data(); if (!o || !o.to) return;
+  const o = ev.data?.data(); if (!o || !o.to || o.to === o.from) return;
   db ||= await firestoreDb(); data ||= loadGameData();
-  const [from, L] = [await db.get(`g_leagues/${ev.params.L}/members/${o.from}`), await db.get(`g_leagues/${ev.params.L}`)];
-  const t = data.teams?.[o.team]?.name || o.team;
+  const [from, L, to] = [await db.get(`g_leagues/${ev.params.L}/members/${o.from}`), await db.get(`g_leagues/${ev.params.L}`), await db.get(`g_leagues/${ev.params.L}/members/${o.to}`)];
+  // Només s'avisa d'ofertes reals: equip que existeix, que és de qui rep l'oferta, i import raonable
+  if (!from || !to || !data.teams?.[o.team] || !to.squad?.[o.team] || !(o.amount > 0 && o.amount <= 1000)) return;
+  { const day = new Date().toISOString().slice(0, 10), rp = `g_rate/${String(o.from).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 64)}`, d = (await db.get(rp)) || {};
+    const n = d.offer === day ? (d.offerN || 0) + 1 : 1; await db.set(rp, { offer: day, offerN: n }, true); if (n > 20) return; }
+  const t = data.teams[o.team].name;
   await sendAll(db, [{ uid: o.to, kind: 'ofertes', title: 'Nova oferta', body: `${from?.alias || 'Algú'} t’ofereix ${o.amount} M pel ${t}${L?.name ? ` (${L.name})` : ''}.` }], console.log);
 });
