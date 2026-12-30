@@ -606,10 +606,10 @@ function go(){if(!v())show()}if(document.readyState==="loading")document.addEven
 .mn td{text-align:center;padding:7px 6px;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:nowrap}
 .mn td:first-child{text-align:left}
 .mn tr.z td{color:var(--mute)}
-.mn td.bar{display:flex;align-items:center;gap:8px;min-width:190px}
+.mn td.bar{min-width:190px}.mn td.bar .bw{display:flex;align-items:center;gap:8px}
 .mn td.bar span{flex:1;height:8px;border-radius:4px;background:var(--pan2);overflow:hidden}
 .mn td.bar i{display:block;height:100%;background:var(--teal)}
-.mn td.bar b{min-width:42px;text-align:right}.mn td.bar small{min-width:34px;color:var(--mute);text-align:right}
+.mn td.bar b{min-width:42px;flex:none;text-align:right}.mn td.bar small{min-width:34px;flex:none;color:var(--mute);text-align:right}
 .cdy,.cdr{display:inline-block;width:9px;height:12px;border-radius:2px;background:var(--yel);vertical-align:-1px;margin-right:3px}.cdr{background:var(--red)}
 .rot{list-style:none;margin:6px 0 8px;padding:0}
 .rot li{display:grid;grid-template-columns:44px minmax(0,1fr) 54px minmax(0,1.2fr) 70px;align-items:center;gap:10px;padding:7px 0;border-top:1px solid var(--rule);font-size:14px}
@@ -2830,6 +2830,6 @@ svg text{font-family:Montserrat,system-ui,sans-serif}
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=af88e13c"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=63e691f6";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-4d3b44ac4b.bin").then(ad);Promise.all([pa,x("d/x-295e55b9ed.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=c47e75c5";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-2e47feed34.bin").then(ad);Promise.all([pa,x("d/x-295e55b9ed.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
