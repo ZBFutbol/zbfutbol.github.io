@@ -726,6 +726,8 @@ export class Game {
     await this.adjustRounds();
     await this.runMarket();
     await this.demandDaily();
+    // Una sola vegada: cap clàusula per davall del valor de mercat i punt de partida per a seguir el mercat
+    try { const st = await this.state(); if (st.cvInit !== 1) { const P = await this.prices(); await this.clausesFollowMarket(Object.fromEntries(Object.entries(P).map(([k, t]) => [k, t.price])), P); await this.db.set('g_state/main', { cvInit: 1 }, true); this.log('clàusules inicialitzades'); } } catch (e) { this.log('motor', String(e.message || e)); }
     await this.remindLineups();
     await this.summaries();
     await this.savePrices();
