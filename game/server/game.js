@@ -671,6 +671,27 @@ export class Game {
 
   // La clàusula seguix el mercat: si el valor de l'equip puja, la clàusula puja el mateix; si baixa, la clàusula es queda on estava.
   // Així pagar la clàusula mai ix més barat que el valor de mercat.
+  async fixOldClauses() {
+    const P = await this.prices();
+    for (const L of await this.db.list('g_leagues')) {
+      const led = await this.db.list(`g_leagues/${L.id}/ledger`, (x) => x.type === 'blindatge');
+      for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
+        let ch = false;
+        for (const [t, own] of Object.entries(mem.squad || {})) {
+          if (own.shield == null || !P[t]) continue;
+          const since = own.at || '';
+          const inv = led.filter((x) => x.uid === mem.id && x.team === t && (x.at || '') >= since).reduce((a, x) => a + Math.max(0, -(+x.amount || 0)), 0);
+          const fair = Math.max(r1((+own.paid || 0) + inv / CFG.economy.shieldCostRate), P[t].price);
+          if ((own.clause ?? own.shield) > fair + 0.01) {
+            this.log('clàusula corregida', L.id.slice(0, 4), t, own.clause ?? own.shield, '→', fair);
+            own.clause = fair; own.shield = fair > (+own.paid || 0) + 0.05 ? fair : null; if (own.shield == null) delete own.shield; ch = true;
+          }
+        }
+        if (ch) await this.db.set(`g_leagues/${L.id}/members/${mem.id}`, mem);
+      }
+    }
+  }
+
   async clausesFollowMarket(old, P) {
     for (const L of await this.db.list('g_leagues')) for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
       let ch = false;

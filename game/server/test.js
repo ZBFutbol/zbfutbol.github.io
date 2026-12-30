@@ -163,4 +163,15 @@ assert.equal((await last('pe6')).status, 'done', (await last('pe6')).msg);
   c = (await db.get(`g_leagues/${L0.id}/members/${mem.id}`)).squad[t].clause; assert.equal(c, 72, 'puja 20,5');
   console.log('clàusula seguix el mercat', c);
 }
+// clàusules antigues desproporcionades: es tornen a calcular
+{
+  const g = new Game(db, data, at('2026-12-20T10:00:00Z'));
+  const [L0] = await db.list('g_leagues'); const mem = (await db.list(`g_leagues/${L0.id}/members`)).find((m) => Object.keys(m.squad).length);
+  const t = Object.keys(mem.squad)[0]; const P = await g.prices();
+  await db.set(`g_leagues/${L0.id}/members/${mem.id}`, { ...mem, squad: { ...mem.squad, [t]: { ...mem.squad[t], paid: 1, clause: 100, shield: 100, at: '2026-12-01' } } });
+  await g.fixOldClauses();
+  const o = (await db.get(`g_leagues/${L0.id}/members/${mem.id}`)).squad[t];
+  assert.ok(o.clause < 100 && o.clause >= P[t].price - 0.01, 'clàusula corregida');
+  console.log('clàusula antiga corregida', o.clause);
+}
 console.log('TOT OK');
