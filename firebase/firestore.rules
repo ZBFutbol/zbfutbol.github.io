@@ -2,38 +2,14 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // nombre de usuario unico: un documento por nombre normalizado
+    // Joc antic (porra): ja no s'hi pot escriure; cadascú només veu el seu
     match /aliases/{key} {
-      allow read: if true;
-      allow create: if request.auth != null
-        && key.matches('^[a-z0-9]{3,20}$')
-        && request.resource.data.keys().hasOnly(['uid'])
-        && request.resource.data.uid == request.auth.uid
-        && getAfter(/databases/$(database)/documents/porra/$(request.auth.uid)).data.key == key;
-      allow update, delete: if false;
+      allow read: if request.auth != null;
+      allow write: if false;
     }
-    // equipo de cada jugador: todos lo ven, solo su dueno lo cambia
     match /porra/{uid} {
-      allow read: if true;
-      allow create: if request.auth != null && request.auth.uid == uid && valid() && mercatObert()
-        && getAfter(/databases/$(database)/documents/aliases/$(request.resource.data.key)).data.uid == uid;
-      allow update: if request.auth != null && request.auth.uid == uid && valid() && mercatObert()
-        && request.resource.data.alias == resource.data.alias
-        && request.resource.data.key == resource.data.key;
-      allow delete: if false;
-      // mercat tancat de divendres 19:00 a diumenge 23:59, hora de Madrid (horari d'estiu aproximat per mesos)
-      function mercatObert() {
-        let m = request.time.month();
-        let t = request.time + duration.value((m >= 4 && m <= 10) ? 2 : 1, 'h');
-        let d = t.dayOfWeek();
-        return !((d == 5 && t.hours() >= 19) || d == 6 || d == 7);
-      }
-      function valid() {
-        let d = request.resource.data;
-        return d.keys().hasOnly(['alias', 'key', 'fav', 'picks'])
-          && d.alias is string && d.alias.size() >= 3 && d.alias.size() <= 20 && d.alias.matches("^[\\p{L}\\p{N} ._·'-]+$")
-          && d.key is string && d.fav is string && d.fav.size() <= 40
-          && d.picks is map && d.picks.keys().hasOnly(['primera', 'segona', 'tercera']);
-      }
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
     }
   
     // ---------- Fantasy ZB: el servidor (GitHub Actions) escriu; els usuaris només fan peticions ----------
@@ -64,14 +40,14 @@ service cloud.firestore {
     match /g_teams/{d} { allow read: if true; allow write: if false; }
     // Usuari del fantasy: es crea des de la web; el nom (normalitzat) és únic i no es pot canviar.
     match /g_aliases/{key} {
-      allow read: if true;
+      allow read: if signedIn();
       allow create: if signedIn() && key.matches('^[a-z0-9]{3,20}$') && !reserved(key)
         && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
         && getAfter(/databases/$(database)/documents/g_profiles/$(request.auth.uid)).data.key == key;
       allow update, delete: if false;
     }
     match /g_profiles/{u} {
-      allow read: if true;
+      allow read: if signedIn();
       allow create: if signedIn() && u == request.auth.uid
         && request.resource.data.keys().hasOnly(['alias', 'key', 'zone', 'fav', 'created'])
         && aliasOk(request.resource.data.alias) && request.resource.data.key == aliasKey(request.resource.data.alias)
@@ -135,15 +111,15 @@ service cloud.firestore {
       allow update, delete: if false;
     }
     match /g_leagues/{L} {
-      allow read: if true;
+      allow read: if signedIn();
       allow write: if false;
-      match /members/{u} { allow read: if true; allow write: if false; }
+      match /members/{u} { allow read: if signedIn(); allow write: if false; }
       // Només es pot pujar mentre la subhasta està oberta i abans de l'hora de tancament
       function bidOpen(L, li) {
         let x = get(/databases/$(database)/documents/g_leagues/$(L)/listings/$(li)).data;
         return x.status == 'open' && (!('closesAt' in x) || request.time < x.closesAt);
       }
-      match /listings/{x} { allow read: if true; allow write: if false; }
+      match /listings/{x} { allow read: if signedIn(); allow write: if false; }
       // codi d'invitació: només el veuen els membres de la lliga
       match /priv/{x} { allow read: if member(L); allow write: if false; }
       match /ledger/{x} { allow read: if member(L); allow write: if false; }
