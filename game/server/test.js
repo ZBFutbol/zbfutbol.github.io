@@ -234,6 +234,8 @@ assert.equal((await last('pe6')).status, 'done', (await last('pe6')).msg);
   assert.equal(neutral.base, 1); // primeres jornades: sense comparar posicions
   const leak = scoreTeamMatchV3({ home: true, gf: 0, ga: 3, y: 5, r: 1, rank: 2, oppRank: 15, n: 16, x: X({ c1: 1, c2: 1, ch1: 2, pc: 1 }) });
   assert.equal(leak.base, -6); assert.equal(leak.por, -6 - 4 - 2 - 2 - 3);
+  const worst = scoreTeamMatchV3({ home: true, gf: 0, ga: 6, y: 8, r: 3, rank: 1, oppRank: 16, n: 16, x: X({ c1: 1, c2: 1, ch1: 3, pc: 2, rot: 7, bl: 1 }) });
+  for (const k of ['por', 'def', 'med', 'del']) assert.ok(worst[k] >= -20, k);
   console.log('puntuació v3', perfect.del, neutral.base, leak.por);
 }
 console.log('TOT OK');

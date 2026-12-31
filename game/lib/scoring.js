@@ -117,7 +117,7 @@ export function scoreTeamMatchV2(m, c = V2) {
  * Tot surt de dades que es veuen a la web: resultat, classificació abans de la jornada, gols per trams de 15',
  * cronologia, golejadors, suplents, targetes i onzes (rotacions). Cap valor «esperat» ni subjectiu. */
 export const V3 = Object.freeze({
-  max: 20,
+  max: 20, min: -20,
   win: [4, 5], draw: [1, 2], lossSmall: -1, lossBig: -3, lossBigFrom: 3,
   above: { win: 5, draw: 3, loss1: 2 },       // rival per damunt en la classificació
   below: { draw: -2, loss: -3 },              // rival per davall
@@ -184,6 +184,6 @@ export function scoreTeamMatchV3(m, c = V3) {
   add('del', 'top', T && gf >= 1 ? f.top : 0);
   add('del', 'bottomLow', B && gf <= 1 ? f.bottomLow : 0);
   if (x) { add('del', 'early', x.f1 ? f.early : 0); add('del', 'late', x.f2 ? f.late : 0); add('del', 'sub', x.sg ? f.sub : 0); }
-  const sum = (a) => a.reduce((s, e) => s + e[1], 0), base = sum(it.base), line = (l) => Math.min(c.max, base + sum(it[l]));
+  const sum = (a) => a.reduce((s, e) => s + e[1], 0), base = sum(it.base), line = (l) => Math.max(c.min, Math.min(c.max, base + sum(it[l])));
   return { base, por: line('por'), def: line('def'), med: line('med'), del: line('del'), it };
 }
