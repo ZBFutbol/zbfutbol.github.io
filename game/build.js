@@ -52,7 +52,8 @@ for (const [g, ms] of Object.entries(byGroup)) {
     }
     // Detall per a la fitxa de l'equip i objectius de línia (bonus de bloc)
     const det = (home) => { const c = (home ? m.ch : m.ca) || {}, gf = home ? m.hs : m.as, ga = home ? m.as : m.hs;
-      return { o: home ? m.a : m.h, h: home ? 1 : 0, gf, ga, t5: top(home ? m.a : m.h) <= 5 ? 1 : 0, y: c.y || 0, r: (c.r || 0) + (c.y2 || 0), l: (home ? m.lh : m.la) === false ? 1 : 0, ns: m.st === 'noShowH' ? (home ? 1 : 0) : m.st === 'noShowA' ? (home ? 0 : 1) : 0, pa: m.pa ? 1 : 0, it: (home ? ph : pa).it || null }; };
+      return { o: home ? m.a : m.h, h: home ? 1 : 0, gf, ga, t5: top(home ? m.a : m.h) <= 5 ? 1 : 0, y: c.y || 0, r: (c.r || 0) + (c.y2 || 0), l: (home ? m.lh : m.la) === false ? 1 : 0, ns: m.st === 'noShowH' ? (home ? 1 : 0) : m.st === 'noShowA' ? (home ? 0 : 1) : 0, pa: m.pa ? 1 : 0, it: (home ? ph : pa).it || null, x: (home ? m.xh : m.xa) || null, rv: (home ? m.rvh : m.rva) ? 1 : 0,
+        or: m.st === 'played' ? (Math.min(tab[m.h].pj, tab[m.a].pj) >= 3 ? snapshot.indexOf(home ? m.a : m.h) + 1 : 0) : 0, mr: m.st === 'played' ? (Math.min(tab[m.h].pj, tab[m.a].pj) >= 3 ? snapshot.indexOf(home ? m.h : m.a) + 1 : 0) : 0, n: ids.length }; };
     const obj = (d) => ({ p: d.ga === 0 ? 1 : 0, d: d.ga === 0 ? 1 : 0, m: d.y === 0 && d.r === 0 ? 1 : 0, f: d.gf - d.ga >= 2 || d.gf >= 3 ? 1 : 0, s: d.gf > 0 ? 1 : 0 });
     ph.det = det(true); pa.det = det(false); delete ph.it; delete pa.it; ph.ob = obj(ph.det); pa.ob = obj(pa.det);
     const avg = (x) => Math.round(((x.por + x.def + x.med + x.del) / 4) * 10) / 10; // per a preus i forma
