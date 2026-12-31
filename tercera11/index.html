@@ -151,17 +151,17 @@ ol.xi em.xt{background:none;color:var(--mute,#9bb);font-style:normal;font-weight
 .fz-jcl{display:flex;flex-direction:column;align-items:center;color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}.fz-jcl:active{transform:scale(.95)}
 .fz-lxi{font-size:.78em;color:var(--mute,#9bb);line-height:1.35}
 
-/* Anàlisi de la plantilla: cada apartat en la seua targeta, amb capçalera marcada */
-.an .an2,.an .an3{gap:14px!important;margin-top:16px}
-.an .an2>div,.an .an3>div,.an .ansec{background:#f5f9fc;border:1px solid #e3ecf4;border-radius:18px;padding:4px 16px 14px;margin-top:16px;animation:anIn .35s ease both}
-.an .an2>div,.an .an3>div{margin-top:0}
-.an .an2>div h4,.an .an3>div h4,.an .ansec h4{display:flex;align-items:center;gap:10px;margin:14px 0 6px!important}
-.an .an2>div h4::before,.an .an3>div h4::before,.an .ansec h4::before{content:"";width:5px;height:20px;border-radius:3px;background:var(--teal,#1fbf8f);flex:none}
-.an .an2>div:nth-child(2) h4::before,.an .an3>div:nth-child(2) h4::before{background:#f2b705}
-.an .an3>div:nth-child(3) h4::before{background:#3d8bfd}
-.an .ansec:last-of-type h4::before{background:#3d8bfd}
+/* Anàlisi de la plantilla: cada apartat en la seua targeta, amb capçalera marcada (només dins de #analisi) */
+#analisi .an2,#analisi .an3{gap:14px!important;margin-top:16px}
+#analisi .an2>div,#analisi .an3>div,#analisi .ansec{background:#f5f9fc;border:1px solid #e3ecf4;border-radius:18px;padding:4px 16px 14px;margin-top:16px;animation:anIn .35s ease both}
+@media (prefers-color-scheme:dark){#analisi .an2>div,#analisi .an3>div,#analisi .ansec{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.1)}}
+#analisi .an2>div,#analisi .an3>div{margin-top:0}
+#analisi .an2>div h4,#analisi .an3>div h4,#analisi .ansec h4{display:flex;align-items:center;gap:10px;margin:14px 0 6px!important}
+#analisi .an2>div h4::before,#analisi .an3>div h4::before,#analisi .ansec h4::before{content:"";width:5px;height:20px;border-radius:3px;background:var(--teal,#1fbf8f);flex:none}
+#analisi .an2>div:nth-child(2) h4::before,#analisi .an3>div:nth-child(2) h4::before{background:#f2b705}
+#analisi .an3>div:nth-child(3) h4::before,#analisi .ansec:last-of-type h4::before{background:#3d8bfd}
 @keyframes anIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.an .an2>div,.an .an3>div,.an .ansec{animation:none}}
+@media (prefers-reduced-motion:reduce){#analisi .an2>div,#analisi .an3>div,#analisi .ansec{animation:none}}
 
 /* Jugador: pestanyes i llista de partits */
 .pjtabs{display:flex;gap:6px;margin:14px 0 4px;overflow-x:auto}.pjtabs button{flex:1;white-space:nowrap;padding:10px 12px;border-radius:999px;border:1px solid var(--rule,#dde6ee);background:transparent;color:inherit;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
@@ -2881,12 +2881,24 @@ ol.rk .vv.cards{justify-content:flex-end}
 /* Partits suspesos */
 .tc .sus{color:#e8453c;font-weight:900;text-transform:uppercase;font-size:.8em;letter-spacing:.04em}
 .sc .susb{display:inline-block;background:#e8453c;color:#fff;border-radius:8px;padding:4px 10px;font-size:.55em;font-weight:900;text-transform:uppercase;letter-spacing:.04em}
+
+/* Contrast en mode clar i fosc (auditoria 31/12) */
+@media (prefers-color-scheme:dark){
+ .ciw li.red{background:rgba(214,69,53,.16)!important}
+ .jkt{color:#ff8fa3!important}
+ .pjtabs button[aria-selected=true],.pms.min,.mn td em,.fz-lsel button[aria-pressed=true]{color:#06281d!important}
+ .rot .rs.l,.tb tr.dn .ps{color:#2a0a08!important}
+}
+.mt .tq small{color:rgba(255,255,255,.85)!important}
+#drb .anl{color:#fff!important}
+.pbar i{color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.75)}
+@media (prefers-color-scheme:light){#zbck{background:rgba(11,37,69,.84)!important}}
 </style>
 <footer class="foot" id="foot"></footer>
 
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=af88e13c"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=38096d96";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-e69f4d7cc2.bin").then(ad);Promise.all([pa,x("d/x-295e55b9ed.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=41b0be36";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-aff004e128.bin").then(ad);Promise.all([pa,x("d/x-295e55b9ed.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
