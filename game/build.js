@@ -3,7 +3,7 @@
 //   st: played | pending | postponed | noShowH | noShowA ;  ch/ca: {y, y2, r} grogues, dobles grogues i roges directes
 // Eixida: data/game/game.json {teams:{id:{...,hist:[[data,punts]]}}, weeks:[{id,from,to,lock,done,pts:{id:punts}}]}
 import fs from 'node:fs';
-import { scoreTeamMatch, scoreTeamMatchV2 } from './lib/scoring.js';
+import { scoreTeamMatchV3 } from './lib/scoring.js';
 import { DEFAULT_CONFIG } from './lib/config.js';
 
 const S = DEFAULT_CONFIG.scoring;
@@ -44,15 +44,17 @@ for (const [g, ms] of Object.entries(byGroup)) {
       const bad = { base: -10, por: -10, def: -10, med: -10, del: -10 }, good = { base: 3, por: 3, def: 3, med: 3, del: 3 };
       [ph, pa] = m.st === 'noShowH' ? [bad, good] : [good, bad];
     } else {
-      const side = (home) => { const c = (home ? m.ch : m.ca) || {}; return scoreTeamMatchV2({ status: 'played', home, goalsFor: home ? m.hs : m.as, goalsAgainst: home ? m.as : m.hs,
-        yellows: c.y || 0, reds: (c.r || 0) + (c.y2 || 0), oppRank: top(home ? m.a : m.h), concededFrom85: home ? m.lh : m.la }); };
+      const rk = (id) => (Math.min(tab[m.h].pj, tab[m.a].pj) >= 3 ? snapshot.indexOf(id) + 1 : null);
+      const side = (home) => { const c = (home ? m.ch : m.ca) || {}; return scoreTeamMatchV3({ home, gf: home ? m.hs : m.as, ga: home ? m.as : m.hs,
+        y: c.y || 0, r: (c.r || 0) + (c.y2 || 0), rank: rk(home ? m.h : m.a), oppRank: rk(home ? m.a : m.h), n: ids.length,
+        x: home ? m.xh : m.xa, rev: home ? m.rvh : m.rva }); };
       ph = side(true); pa = side(false);
     }
     // Detall per a la fitxa de l'equip i objectius de línia (bonus de bloc)
     const det = (home) => { const c = (home ? m.ch : m.ca) || {}, gf = home ? m.hs : m.as, ga = home ? m.as : m.hs;
-      return { o: home ? m.a : m.h, h: home ? 1 : 0, gf, ga, t5: top(home ? m.a : m.h) <= 5 ? 1 : 0, y: c.y || 0, r: (c.r || 0) + (c.y2 || 0), l: (home ? m.lh : m.la) === false ? 1 : 0, ns: m.st === 'noShowH' ? (home ? 1 : 0) : m.st === 'noShowA' ? (home ? 0 : 1) : 0, pa: m.pa ? 1 : 0 }; };
+      return { o: home ? m.a : m.h, h: home ? 1 : 0, gf, ga, t5: top(home ? m.a : m.h) <= 5 ? 1 : 0, y: c.y || 0, r: (c.r || 0) + (c.y2 || 0), l: (home ? m.lh : m.la) === false ? 1 : 0, ns: m.st === 'noShowH' ? (home ? 1 : 0) : m.st === 'noShowA' ? (home ? 0 : 1) : 0, pa: m.pa ? 1 : 0, it: (home ? ph : pa).it || null }; };
     const obj = (d) => ({ p: d.ga === 0 ? 1 : 0, d: d.ga === 0 ? 1 : 0, m: d.y === 0 && d.r === 0 ? 1 : 0, f: d.gf - d.ga >= 2 || d.gf >= 3 ? 1 : 0, s: d.gf > 0 ? 1 : 0 });
-    ph.det = det(true); pa.det = det(false); ph.ob = obj(ph.det); pa.ob = obj(pa.det);
+    ph.det = det(true); pa.det = det(false); delete ph.it; delete pa.it; ph.ob = obj(ph.det); pa.ob = obj(pa.det);
     const avg = (x) => Math.round(((x.por + x.def + x.med + x.del) / 4) * 10) / 10; // per a preus i forma
     teams[m.h].hist.push([m.d, avg(ph)]); teams[m.a].hist.push([m.d, avg(pa)]);
     ptsByMatch.push({ d: m.d, h: m.h, a: m.a, ph, pa });
@@ -86,5 +88,5 @@ const out = Object.values(weeks).sort((a, b) => a.id.localeCompare(b.id)).map((w
   // Es dona per tancada quan no queda cap partit pendent o ja és dimarts de la setmana següent
   done: w.to < today && (w.pending === 0 || plus(w.to, 2) <= today), pending: w.pending, pts: w.pts,
 }));
-fs.writeFileSync(new URL('game.json', root), JSON.stringify({ built: new Date().toISOString(), teams, weeks: out }));
+fs.writeFileSync(new URL('game.json', root), JSON.stringify({ built: new Date().toISOString(), sv: 3, teams, weeks: out }));
 console.log('equips', Object.keys(teams).length, 'partits puntuats', ptsByMatch.length, 'setmanes', out.length, 'tancades', out.filter((w) => w.done).length);

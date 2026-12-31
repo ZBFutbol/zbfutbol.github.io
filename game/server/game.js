@@ -18,7 +18,7 @@ const MAX_CREATE = 5; // lligues que es poden crear per temporada
 const seasonId = (d) => { const y = d.getUTCFullYear(), m = d.getUTCMonth() + 1; const a = m >= 7 ? y : y - 1; return `${a}-${String(a + 1).slice(2)}`; };
 // Puntuació v2: els punts poden ser negatius. Per a preus i ingressos se sumen SHIFT punts per equip i partit,
 // de manera que un equip mitjà valga uns 17 M i una alineació mitjana cobre uns 6 M per jornada.
-export const SHIFT = 6;
+export const SHIFT = 2.7; // v3 (31/12/2026): la mitjana per partit va passar de −0,8 a +2,5; amb 2,7 els preus es queden al mateix nivell
 export const FORMATION = { por: [1, 1], def: [3, 5], med: [3, 5], del: [1, 3] };
 export function validFormation(pos, teams) {
   const n = { por: 0, def: 0, med: 0, del: 0 };
@@ -646,6 +646,7 @@ export class Game {
   /** Quan canvien les dades (actes tardanes o corregides): es tornen a calcular les jornades ja pagades i s'ingressa o descompta la diferència. */
   async adjustRounds() {
     const s = await this.state(); if (!this.data.built || s.adjBuilt === this.data.built) return;
+    const why = (this.data.sv || 2) !== (s.sv || 2) ? 'nova puntuació' : 'ajust d’acta';
     const weeks = Object.fromEntries((this.data.weeks || []).map((w) => [w.id, w]));
     for (const L of await this.db.list('g_leagues')) {
       for (const mem of await this.db.list(`g_leagues/${L.id}/members`)) {
@@ -656,13 +657,13 @@ export class Game {
           const pay = this.payFor(lk, pts), diff = r1(pay - (mem.paid?.[wid] ?? this.payFor(lk, old)));
           mem.rounds[wid] = pts; mem.pts = Math.round(((mem.pts || 0) + pts - old) * 10) / 10;
           mem.paid = { ...(mem.paid || {}), [wid]: pay }; mem.cash = r1(mem.cash + diff); ch = true;
-          notes.push({ uid: mem.id, type: 'ajust d’acta', amount: diff, pts: Math.round((pts - old) * 10) / 10, week: wid, at: this.now.toISOString() });
+          notes.push({ uid: mem.id, type: why, amount: diff, pts: Math.round((pts - old) * 10) / 10, week: wid, at: this.now.toISOString() });
         }
         if (ch) await this.db.batch(async (b) => { await b.set(`g_leagues/${L.id}/members/${mem.id}`, mem); for (const n of notes) await b.add(`g_leagues/${L.id}/ledger`, n); });
       }
     }
     this.dirty = true;
-    await this.db.set('g_state/main', { adjBuilt: this.data.built }, true);
+    await this.db.set('g_state/main', { adjBuilt: this.data.built, sv: this.data.sv || 2 }, true);
   }
 
   /** Equips retirats de la competició: ixen del joc i es reemborsa el valor a qui el tinga. */

@@ -4,6 +4,7 @@ import { loadGameData } from './data.js';
 import assert from 'node:assert/strict';
 import { memoryDb } from './db.js';
 import { Game, MODES } from './game.js';
+import { scoreTeamMatchV3 } from '../lib/scoring.js';
 const data = process.env.ZBGAME ? JSON.parse(fs.readFileSync(process.env.ZBGAME)) : loadGameData();
 MODES.tercera.cats.tercera = { squad: 3, lineup: 2 }; // amb 16 equips, plantilles xicotetes per a provar
 const db = memoryDb();
@@ -223,5 +224,16 @@ assert.equal((await last('pe6')).status, 'done', (await last('pe6')).msg);
   assert.ok(!(await db.get('g_profiles/u7')) && !(await db.get('g_aliases/esborrabie')) && !(await db.get(`g_leagues/${L0.id}/members/u7`)));
   assert.ok(!(await db.get(`g_leagues/${L0.id}`)).members.includes('u7')); assert.ok(db.deleted.includes('u7'));
   console.log('compte esborrat', (await last('da3')).msg);
+}
+{ // Puntuació v3: exemples reals i límit de 20
+  const X = (o) => ({ c1: 0, c2: 0, ch1: 0, pc: 0, y1: 0, f1: 0, f2: 0, mf: 0, mc: 0, h2f: 0, h2c: 0, fg: 0, cb: 0, bl: 0, ns: 0, sg: 0, rot: 3, ...o });
+  const perfect = scoreTeamMatchV3({ home: false, gf: 3, ga: 0, y: 0, r: 0, rank: 16, oppRank: 1, n: 16, x: X({ f1: 1, f2: 1, sg: 1, ns: 3, fg: 1, mf: 1, h2f: 2, rot: 0 }) });
+  for (const k of ['por', 'def', 'med', 'del']) assert.ok(perfect[k] <= 20, k);
+  assert.equal(perfect.del, 20); assert.equal(perfect.base, 10);
+  const neutral = scoreTeamMatchV3({ home: true, gf: 1, ga: 1, y: 2, r: 0, rank: null, oppRank: 3, n: 16, x: null });
+  assert.equal(neutral.base, 1); // primeres jornades: sense comparar posicions
+  const leak = scoreTeamMatchV3({ home: true, gf: 0, ga: 3, y: 5, r: 1, rank: 2, oppRank: 15, n: 16, x: X({ c1: 1, c2: 1, ch1: 2, pc: 1 }) });
+  assert.equal(leak.base, -6); assert.equal(leak.por, -6 - 4 - 2 - 2 - 3);
+  console.log('puntuació v3', perfect.del, neutral.base, leak.por);
 }
 console.log('TOT OK');
