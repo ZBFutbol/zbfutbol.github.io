@@ -149,6 +149,18 @@ a{color:inherit}button{font:inherit;color:inherit}
 ol.xi em.xt{background:none;color:var(--mute,#9bb);font-style:normal;font-weight:600;padding:0;text-transform:none;letter-spacing:0}
 .fz-sbc{display:inline-flex;border-radius:50%;cursor:pointer;-webkit-tap-highlight-color:transparent}.fz-sbc:active{transform:scale(.94)}
 .fz-lxi{font-size:.78em;color:var(--mute,#9bb);line-height:1.35}
+
+/* Anàlisi de la plantilla: cada apartat en la seua targeta, amb capçalera marcada */
+.an .an2,.an .an3{gap:14px!important;margin-top:16px}
+.an .an2>div,.an .an3>div,.an .ansec{background:#f5f9fc;border:1px solid #e3ecf4;border-radius:18px;padding:4px 16px 14px;margin-top:16px;animation:anIn .35s ease both}
+.an .an2>div,.an .an3>div{margin-top:0}
+.an .an2>div h4,.an .an3>div h4,.an .ansec h4{display:flex;align-items:center;gap:10px;margin:14px 0 6px!important}
+.an .an2>div h4::before,.an .an3>div h4::before,.an .ansec h4::before{content:"";width:5px;height:20px;border-radius:3px;background:var(--teal,#1fbf8f);flex:none}
+.an .an2>div:nth-child(2) h4::before,.an .an3>div:nth-child(2) h4::before{background:#f2b705}
+.an .an3>div:nth-child(3) h4::before{background:#3d8bfd}
+.an .ansec:last-of-type h4::before{background:#3d8bfd}
+@keyframes anIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.an .an2>div,.an .an3>div,.an .ansec{animation:none}}
 </style>
 <style>
 #zbck{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:99999;width:min(560px,calc(100% - 24px));box-sizing:border-box;padding:16px 16px 14px;border-radius:20px;background:rgba(40,80,130,.45);-webkit-backdrop-filter:blur(22px) saturate(1.4);backdrop-filter:blur(22px) saturate(1.4);border:1.5px solid rgba(127,232,189,.6);text-shadow:0 1px 2px rgba(0,0,0,.35);color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.35);font:500 13.5px/1.45 Montserrat,system-ui,sans-serif}
@@ -2840,6 +2852,6 @@ ol.rk .vv.cards{justify-content:flex-end}
 <nav class="tabsm" id="tabsm" aria-label="Secciones"></nav>
 <script>window.ZB_FB=1;window.ZB_FANTASY=1</script>
 <script type="module" src="fb.js?v=af88e13c"></script>
-<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=5e635ded";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-b0d438f4cc.bin").then(ad);Promise.all([pa,x("d/x-295e55b9ed.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
+<script>(()=>{const k=[147,171,131,47,124,249,208,140,221,196,240,125,32,187,120,2,134,29,2,93,66,109,246,253,106,227,34,128,237];const x=async u=>{const b=new Uint8Array(await(await fetch(u)).arrayBuffer());for(let i=0;i<b.length;i++)b[i]^=k[i%k.length];return await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text()};window.__zbx=x;window.__zbg="d/g.bin?v=7b376924";const ad=t=>{const s=document.createElement("script");s.textContent=t;document.body.appendChild(s)};const pa=x("d/a-71c9443923.bin").then(ad);Promise.all([pa,x("d/x-295e55b9ed.bin")]).then(([,b])=>{setTimeout(()=>{ad(b);window.__zbRe&&window.__zbRe()},50)})})()</script>
 </body>
 </html>
