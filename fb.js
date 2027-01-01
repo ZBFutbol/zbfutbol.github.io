@@ -1,8 +1,9 @@
 import {initializeApp} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
 import {getAuth,GoogleAuthProvider,signInWithPopup,signInWithRedirect,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
-import {getFirestore,collection,onSnapshot,doc,writeBatch,setDoc,addDoc,deleteDoc,updateDoc,query,where,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import {initializeFirestore,getFirestore,collection,onSnapshot,doc,writeBatch,setDoc,addDoc,deleteDoc,updateDoc,query,where,serverTimestamp,increment} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 const app=initializeApp({apiKey:"AIzaSyCWBnGbkzM3oVwdsbMhvFlLf4U8y8A7_mw",authDomain:"zbfutbol.firebaseapp.com",projectId:"zbfutbol",storageBucket:"zbfutbol.firebasestorage.app",messagingSenderId:"58641354010",appId:"1:58641354010:web:e3d547c7810926548cb0a3"});
-const auth=getAuth(app),fs=getFirestore(app);
+const auth=getAuth(app);
+let fs;try{fs=initializeFirestore(app,{experimentalAutoDetectLongPolling:true})}catch(e){fs=getFirestore(app)}
 const snapDoc=s=>s.exists()?{id:s.id,...s.data()}:null;
 window.ZBFB={
   onAuth:cb=>onAuthStateChanged(auth,u=>cb(u?u.uid:null)),
