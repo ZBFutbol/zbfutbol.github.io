@@ -1,6 +1,6 @@
 // ZB: per a instal·lar la web com una app. Sempre intenta la versió nova de la xarxa;
 // només fa servir la còpia guardada si no hi ha connexió.
-const C = 'zb-v1';
+const C = 'zb-v2';
 self.addEventListener('install', (e) => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k !== C) await caches.delete(k);
@@ -14,25 +14,14 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.open(C).then(async (c) => (await c.match(e.request)) || fetch(e.request).then((r) => { if (r.ok) c.put(e.request, r.clone()); return r; })));
     return;
   }
-  // La resta (pàgina, g.bin, icones…): primer la xarxa, i la còpia si no hi ha connexió.
-  // Per a la pàgina: si la xarxa tarda més de 4 s (cobertura dolenta), es mostra la còpia guardada
-  // en lloc de deixar la pantalla en blanc; la versió nova es guarda igualment per a la pròxima vegada.
-  const net = fetch(e.request, { cache: 'no-cache' }).then((r) => {
+  // La pàgina no passa pel service worker: la carrega sempre el navegador directament
+  // (així no es pot quedar mai en blanc per culpa d'una còpia guardada o d'una petició que falla).
+  if (e.request.mode === 'navigate') return;
+  // La resta (g.bin, icones…): primer la xarxa, i la còpia guardada només si no hi ha connexió
+  e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((r) => {
     if (r.ok) { const cp = r.clone(); caches.open(C).then((c) => c.put(e.request, cp)); }
     return r;
-  });
-  const cached = async () => (await caches.match(e.request)) || (e.request.mode === 'navigate' ? (await caches.match('/')) || (await caches.match('/index.html')) : undefined);
-  if (e.request.mode === 'navigate') {
-    e.respondWith(new Promise((res) => {
-      let done = false;
-      const t = setTimeout(async () => { const c = await cached(); if (c && !done) { done = true; res(c); } }, 4000);
-      net.then((r) => { if (!done) { done = true; clearTimeout(t); res(r); } })
-        .catch(async () => { clearTimeout(t); if (!done) { done = true; res((await cached()) || Response.error()); } });
-    }));
-    e.waitUntil(net.catch(() => {}));
-    return;
-  }
-  e.respondWith(net.catch(async () => (await cached()) || Response.error()));
+  }).catch(async () => (await caches.match(e.request)) || Response.error()));
 });
 
 // Avisos del Joc ZB
