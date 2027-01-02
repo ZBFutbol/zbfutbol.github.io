@@ -87,21 +87,19 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/g_profiles/$(request.auth.uid));
       allow delete: if signedIn() && resource.data.uid == request.auth.uid;
     }
-    // quiniela de l'afició: un pronòstic (1, X o 2) per usuari i partit, amb l'hora del servidor
+    // quiniela de l'afició: una quiniela per usuari i jornada de cada grup, amb l'hora del servidor; una vegada guardada no es pot canviar
     match /g_quin/{id} {
       allow read: if true;
-      allow create, update: if signedIn()
-        && request.resource.data.keys().hasOnly(['k', 'n', 'h', 'a', 'p', 'uid', 'ts'])
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['k', 'n', 'p', 'uid', 'ts'])
         && request.resource.data.k is string && request.resource.data.k.size() <= 20
         && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 60
-        && request.resource.data.h is string && request.resource.data.h.size() <= 40
-        && request.resource.data.a is string && request.resource.data.a.size() <= 40
-        && id == request.resource.data.k + '_' + string(request.resource.data.n) + '_' + request.resource.data.h + '_' + request.resource.data.a + '_' + request.auth.uid
-        && request.resource.data.p in ['1', 'X', '2']
+        && id == request.resource.data.k + '_' + string(request.resource.data.n) + '_' + request.auth.uid
+        && request.resource.data.p is map && request.resource.data.p.size() >= 1 && request.resource.data.p.size() <= 12
         && request.resource.data.uid == request.auth.uid
         && request.resource.data.ts == request.time
         && exists(/databases/$(database)/documents/g_profiles/$(request.auth.uid));
-      allow delete: if false;
+      allow update, delete: if false;
     }
     // propostes de millora des de la web: tothom pot enviar, ningú pot llegir des de la web
     match /g_suggest/{id} {
