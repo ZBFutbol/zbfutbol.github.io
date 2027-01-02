@@ -91,7 +91,8 @@ service cloud.firestore {
     match /g_quin/{id} {
       allow read: if true;
       allow create: if signedIn()
-        && request.resource.data.keys().hasOnly(['k', 'n', 'p', 'uid', 'ts'])
+        && request.resource.data.keys().hasOnly(['k', 'n', 'p', 'uid', 'ts', 'a'])
+        && (!('a' in request.resource.data) || request.resource.data.a == get(/databases/$(database)/documents/g_profiles/$(request.auth.uid)).data.alias)
         && request.resource.data.k is string && request.resource.data.k.size() <= 20
         && request.resource.data.n is int && request.resource.data.n >= 1 && request.resource.data.n <= 60
         && id == request.resource.data.k + '_' + string(request.resource.data.n) + '_' + request.auth.uid
